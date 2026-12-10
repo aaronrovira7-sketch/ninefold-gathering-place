@@ -3,14 +3,14 @@ import { useNetwork, SectionTitle, Empty } from "./shell";
 import { useAction } from "./wall";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@tanstack/react-router";
-export function NotificationsPage() {
+export function NotificacionesPage() {
   const n = useNetwork();
   const action = useAction();
   return (
     <>
       <SectionTitle
-        title="NOTHING GOES UNNOTICED."
-        description="Every whisper, every reply. All in one place."
+        title="NADA PASA DESAPERCIBIDO."
+        description="Cada susurro, cada respuesta. Todo en un mismo lugar."
       >
         <button
           className="primary-button compact"
@@ -21,7 +21,7 @@ export function NotificationsPage() {
             )
           }
         >
-          <CheckCheck size={16} /> MARK ALL READ
+          <CheckCheck size={16} /> MARCAR TODO COMO LEÍDO
         </button>
       </SectionTitle>
       {n.notifications.map((x) => (
@@ -29,20 +29,20 @@ export function NotificationsPage() {
           <Bell size={18} />
           <div>
             <p>{x.body}</p>
-            <span>{new Date(x.created_at).toLocaleString("en-GB")}</span>
+            <span>{new Date(x.created_at).toLocaleString("es-ES")}</span>
           </div>
           <Link
             to={
               x.body.includes("message") ? "/chats" : x.body.includes("poll") ? "/polls" : "/wall"
             }
-            aria-label="Open activity"
+            aria-label="Abrir actividad"
           >
             <ArrowUpRight size={16} />
           </Link>
           {!x.read && (
             <button
               className="icon-button"
-              aria-label="Mark notification read"
+              aria-label="Marcar notificación como leída"
               onClick={() =>
                 action.mutate(() =>
                   supabase.from("notifications").update({ read: true }).eq("id", x.id),
@@ -57,8 +57,8 @@ export function NotificationsPage() {
       {!n.notifications.length && (
         <Empty
           icon={Bell}
-          title="ALL QUIET. FOR NOW."
-          detail="You’ll hear about new posts, replies and private messages right here."
+          title="TODO EN CALMA. POR AHORA."
+          detail="Aquí verás las nuevas publicaciones, respuestas y mensajes privados."
         />
       )}
       {action.error && (

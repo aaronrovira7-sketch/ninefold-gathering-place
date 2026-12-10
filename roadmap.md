@@ -7,6 +7,8 @@
 - [x] Nine real logins, persistence, simultaneous chat isolation, polls, rooms and mobile navigation verified.
 - [x] Image gallery and contrast preferences connected; no invented social content.
 
+- [ ] Spanish interface, dates and automatic notices; verify access and navigation.
+
 ## Verification limits
 - Password confirmation is tested; no member's password was actually changed during verification.
 - Image upload, private image display, gallery and contrast preferences were exercised in a browser.

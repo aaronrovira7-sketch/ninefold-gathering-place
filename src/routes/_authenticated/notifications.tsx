@@ -1,17 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Shell, PageError } from "@/components/network/shell";
-import { NotificationsPage } from "@/components/network/notifications";
+import { NotificacionesPage } from "@/components/network/notifications";
 import { networkQuery } from "@/lib/network-data";
 import { pageHead } from "@/lib/network";
 export const Route = createFileRoute("/_authenticated/notifications")({
-  head: () => pageHead("NOTIFICATIONS"),
+  head: () => pageHead("NOTIFICACIONES"),
   loader: ({ context }) => context.queryClient.ensureQueryData(networkQuery()),
   errorComponent: PageError,
-  notFoundComponent: () => <p>Page not found.</p>,
-  pendingComponent: () => <p className="loading-text">CONNECTING TO THE NETWORK…</p>,
+  notFoundComponent: () => <p>Página no encontrada.</p>,
+  pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="NOTIFICATIONS" number="08">
-      <NotificationsPage />
+    <Shell title="NOTIFICACIONES" number="08">
+      <NotificacionesPage />
     </Shell>
   ),
 });

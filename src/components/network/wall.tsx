@@ -46,7 +46,7 @@ export function PrivateImage({ path }: { path: string }) {
     <img
       className="post-image"
       src={url}
-      alt="Shared inside HELVETICA"
+      alt="Compartido dentro de HELVETICA"
       width={700}
       height={450}
       loading="lazy"
@@ -58,7 +58,7 @@ export async function uploadImage(file: File, scope: string, userId: string) {
     !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type) ||
     file.size > 10 * 1024 * 1024
   )
-    throw new Error("Choose a JPG, PNG, WebP or GIF under 10 MB.");
+    throw new Error("Elige un JPG, PNG, WebP o GIF de menos de 10 MB.");
   const path = `${scope}/${userId}/${crypto.randomUUID()}`;
   const { error } = await supabase.storage.from("network-media").upload(path, file);
   if (error) throw error;
@@ -82,7 +82,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
     setError("");
     try {
       if (confession && anonymous && file)
-        throw new Error("Anonymous confessions are text only to protect your identity.");
+        throw new Error("Las confesiones anónimas solo admiten texto para proteger tu identidad.");
       const image_path = file ? await uploadImage(file, "wall", n.user.id) : null;
       const { error } = await supabase
         .from("posts")
@@ -92,7 +92,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
       setFile(null);
       await qc.invalidateQueries({ queryKey: ["network"] });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to publish.");
+      setError(err instanceof Error ? err.message : "No se pudo publicar.");
     } finally {
       setBusy(false);
     }
@@ -102,11 +102,11 @@ export function Composer({ confession = false }: { confession?: boolean }) {
       <div className="composer-input">
         <Avatar profile={me} />
         <textarea
-          aria-label={confession ? "Your confession" : "Write a post"}
+          aria-label={confession ? "Tu confesión" : "Escribe una publicación"}
           placeholder={
             confession
-              ? "Some things are better said anonymously…"
-              : "Something on your mind? The circle is listening."
+              ? "Hay cosas que es mejor decir de forma anónima…"
+              : "¿Tienes algo en mente? El círculo te escucha."
           }
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -117,7 +117,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
       {file && (
         <div className="file-label">
           {file.name}
-          <button type="button" aria-label="Remove image" onClick={() => setFile(null)}>
+          <button type="button" aria-label="Quitar imagen" onClick={() => setFile(null)}>
             <X size={14} />
           </button>
         </div>
@@ -131,7 +131,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
         <button type="button" className="composer-photo" onClick={() => ref.current?.click()}>
-          <ImagePlus size={16} /> PHOTO
+          <ImagePlus size={16} /> FOTO
         </button>
         {confession ? (
           <label className="anonymous-toggle">
@@ -140,11 +140,11 @@ export function Composer({ confession = false }: { confession?: boolean }) {
               checked={anonymous}
               onChange={(e) => setAnonymous(e.target.checked)}
             />{" "}
-            ANONYMOUS
+            ANÓNIMO
           </label>
         ) : (
           <select
-            aria-label="Post category"
+            aria-label="Categoría de la publicación"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
@@ -154,7 +154,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
           </select>
         )}
         <button className="primary-button compact" disabled={busy || !body.trim()}>
-          {busy ? "PUBLISHING…" : "LET IT OUT"}
+          {busy ? "PUBLICANDO…" : "SUÉLTALO"}
           <ArrowUpRight size={15} />
         </button>
       </div>
@@ -184,10 +184,10 @@ export function PostCard({ post }: { post: Post }) {
       <header>
         <Avatar profile={profile} />
         <div className="post-author">
-          <b>{post.anonymous ? "ANONYMOUS" : profile?.display_name || profile?.username}</b>
+          <b>{post.anonymous ? "ANÓNIMO" : profile?.display_name || profile?.username}</b>
           <span>
-            {post.anonymous ? "Identity protected" : `@${profile?.username}`} <i>·</i>{" "}
-            {new Date(post.created_at).toLocaleDateString("en-GB", {
+            {post.anonymous ? "Identidad protegida" : `@${profile?.username}`} <i>·</i>{" "}
+            {new Date(post.created_at).toLocaleDateString("es-ES", {
               day: "numeric",
               month: "short",
             })}
@@ -201,9 +201,9 @@ export function PostCard({ post }: { post: Post }) {
         {owned && (
           <button
             className="icon-button"
-            aria-label="Delete your post"
+            aria-label="Eliminar tu publicación"
             onClick={() => {
-              if (window.confirm("Delete this post?"))
+              if (window.confirm("¿Eliminar esta publicación?"))
                 action.mutate(() =>
                   supabase.from("posts").update({ deleted: true }).eq("id", post.id),
                 );
@@ -218,7 +218,7 @@ export function PostCard({ post }: { post: Post }) {
       <div className="post-actions">
         <button
           className={liked ? "selected" : ""}
-          aria-label="React to post"
+          aria-label="Reaccionar a la publicación"
           onClick={() =>
             action.mutate(() =>
               liked
@@ -234,21 +234,21 @@ export function PostCard({ post }: { post: Post }) {
           <Heart size={16} fill={liked ? "currentColor" : "none"} />
           {reactions}
         </button>
-        <button aria-label="Show comments" onClick={() => setExpanded(!expanded)}>
+        <button aria-label="Mostrar comentarios" onClick={() => setExpanded(!expanded)}>
           <MessageCircle size={16} />
           {comments.length}
         </button>
         <button
-          aria-label="Share inside network"
+          aria-label="Compartir dentro de la red"
           onClick={() => {
             setShare(!share);
           }}
         >
-          <ArrowUpRight size={16} /> SHARE
+          <ArrowUpRight size={16} /> COMPARTIR
         </button>
         <button
           className={`save-post ${saved ? "selected" : ""}`}
-          aria-label={saved ? "Unsave post" : "Save post"}
+          aria-label={saved ? "Quitar de guardados" : "Guardar publicación"}
           onClick={() =>
             action.mutate(() =>
               saved
@@ -266,7 +266,7 @@ export function PostCard({ post }: { post: Post }) {
       </div>
       {share && (
         <div className="share-options">
-          <span>SHARE IN A PRIVATE CONVERSATION</span>
+          <span>COMPARTIR EN UNA CONVERSACIÓN PRIVADA</span>
           {n.conversations
             .filter((c) =>
               n.membership.some((m) => m.conversation_id === c.id && m.user_id === n.user.id),
@@ -280,7 +280,7 @@ export function PostCard({ post }: { post: Post }) {
                       supabase.from("messages").insert({
                         conversation_id: c.id,
                         user_id: n.user.id,
-                        body: `Shared from The Wall:\n${post.body}`,
+                        body: `Compartido desde el muro:\n${post.body}`,
                       }),
                     { onSuccess: () => setShare(false) },
                   )
@@ -304,7 +304,7 @@ export function PostCard({ post }: { post: Post }) {
                 <b>@{n.profiles.find((p) => p.id === c.user_id)?.username}</b>
                 {c.parent_id && (
                   <span className="reply-context">
-                    Replying to @
+                    Respondiendo a @
                     {
                       n.profiles.find(
                         (p) =>
@@ -315,13 +315,13 @@ export function PostCard({ post }: { post: Post }) {
                 )}
                 <p>{c.body}</p>
                 <button className="comment-reply-button" onClick={() => setReplyTo(c.id)}>
-                  REPLY
+                  RESPONDER
                 </button>
               </div>
               {c.user_id === n.user.id && (
                 <button
                   className="icon-button"
-                  aria-label="Delete comment"
+                  aria-label="Eliminar comentario"
                   onClick={() =>
                     action.mutate(() => supabase.from("comments").delete().eq("id", c.id))
                   }
@@ -333,12 +333,12 @@ export function PostCard({ post }: { post: Post }) {
           ))}
           {replyTo && (
             <div className="reply-label">
-              Replying to @
+              Respondiendo a @
               {
                 n.profiles.find((p) => p.id === comments.find((c) => c.id === replyTo)?.user_id)
                   ?.username
               }
-              <button aria-label="Cancel comment reply" onClick={() => setReplyTo(null)}>
+              <button aria-label="Cancelar respuesta al comentario" onClick={() => setReplyTo(null)}>
                 <X size={12} />
               </button>
             </div>
@@ -368,13 +368,13 @@ export function PostCard({ post }: { post: Post }) {
             }}
           >
             <input
-              aria-label="Write a comment"
-              placeholder="Keep the conversation going…"
+              aria-label="Escribe un comentario"
+              placeholder="Que siga la conversación…"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               maxLength={2000}
             />
-            <button aria-label="Send comment" disabled={action.isPending || !comment.trim()}>
+            <button aria-label="Enviar comentario" disabled={action.isPending || !comment.trim()}>
               <Send size={16} />
             </button>
           </form>
@@ -423,11 +423,11 @@ export function Wall({ confession = false }: { confession?: boolean }) {
   return (
     <>
       <SectionTitle
-        title={confession ? "NO NAMES. NO FILTER." : "THE WALL."}
+        title={confession ? "SIN NOMBRES. SIN FILTRO." : "EL MURO."}
         description={
           confession
-            ? "The things you can only tell your circle."
-            : "The good, the bad, and the things nobody else should know."
+            ? "Lo que solo puedes contarle a tu círculo."
+            : "Lo bueno, lo malo y lo que nadie más debería saber."
         }
       />
       <div className="wall-layout">
@@ -437,20 +437,20 @@ export function Wall({ confession = false }: { confession?: boolean }) {
             <div className="feed-search">
               <Search size={14} />
               <input
-                aria-label="Search posts"
-                placeholder="Search the wall…"
+                aria-label="Buscar publicaciones"
+                placeholder="Buscar en el muro…"
                 value={q}
                 onChange={(e) => filter("q", e.target.value)}
               />
             </div>
             <select
-              aria-label="Sort posts"
+              aria-label="Ordenar publicaciones"
               value={sort}
               onChange={(e) => filter("sort", e.target.value)}
             >
-              <option value="latest">Latest first</option>
-              <option value="popular">Most popular</option>
-              <option value="comments">Most commented</option>
+              <option value="latest">Más recientes</option>
+              <option value="popular">Más populares</option>
+              <option value="comments">Más comentadas</option>
             </select>
           </div>
           <div className="filter-tabs">
@@ -467,7 +467,7 @@ export function Wall({ confession = false }: { confession?: boolean }) {
               </button>
             ))}
             <button className={saved ? "active" : ""} onClick={() => filter("saved", !saved)}>
-              <Bookmark size={12} /> SAVED
+              <Bookmark size={12} /> GUARDADOS
             </button>
           </div>
           {category === "MEDIA" && (
@@ -487,38 +487,38 @@ export function Wall({ confession = false }: { confession?: boolean }) {
           {!posts.length && (
             <Empty
               icon={confession ? EyeOff : MessageCircle}
-              title={confession ? "YOUR SECRET IS SAFE HERE." : "THE WALL IS YOURS."}
+              title={confession ? "TU SECRETO ESTÁ A SALVO AQUÍ." : "EL MURO ES TUYO."}
               detail={
                 q || saved
-                  ? "No posts match this view."
-                  : "No posts yet. Be the first to let something out."
+                  ? "No hay publicaciones que coincidan con esta vista."
+                  : "Todavía no hay publicaciones. Sé quien dé el primer paso."
               }
             />
           )}
         </div>
         <aside className="wall-aside">
           <div className="panel circle-note">
-            <span className="section-code">THE CIRCLE CODE</span>
+            <span className="section-code">EL CÓDIGO DEL CÍRCULO</span>
             <h3>
-              NO SCREENSHOTS.
+              SIN CAPTURAS.
               <br />
-              NO OUTSIDERS.
+              SIN EXTRAÑOS.
               <br />
-              <span>NO EXCEPTIONS.</span>
+              <span>SIN EXCEPCIONES.</span>
             </h3>
             <p>
-              This is our space. Respect the people in it. What happens in HELVETICA stays in
-              HELVETICA.
+              This is our space. Respect the people in it. Lo que pasa en HELVETICA stays in
+Este es nuestro espacio. Respeta a quienes están aquí. Lo que pasa en HELVETICA se queda en HELVETICA.
             </p>
             <LockMark />
           </div>
           <div className="panel">
             <div className="panel-heading">
-              INSIDE THE CIRCLE <span>09</span>
+              DENTRO DEL CÍRCULO <span>09</span>
             </div>
             <div className="avatar-row">
               {n.profiles.map((p) => (
-                <Link to="/members" key={p.id} aria-label={`View ${p.username}`}>
+                <Link to="/members" key={p.id} aria-label={`Ver a ${p.username}`}>
                   <Avatar profile={p} size="small" />
                 </Link>
               ))}
@@ -532,7 +532,7 @@ export function Wall({ confession = false }: { confession?: boolean }) {
 function LockMark() {
   return (
     <div className="circle-nine">
-      9<span>MEMBERS. ONE NETWORK.</span>
+      9<span>MIEMBROS. UNA RED.</span>
     </div>
   );
 }

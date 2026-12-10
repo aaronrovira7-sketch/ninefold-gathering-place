@@ -130,7 +130,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
       .channel(`typing-${active}`, { config: { private: true } })
       .on("broadcast", { event: "typing" }, ({ payload }) => {
         if (payload.user !== n.user.id) {
-          setTyping("Someone is typing…");
+          setTyping("Alguien está escribiendo…");
           clearTimeout(timer);
           timer = setTimeout(() => setTyping(""), 2500);
         }
@@ -154,7 +154,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
       const title =
         name.trim() ||
         (selected.length === 1 ? n.profiles.find((p) => p.id === selected[0])?.username : "");
-      if (!title) throw new Error("Give your conversation a name.");
+      if (!title) throw new Error("Ponle un nombre a tu conversación.");
       const { data, error } = await supabase.rpc("open_conversation", {
         title,
         member_ids: selected,
@@ -167,7 +167,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
       setName("");
       await qc.invalidateQueries({ queryKey: ["network"] });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to create.");
+      setError(err instanceof Error ? err.message : "No se pudo crear.");
     } finally {
       setBusy(false);
     }
@@ -207,7 +207,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
       await qc.invalidateQueries({ queryKey: ["messages", active] });
       await qc.invalidateQueries({ queryKey: ["network"] });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to send.");
+      setError(err instanceof Error ? err.message : "No se pudo enviar.");
     } finally {
       setBusy(false);
     }
@@ -215,16 +215,16 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
   return (
     <>
       <SectionTitle
-        title={rooms ? "AFTER HOURS." : "BETWEEN US."}
+        title={rooms ? "TRASNOCHANDO." : "ENTRE NOSOTROS."}
         description={
           rooms
-            ? "The lights are low. The conversations aren’t."
-            : "Some things are just between you and them."
+            ? "Las luces se apagan. Las conversaciones no."
+            : "Hay cosas que quedan entre tú y los tuyos."
         }
       >
         <button className="primary-button compact" onClick={() => setCreate(true)}>
           <Plus size={16} />
-          {rooms ? "CREATE A ROOM" : "NEW CONVERSATION"}
+          {rooms ? "CREAR SALA" : "NUEVA CONVERSACIÓN"}
         </button>
       </SectionTitle>
       <div className="chat-layout panel">
@@ -232,10 +232,10 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
           <div className="chat-search">
             <Search size={14} />
             <input
-              aria-label="Search conversations"
+              aria-label="Buscar conversaciones"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Find your conversation…"
+              placeholder="Encuentra tu conversación…"
             />
           </div>
           {conversations.map((c) => (
@@ -250,16 +250,16 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
               {c.kind === "room" ? <Moon size={22} /> : <MessagesSquare size={22} />}
               <span>
                 <b>{c.name}</b>
-                <small>{c.kind.toUpperCase()} / PRIVATE</small>
+                <small>{c.kind.toUpperCase()} / PRIVADO</small>
               </span>
               <ArrowUpRight size={14} />
             </button>
           ))}
           {!conversations.length && (
             <div className="conversation-empty">
-              No conversations yet.
+              Todavía no hay conversaciones.
               <br />
-              Make the first move.
+              Da el primer paso.
             </div>
           )}
         </aside>
@@ -273,13 +273,13 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                     {n.membership
                       .filter((m) => m.conversation_id === active)
                       .map((m) => n.profiles.find((p) => p.id === m.user_id)?.username)
-                      .join(" · ") || "PRIVATE ROOM"}
+                      .join(" · ") || "SALA PRIVADA"}
                   </p>
                 </div>
                 {rooms && current.owner_id === n.user.id && (
                   <button
                     className="icon-button"
-                    aria-label="Manage room"
+                    aria-label="Gestionar sala"
                     onClick={() => {
                       setName(current.name);
                       setDescription(current.description);
@@ -292,7 +292,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                 {rooms && joined && (
                   <button
                     className="icon-button"
-                    aria-label="Leave room"
+                    aria-label="Salir de la sala"
                     onClick={() =>
                       action.mutate(() =>
                         supabase
@@ -311,8 +311,8 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                 <div className="thread-toolbar">
                   <Search size={12} />
                   <input
-                    aria-label="Search messages"
-                    placeholder="Search this conversation…"
+                    aria-label="Buscar mensajes"
+                    placeholder="Buscar en esta conversación…"
                     value={messageSearch}
                     onChange={(e) => setMessageSearch(e.target.value)}
                   />
@@ -320,7 +320,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                     className={savedOnly ? "selected" : ""}
                     onClick={() => setSavedOnly(!savedOnly)}
                   >
-                    <Bookmark size={12} /> {savedOnly ? "ALL MESSAGES" : "SAVED"}
+                    <Bookmark size={12} /> {savedOnly ? "TODOS LOS MENSAJES" : "GUARDADOS"}
                   </button>
                 </div>
               )}
@@ -328,13 +328,13 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
               {!joined ? (
                 <Empty
                   icon={Moon}
-                  title="THE DOOR IS OPEN."
-                  detail="Join this room to see the conversation."
+                  title="LA PUERTA ESTÁ ABIERTA."
+                  detail="Únete a esta sala para ver la conversación."
                 />
               ) : (
                 <div className="message-scroll" ref={scrollRef}>
                   {messages.isPending ? (
-                    <p className="loading-text">Connecting the conversation…</p>
+                    <p className="loading-text">Conectando la conversación…</p>
                   ) : messages.error ? (
                     <p role="alert" className="form-error">
                       {messages.error.message}
@@ -359,7 +359,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                             <span className="message-author">
                               {n.profiles.find((p) => p.id === m.user_id)?.username}{" "}
                               <small>
-                                {new Date(m.created_at).toLocaleTimeString("en-GB", {
+                                {new Date(m.created_at).toLocaleTimeString("es-ES", {
                                   hour: "2-digit",
                                   minute: "2-digit",
                                 })}
@@ -368,14 +368,14 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                             {m.reply_to && (
                               <blockquote>
                                 {messages.data.find((x) => x.id === m.reply_to)?.body ||
-                                  "Image reply"}
+                                  "Respuesta a una imagen"}
                               </blockquote>
                             )}
                             {m.body && <p>{m.body}</p>}
                             {m.image_path && <PrivateImage path={m.image_path} />}
                             <div className="message-actions">
                               <button
-                                aria-label="React to message"
+                                aria-label="Reaccionar al mensaje"
                                 onClick={async () => {
                                   const liked = extras.data?.reactions.some(
                                     (r) => r.message_id === m.id && r.user_id === n.user.id,
@@ -402,7 +402,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                                   .length || ""}
                               </button>
                               <button
-                                aria-label="Save message"
+                                aria-label="Guardar mensaje"
                                 onClick={async () => {
                                   const saved = extras.data?.saved.some(
                                     (s) => s.message_id === m.id,
@@ -431,12 +431,12 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                                   }
                                 />
                               </button>
-                              <button aria-label="Reply to message" onClick={() => setReply(m.id)}>
+                              <button aria-label="Responder al mensaje" onClick={() => setReply(m.id)}>
                                 <Reply size={12} />
                               </button>
                               {m.user_id === n.user.id && (
                                 <button
-                                  aria-label="Delete your message"
+                                  aria-label="Eliminar tu mensaje"
                                   onClick={async () => {
                                     const { error } = await supabase
                                       .from("messages")
@@ -459,8 +459,8 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                   )}
                   {!messages.isPending && !messages.data?.length && (
                     <Empty
-                      title="JUST BETWEEN US."
-                      detail="Say the first thing. No one else is listening."
+                      title="SOLO ENTRE NOSOTROS."
+                      detail="Da el primer paso. Nadie más escucha."
                     />
                   )}
                 </div>
@@ -470,10 +470,10 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                 <form className="message-form" onSubmit={send}>
                   {reply && (
                     <div className="reply-label">
-                      Replying to: {messages.data?.find((m) => m.id === reply)?.body.slice(0, 80)}
+                      Respondiendo a: {messages.data?.find((m) => m.id === reply)?.body.slice(0, 80)}
                       <button
                         type="button"
-                        aria-label="Cancel reply"
+                        aria-label="Cancelar respuesta"
                         onClick={() => setReply(null)}
                       >
                         <X size={12} />
@@ -485,7 +485,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                       {file.name}
                       <button
                         type="button"
-                        aria-label="Remove attached image"
+                        aria-label="Quitar imagen adjunta"
                         onClick={() => setFile(null)}
                       >
                         <X size={12} />
@@ -503,13 +503,13 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                     <button
                       type="button"
                       className="icon-button"
-                      aria-label="Attach image"
+                      aria-label="Adjuntar imagen"
                       onClick={() => fileRef.current?.click()}
                     >
                       <ImagePlus size={18} />
                     </button>
                     <input
-                      aria-label="Your message"
+                      aria-label="Tu mensaje"
                       value={text}
                       onChange={(e) => {
                         setText(e.target.value);
@@ -522,12 +522,12 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                           });
                         }
                       }}
-                      placeholder="Keep it between us…"
+                      placeholder="Que quede entre nosotros…"
                       maxLength={4000}
                     />
                     <button
                       className="send-button"
-                      aria-label="Send message"
+                      aria-label="Enviar mensaje"
                       disabled={busy || (!text.trim() && !file)}
                     >
                       <Send size={18} />
@@ -545,7 +545,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                     )
                   }
                 >
-                  JOIN THE ROOM <ArrowUpRight size={16} />
+                  ENTRAR EN LA SALA <ArrowUpRight size={16} />
                 </button>
               )}
               {error && (
@@ -561,26 +561,26 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
             </>
           ) : (
             <div className="chat-placeholder">
-              <span className="section-code">[ PRIVATE BY DESIGN ]</span>
+              <span className="section-code">[ PRIVADA POR NATURALEZA ]</span>
               <h3>
                 {rooms ? (
                   <>
-                    THE NIGHT
+                    LA NOCHE
                     <br />
-                    IS OURS.
+                    ES NUESTRA.
                   </>
                 ) : (
                   <>
-                    NO AUDIENCE.
+                    SIN PÚBLICO.
                     <br />
-                    JUST YOU.
+                    SOLO TÚ.
                   </>
                 )}
               </h3>
               <p>
                 {rooms
-                  ? "Create a room. Let the late-night stories begin."
-                  : "Choose a conversation or start something new."}
+                  ? "Crea una sala. Que empiecen las historias de madrugada."
+                  : "Elige una conversación o empieza una nueva."}
               </p>
               {rooms ? <Moon size={65} /> : <MessagesSquare size={65} />}
             </div>
@@ -589,27 +589,27 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
       </div>
       {manage && current && (
         <div className="modal-backdrop">
-          <section className="search-modal" role="dialog" aria-label="Manage room">
+          <section className="search-modal" role="dialog" aria-label="Gestionar sala">
             <div className="modal-heading">
-              <h2>YOUR ROOM. YOUR CIRCLE.</h2>
+              <h2>TU SALA. TU CÍRCULO.</h2>
               <button
                 className="icon-button"
-                aria-label="Close room settings"
+                aria-label="Cerrar ajustes de sala"
                 onClick={() => setManage(false)}
               >
                 <X size={18} />
               </button>
             </div>
-            <label className="field-label">ROOM NAME</label>
+            <label className="field-label">NOMBRE DE LA SALA</label>
             <input
-              aria-label="Room name"
+              aria-label="Nombre de la sala"
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={80}
             />
-            <label className="field-label">DESCRIPTION</label>
+            <label className="field-label">DESCRIPCIÓN</label>
             <input
-              aria-label="Room description"
+              aria-label="Descripción de la sala"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               maxLength={500}
@@ -628,7 +628,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                 )
               }
             >
-              SAVE ROOM
+              GUARDAR SALA
               <ArrowUpRight size={14} />
             </button>
             <div className="member-picker">
@@ -640,7 +640,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                     <span>{p.username}</span>
                     <input
                       type="checkbox"
-                      aria-label={`Room member ${p.username}`}
+                      aria-label={`Miembro de la sala ${p.username}`}
                       checked={n.membership.some(
                         (m) => m.conversation_id === active && m.user_id === p.id,
                       )}
@@ -670,29 +670,29 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
           <form
             className="search-modal"
             role="dialog"
-            aria-label="Create conversation"
+            aria-label="Crear conversación"
             onSubmit={newConversation}
           >
             <div className="modal-heading">
-              <h2>{rooms ? "A NEW AFTER HOURS ROOM." : "WHO’S IN ON IT?"}</h2>
+              <h2>{rooms ? "UNA NUEVA SALA NOCTURNA." : "¿QUIÉN ESTÁ DENTRO?"}</h2>
               <button
                 type="button"
                 className="icon-button"
-                aria-label="Close create conversation"
+                aria-label="Cerrar creación de conversación"
                 onClick={() => setCreate(false)}
               >
                 <X size={18} />
               </button>
             </div>
             <label className="field-label">
-              {rooms ? "ROOM NAME" : "CONVERSATION NAME (OPTIONAL FOR ONE MEMBER)"}
+              {rooms ? "NOMBRE DE LA SALA" : "NOMBRE DE LA CONVERSACIÓN (OPCIONAL CON UN MIEMBRO)"}
             </label>
             <input
-              aria-label="Conversation name"
+              aria-label="Nombre de la conversación"
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={80}
-              placeholder={rooms ? "Name your room" : "Just between…"}
+              placeholder={rooms ? "Ponle nombre a tu sala" : "Solo entre…"}
               required={rooms}
             />
             <div className="member-picker">
@@ -704,7 +704,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                     <span>{p.username}</span>
                     <input
                       type="checkbox"
-                      aria-label={`Include ${p.username}`}
+                      aria-label={`Incluir a ${p.username}`}
                       checked={selected.includes(p.id)}
                       onChange={(e) =>
                         setSelected(
@@ -723,7 +723,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
               </p>
             )}
             <button className="primary-button" disabled={busy || (!rooms && !selected.length)}>
-              {busy ? "CREATING…" : rooms ? "OPEN THE ROOM" : "START CONVERSATION"}
+              {busy ? "CREANDO…" : rooms ? "ABRIR LA SALA" : "INICIAR CONVERSACIÓN"}
               <ArrowUpRight size={16} />
             </button>
           </form>

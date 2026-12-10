@@ -23,7 +23,7 @@ export function Access({ intro = false }: { intro?: boolean }) {
       if (sessionError) throw sessionError;
       await navigate({ to: "/home" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to access the network.");
+      setError(err instanceof Error ? err.message : "No se pudo acceder a la red.");
     } finally {
       setBusy(false);
     }
@@ -32,31 +32,31 @@ export function Access({ intro = false }: { intro?: boolean }) {
     <main className={`access-page ${intro ? "intro-sequence" : ""}`}>
       {intro && (
         <div className="initializing-line" aria-hidden="true">
-          <span>SYSTEM INITIALIZING</span>
+          <span>INICIANDO SISTEMA</span>
         </div>
       )}
       <header className="access-top">
         <Link to="/" className="wordmark">
           HELVETICA<span>®</span>
         </Link>
-        <span className="eyebrow">THE UNDERGROUND / EST. 2026</span>
+        <span className="eyebrow">EL SUBSUELO / DESDE 2026</span>
         <span className="private-label">
-          <span className="status-dot" /> PRIVATE NETWORK
+          <span className="status-dot" /> RED PRIVADA
         </span>
       </header>
       <div className="access-grid">
         <section className="access-art">
           <div className="art-kicker">
-            <span className="red-line" /> NOT FOR EVERYONE. JUST FOR US.
+            <span className="red-line" /> NO ES PARA TODOS. SOLO PARA NOSOTROS.
           </div>
           <h1>
-            NOBODY
+            NADIE
             <br />
-            TALKS.
+            HABLA.
             <br />
-            <span>EVERYBODY</span>
+            <span>TODOS</span>
             <br />
-            <span>KNOWS.</span>
+            <span>LO SABEN.</span>
           </h1>
           <div className="orbital-art" aria-hidden="true">
             <div className="orbital-core">
@@ -66,64 +66,64 @@ export function Access({ intro = false }: { intro?: boolean }) {
             <div className="orbit orbit-two" />
             <div className="orbit orbit-three" />
             <i />
-            <b>THE CIRCLE IS CLOSED.</b>
+            <b>EL CÍRCULO ESTÁ CERRADO.</b>
           </div>
           <div className="art-footer">
             <span>
-              NINE IDENTITIES.
+              NUEVE IDENTIDADES.
               <br />
-              ONE SECRET WORLD.
+              UN MUNDO SECRETO.
             </span>
             <ArrowUpRight size={36} />
           </div>
         </section>
         <section className="access-panel">
           <div className="access-panel-top">
-            <span className="eyebrow">RESTRICTED AREA</span>
+            <span className="eyebrow">ZONA RESTRINGIDA</span>
             <Lock size={16} />
           </div>
           <div className="access-content">
             <span className="section-code">
-              {intro ? "[ 00 — THE BEGINNING ]" : "[ 01 — AUTHENTICATION ]"}
+              {intro ? "[ 00 — EL COMIENZO ]" : "[ 01 — IDENTIFICACIÓN ]"}
             </span>
             <Asterisk className="access-asterisk" size={45} />
             <h2>
               {intro ? (
                 <>
-                  YOUR CIRCLE.
+                  TU CÍRCULO.
                   <br />
-                  YOUR SECRETS.
+                  TUS SECRETOS.
                 </>
               ) : (
                 <>
-                  YOU KNOW
+                  CONOCES
                   <br />
-                  THE WAY IN.
+                  LA ENTRADA.
                 </>
               )}
             </h2>
             <p>
               {intro
-                ? "A private world for the nine of us. No audience. No outsiders. Just the things that stay between us."
-                : "Nine members. No outsiders.\nYour identity is your invitation."}
+                ? "Un mundo privado para los nueve. Sin público. Sin extraños. Solo lo que queda entre nosotros."
+                : "Nueve miembros. Sin extraños.\nTu identidad es tu invitación."}
             </p>
             {intro ? (
               <>
                 <Link className="primary-button enter-button" to="/auth">
-                  ENTER THE NETWORK <ArrowUpRight size={19} />
+                  ENTRAR EN LA RED <ArrowUpRight size={19} />
                 </Link>
                 <Link className="skip-link" to="/auth">
-                  SKIP INTRO <ArrowRight size={14} />
+                  SALTAR INTRO <ArrowRight size={14} />
                 </Link>
               </>
             ) : (
               <form onSubmit={submit}>
                 <label htmlFor="username">
-                  YOUR IDENTITY <span>01</span>
+                  TU IDENTIDAD <span>01</span>
                 </label>
                 <input
                   id="username"
-                  placeholder="Enter your username"
+                  placeholder="Introduce tu usuario"
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -131,12 +131,12 @@ export function Access({ intro = false }: { intro?: boolean }) {
                   required
                 />
                 <label htmlFor="password">
-                  YOUR PASSWORD <span>02</span>
+                  TU CONTRASEÑA <span>02</span>
                 </label>
                 <div className="password-field">
                   <input
                     id="password"
-                    placeholder="Keep it between us"
+                    placeholder="Que quede entre nosotros"
                     type={show ? "text" : "password"}
                     autoComplete="current-password"
                     value={password}
@@ -146,7 +146,7 @@ export function Access({ intro = false }: { intro?: boolean }) {
                   />
                   <button
                     type="button"
-                    aria-label={show ? "Hide password" : "Show password"}
+                    aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
                     onClick={() => setShow(!show)}
                   >
                     {show ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -158,26 +158,26 @@ export function Access({ intro = false }: { intro?: boolean }) {
                   </div>
                 )}
                 <button className="primary-button" disabled={busy || !hydrated}>
-                  {busy ? "VERIFYING IDENTITY…" : "ACCESS NETWORK"}
+                  {busy ? "VERIFICANDO IDENTIDAD…" : "ACCEDER A LA RED"}
                   <ArrowUpRight size={19} />
                 </button>
               </form>
             )}
             <div className="access-security">
               <ShieldCheck size={15} />
-              <span>PRIVATE BY DESIGN. ALWAYS.</span>
+              <span>PRIVADA POR NATURALEZA. SIEMPRE.</span>
             </div>
           </div>
           <div className="access-panel-bottom">
-            <span>ACCESS IS A PRIVILEGE.</span>
+            <span>EL ACCESO ES UN PRIVILEGIO.</span>
             <span>09 / 09</span>
           </div>
         </section>
       </div>
       <footer className="access-bottom">
-        <span>© 2026 HELVETICA. ALL SECRETS RESERVED.</span>
+        <span>© 2026 HELVETICA. TODOS LOS SECRETOS RESERVADOS.</span>
         <span>
-          WHAT HAPPENS HERE, STAYS HERE. <span className="tiny-square" />
+          LO QUE PASA AQUÍ, SE QUEDA AQUÍ. <span className="tiny-square" />
         </span>
       </footer>
     </main>

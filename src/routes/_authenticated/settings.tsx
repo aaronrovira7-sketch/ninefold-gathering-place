@@ -4,13 +4,13 @@ import { SettingsPage } from "@/components/network/settings";
 import { networkQuery } from "@/lib/network-data";
 import { pageHead } from "@/lib/network";
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => pageHead("SETTINGS"),
+  head: () => pageHead("AJUSTES"),
   loader: ({ context }) => context.queryClient.ensureQueryData(networkQuery()),
   errorComponent: PageError,
-  notFoundComponent: () => <p>Page not found.</p>,
-  pendingComponent: () => <p className="loading-text">CONNECTING TO THE NETWORK…</p>,
+  notFoundComponent: () => <p>Página no encontrada.</p>,
+  pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="SETTINGS" number="09">
+    <Shell title="AJUSTES" number="09">
       <SettingsPage />
     </Shell>
   ),

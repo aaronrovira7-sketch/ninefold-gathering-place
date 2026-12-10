@@ -4,19 +4,19 @@ import { Users, ArrowUpRight, X, Lock } from "lucide-react";
 import { type Profile } from "@/lib/network";
 import { useNetwork, Avatar, SectionTitle } from "./shell";
 import { PostCard } from "./wall";
-export function MembersPage() {
+export function MiembrosPage() {
   const n = useNetwork();
   const [selected, setSelected] = useState<Profile | null>(null);
   return (
     <>
       <SectionTitle
-        title="NINE IDENTITIES."
-        description="No followers. No strangers. Just the people who know."
+        title="NUEVE IDENTIDADES."
+        description="Sin seguidores. Sin extraños. Solo quienes lo saben."
       />
       <div className="members-banner">
         <Users size={18} />
-        <span>THE CIRCLE IS CLOSED.</span>
-        <span>09 / 09 MEMBERS</span>
+        <span>EL CÍRCULO ESTÁ CERRADO.</span>
+        <span>09 / 09 MIEMBROS</span>
         <Lock size={13} />
       </div>
       <div className="profile-grid">
@@ -24,16 +24,16 @@ export function MembersPage() {
           <button className="profile-card panel" key={p.id} onClick={() => setSelected(p)}>
             <div className="profile-card-top">
               <span className="tiny-label">
-                MEMBER / {String(n.profiles.indexOf(p) + 1).padStart(2, "0")}
+                MIEMBRO / {String(n.profiles.indexOf(p) + 1).padStart(2, "0")}
               </span>
               <ArrowUpRight size={17} />
             </div>
             <Avatar profile={p} size="large" />
             <h2>{p.display_name || p.username}</h2>
             <p>@{p.username}</p>
-            <span className="profile-status">{p.status || "INSIDE THE CIRCLE"}</span>
+            <span className="profile-status">{p.status || "DENTRO DEL CÍRCULO"}</span>
             <div className="profile-card-bottom">
-              <span>{n.posts.filter((post) => post.author_id === p.id).length} POSTS</span>
+              <span>{n.posts.filter((post) => post.author_id === p.id).length} PUBLICACIONES</span>
               <span
                 className={
                   p.last_seen && Date.now() - new Date(p.last_seen).getTime() < 130000
@@ -42,8 +42,8 @@ export function MembersPage() {
                 }
               >
                 {p.last_seen && Date.now() - new Date(p.last_seen).getTime() < 130000
-                  ? "● ONLINE"
-                  : "○ OFFLINE"}
+                  ? "● EN LÍNEA"
+                  : "○ DESCONECTADO"}
               </span>
             </div>
           </button>
@@ -54,14 +54,14 @@ export function MembersPage() {
           <section
             className="search-modal profile-modal"
             role="dialog"
-            aria-label={`${selected.username} profile`}
+            aria-label={`Perfil de ${selected.username}`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-heading">
-              <span className="section-code">THE INNER CIRCLE</span>
+              <span className="section-code">EL CÍRCULO ÍNTIMO</span>
               <button
                 className="icon-button"
-                aria-label="Close profile"
+                aria-label="Cerrar perfil"
                 onClick={() => setSelected(null)}
               >
                 <X size={18} />
@@ -70,12 +70,12 @@ export function MembersPage() {
             <Avatar profile={selected} size="large" />
             <h2>{selected.display_name || selected.username}</h2>
             <p className="profile-handle">@{selected.username}</p>
-            <p className="profile-bio">{selected.bio || "Some things are better left unsaid."}</p>
+            <p className="profile-bio">{selected.bio || "Hay cosas que es mejor no decir."}</p>
             <p className="tiny-label">
-              JOINED {new Date(selected.created_at).toLocaleDateString("en-GB")}
+              DESDE {new Date(selected.created_at).toLocaleDateString("es-ES")}
             </p>
             <Link className="primary-button compact" to="/chats">
-              START A CONVERSATION
+              INICIAR CONVERSACIÓN
               <ArrowUpRight size={15} />
             </Link>
             <div className="profile-posts">

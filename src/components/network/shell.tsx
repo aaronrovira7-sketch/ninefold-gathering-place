@@ -24,15 +24,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { networkQuery } from "@/lib/network-data";
 import type { Profile } from "@/lib/network";
 export const navItems = [
-  { to: "/home", label: "HOME", icon: Home },
-  { to: "/wall", label: "THE WALL", icon: Rows3 },
+  { to: "/home", label: "INICIO", icon: Home },
+  { to: "/wall", label: "EL MURO", icon: Rows3 },
   { to: "/chats", label: "CHATS", icon: MessagesSquare },
-  { to: "/after-hours", label: "AFTER HOURS", icon: Moon },
-  { to: "/confessions", label: "CONFESSIONS", icon: ScanFace },
-  { to: "/polls", label: "POLLS", icon: ChartNoAxesColumn },
-  { to: "/members", label: "MEMBERS", icon: Users },
-  { to: "/notifications", label: "NOTIFICATIONS", icon: Bell },
-  { to: "/settings", label: "SETTINGS", icon: Settings },
+  { to: "/after-hours", label: "TRASNOCHANDO", icon: Moon },
+  { to: "/confessions", label: "CONFESIONES", icon: ScanFace },
+  { to: "/polls", label: "ENCUESTAS", icon: ChartNoAxesColumn },
+  { to: "/members", label: "MIEMBROS", icon: Users },
+  { to: "/notifications", label: "NOTIFICACIONES", icon: Bell },
+  { to: "/settings", label: "AJUSTES", icon: Settings },
 ] as const;
 export function useNetwork() {
   return useSuspenseQuery(networkQuery()).data;
@@ -61,7 +61,7 @@ export function Avatar({
   return (
     <span className={`avatar avatar-${size}`}>
       {url ? (
-        <img src={url} width={48} height={48} alt={profile?.username ?? "Member"} />
+        <img src={url} width={48} height={48} alt={profile?.username ?? "Miembro"} />
       ) : (
         (profile?.username.slice(0, 1).toUpperCase() ?? "?")
       )}
@@ -98,7 +98,7 @@ export function Shell({
     const update = () =>
       setClock(
         new Date()
-          .toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+          .toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" })
           .toUpperCase(),
       );
     update();
@@ -194,17 +194,17 @@ export function Shell({
         <Link to="/home" className="wordmark sidebar-logo">
           HELVETICA<span>®</span>
         </Link>
-        <div className="sidebar-sub">THE UNDERGROUND</div>
+        <div className="sidebar-sub">EL SUBSUELO</div>
         <button
           className="mobile-close icon-button"
-          aria-label="Close navigation"
+          aria-label="Cerrar navegación"
           onClick={() => setMenu(false)}
         >
           <X size={20} />
         </button>
         <div className="sidebar-network">
           <span className="status-dot" />
-          <span>PRIVATE NETWORK</span>
+          <span>RED PRIVADA</span>
           <Lock size={12} />
         </div>
         <nav>
@@ -224,13 +224,13 @@ export function Shell({
           ))}
         </nav>
         <div className="sidebar-manifesto">
-          YOUR CIRCLE.
+          TU CÍRCULO.
           <br />
-          YOUR SECRETS.
+          TUS SECRETOS.
           <span>
-            WHAT HAPPENS HERE,
+            LO QUE PASA AQUÍ,
             <br />
-            STAYS HERE.
+            SE QUEDA AQUÍ.
           </span>
           <ArrowUpRight size={25} />
         </div>
@@ -239,10 +239,10 @@ export function Shell({
           <div>
             <b>{me?.username}</b>
             <span>
-              <i className="status-dot" /> INSIDE THE CIRCLE
+              <i className="status-dot" /> DENTRO DEL CÍRCULO
             </span>
           </div>
-          <button className="icon-button" aria-label="Sign out" onClick={logout}>
+          <button className="icon-button" aria-label="Cerrar sesión" onClick={logout}>
             <LogOut size={17} />
           </button>
         </div>
@@ -251,13 +251,13 @@ export function Shell({
         <header className="topbar">
           <div className="breadcrumb">
             <button
-              aria-label="Open navigation"
+              aria-label="Abrir navegación"
               className="icon-button mobile-menu"
               onClick={() => setMenu(true)}
             >
               <Menu size={19} />
             </button>
-            <span>THE NETWORK</span>
+            <span>LA RED</span>
             <span>/</span>
             <b>{title}</b>
           </div>
@@ -265,14 +265,14 @@ export function Shell({
             <span className="date-display">{clock}</span>
             <button
               className="search-trigger"
-              aria-label="Search network"
+              aria-label="Buscar en la red"
               onClick={() => setSearch(true)}
             >
               <Search size={16} />
-              <span>Search the network</span>
+              <span>Buscar en la red</span>
               <kbd>⌘ K</kbd>
             </button>
-            <Link to="/notifications" className="icon-button bell-link" aria-label="Notifications">
+            <Link to="/notifications" className="icon-button bell-link" aria-label="Notificaciones">
               <Bell size={18} />
               {unread > 0 && <i />}
             </Link>
@@ -285,16 +285,16 @@ export function Shell({
           <div className="page-eyebrow">
             <span className="red-line" /> {number} / {title}
             <span className="page-private">
-              <Lock size={10} /> MEMBERS ONLY
+              <Lock size={10} /> SOLO MIEMBROS
             </span>
           </div>
           {children}
         </main>
         <footer className="main-footer">
           <span>HELVETICA © 2026</span>
-          <span>NOBODY TALKS. EVERYBODY KNOWS.</span>
+          <span>NADIE HABLA. TODOS LO SABEN.</span>
           <span className="footer-secure">
-            <Lock size={10} /> PRIVATE NETWORK
+            <Lock size={10} /> RED PRIVADA
           </span>
         </footer>
       </div>
@@ -303,14 +303,14 @@ export function Shell({
           <section
             className="search-modal"
             role="dialog"
-            aria-label="Search the network"
+            aria-label="Buscar en la red"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-heading">
-              <h2>FIND IT. KEEP IT QUIET.</h2>
+              <h2>ENCUÉNTRALO. GUARDA EL SECRETO.</h2>
               <button
                 className="icon-button"
-                aria-label="Close search"
+                aria-label="Cerrar búsqueda"
                 onClick={() => setSearch(false)}
               >
                 <X size={20} />
@@ -318,10 +318,10 @@ export function Shell({
             </div>
             <input
               autoFocus
-              aria-label="Global search"
+              aria-label="Búsqueda global"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search members, posts, conversations…"
+              placeholder="Busca miembros, publicaciones, conversaciones…"
             />
             {q && (
               <div className="search-results">
@@ -404,10 +404,10 @@ export function Empty({
 export function PageError({ error }: { error: unknown }) {
   return (
     <div className="page-error">
-      <h2>THE NETWORK NEEDS A MOMENT.</h2>
-      <p>{error instanceof Error ? error.message : "Unable to load this page."}</p>
+      <h2>LA RED NECESITA UN MOMENTO.</h2>
+      <p>{error instanceof Error ? error.message : "No se pudo cargar esta página."}</p>
       <button className="primary-button" onClick={() => window.location.reload()}>
-        TRY AGAIN <ArrowRight size={16} />
+        REINTENTAR <ArrowRight size={16} />
       </button>
     </div>
   );

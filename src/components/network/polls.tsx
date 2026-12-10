@@ -28,7 +28,7 @@ export function PollsPage() {
       setQuestion("");
       setOptions(["", ""]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to create poll.");
+      setError(err instanceof Error ? err.message : "No se pudo crear la encuesta.");
     } finally {
       setBusy(false);
     }
@@ -36,11 +36,11 @@ export function PollsPage() {
   return (
     <>
       <SectionTitle
-        title="THE CIRCLE DECIDES."
-        description="Nine opinions. One question. Settle it here."
+        title="EL CÍRCULO DECIDE."
+        description="Nueve opiniones. Una pregunta. Decídelo aquí."
       >
         <button className="primary-button compact" onClick={() => setCreate(true)}>
-          <Plus size={15} /> NEW POLL
+          <Plus size={15} /> NUEVA ENCUESTA
         </button>
       </SectionTitle>
       <div className="poll-grid">
@@ -52,7 +52,7 @@ export function PollsPage() {
               <header>
                 <Avatar profile={n.profiles.find((x) => x.id === p.user_id)} size="small" />
                 <span>@{n.profiles.find((x) => x.id === p.user_id)?.username}</span>
-                <span className="category-badge">{p.closed ? "CLOSED" : "OPEN"}</span>
+                <span className="category-badge">{p.closed ? "CERRADA" : "ABIERTA"}</span>
               </header>
               <h2>{p.question}</h2>
               <div className="poll-options">
@@ -83,7 +83,7 @@ export function PollsPage() {
               </div>
               <footer>
                 <span>
-                  {votes.length} / 9 VOTES {mine ? "· YOU VOTED" : ""}
+                  {votes.length} / 9 VOTOS {mine ? "· YA HAS VOTADO" : ""}
                 </span>
                 {p.user_id === n.user.id && !p.closed && (
                   <button
@@ -93,7 +93,7 @@ export function PollsPage() {
                       )
                     }
                   >
-                    CLOSE POLL
+                    CERRAR ENCUESTA
                   </button>
                 )}
               </footer>
@@ -104,8 +104,8 @@ export function PollsPage() {
       {!n.polls.length && (
         <Empty
           icon={ChartNoAxesColumn}
-          title="WHAT DOES THE CIRCLE THINK?"
-          detail="Create the first poll. Everyone gets one vote."
+          title="¿QUÉ PIENSA EL CÍRCULO?"
+          detail="Crea la primera encuesta. Cada miembro tiene un voto."
         />
       )}
       {action.error && (
@@ -115,37 +115,37 @@ export function PollsPage() {
       )}
       {create && (
         <div className="modal-backdrop">
-          <form className="search-modal" role="dialog" aria-label="Create poll" onSubmit={submit}>
+          <form className="search-modal" role="dialog" aria-label="Crear encuesta" onSubmit={submit}>
             <div className="modal-heading">
-              <h2>ASK THE CIRCLE.</h2>
+              <h2>PREGUNTA AL CÍRCULO.</h2>
               <button
                 type="button"
-                aria-label="Close poll"
+                aria-label="Cerrar encuesta"
                 className="icon-button"
                 onClick={() => setCreate(false)}
               >
                 <X size={18} />
               </button>
             </div>
-            <label className="field-label">YOUR QUESTION</label>
+            <label className="field-label">TU PREGUNTA</label>
             <input
-              aria-label="Poll question"
+              aria-label="Pregunta de la encuesta"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               maxLength={250}
-              placeholder="The question on everyone’s mind…"
+              placeholder="La pregunta que todos se hacen…"
               required
             />
             <div className="poll-create-options">
               {options.map((o, i) => (
                 <input
                   key={i}
-                  aria-label={`Option ${i + 1}`}
+                  aria-label={`Opción ${i + 1}`}
                   value={o}
                   onChange={(e) =>
                     setOptions(options.map((x, j) => (j === i ? e.target.value : x)))
                   }
-                  placeholder={`Option ${i + 1}`}
+                  placeholder={`Opción ${i + 1}`}
                   maxLength={150}
                   required
                 />
@@ -157,7 +157,7 @@ export function PollsPage() {
               disabled={options.length >= 8}
               onClick={() => setOptions([...options, ""])}
             >
-              <Plus size={14} /> ADD OPTION
+              <Plus size={14} /> AÑADIR OPCIÓN
             </button>
             {error && (
               <p className="form-error" role="alert">
@@ -168,7 +168,7 @@ export function PollsPage() {
               className="primary-button"
               disabled={busy || !question.trim() || options.some((o) => !o.trim())}
             >
-              {busy ? "CREATING…" : "LET THE CIRCLE DECIDE"}
+              {busy ? "CREANDO…" : "QUE DECIDA EL CÍRCULO"}
               <ArrowUpRight size={16} />
             </button>
           </form>

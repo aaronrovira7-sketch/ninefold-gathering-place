@@ -7,7 +7,7 @@ export function networkQuery() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) throw new Error("Please sign in.");
+      if (!user) throw new Error("Inicia sesión.");
       const results = await Promise.all([
         supabase.from("profiles").select("*").order("username"),
         supabase

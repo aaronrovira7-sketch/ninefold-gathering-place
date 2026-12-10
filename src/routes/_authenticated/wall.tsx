@@ -11,13 +11,13 @@ export const Route = createFileRoute("/_authenticated/wall")({
     sort: z.string().optional(),
     saved: z.boolean().optional(),
   }),
-  head: () => pageHead("THE WALL"),
+  head: () => pageHead("EL MURO"),
   loader: ({ context }) => context.queryClient.ensureQueryData(networkQuery()),
   errorComponent: PageError,
-  notFoundComponent: () => <p>Page not found.</p>,
-  pendingComponent: () => <p className="loading-text">CONNECTING TO THE NETWORK…</p>,
+  notFoundComponent: () => <p>Página no encontrada.</p>,
+  pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="THE WALL" number="02">
+    <Shell title="EL MURO" number="02">
       <Wall />
     </Shell>
   ),

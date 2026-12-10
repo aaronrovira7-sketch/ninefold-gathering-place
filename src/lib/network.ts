@@ -23,12 +23,12 @@ export type Post = Database["public"]["Tables"]["posts"]["Row"];
 export function memberCredential(username: string) {
   const normalized = username.trim().toLowerCase();
   if (!MEMBERS.some((name) => name === normalized))
-    throw new Error("Access denied. This identity is not part of the network.");
+    throw new Error("Acceso denegado. Esta identidad no pertenece a la red.");
   return `${normalized}@helvetica.local`;
 }
 export function passwordIssue(password: string, confirm: string) {
-  if (password.length < 8) return "Use at least 8 characters.";
-  if (password !== confirm) return "Your passwords do not match.";
+  if (password.length < 8) return "Usa al menos 8 caracteres.";
+  if (password !== confirm) return "Las contraseñas no coinciden.";
   return null;
 }
 export function pageHead(name: string) {
@@ -37,10 +37,10 @@ export function pageHead(name: string) {
       { title: `${name} — HELVETICA` },
       {
         name: "description",
-        content: "Nine identities. One private network. Your circle, your secrets.",
+        content: "Nueve identidades. Una red privada. Tu círculo, tus secretos.",
       },
       { property: "og:title", content: `${name} — HELVETICA` },
-      { property: "og:description", content: "Nine identities. One private network." },
+      { property: "og:description", content: "Nueve identidades. Una red privada." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

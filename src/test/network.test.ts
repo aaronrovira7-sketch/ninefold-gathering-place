@@ -22,7 +22,7 @@ describe("Private network rules", () => {
     expect(() => memberCredential("aaron@example.com")).toThrow();
   });
   it("requires confirmation for a personal password change", () => {
-    expect(passwordIssue("a-new-secret", "different")).toBe("Your passwords do not match.");
+    expect(passwordIssue("a-new-secret", "different")).toBe("Las contraseñas no coinciden.");
     expect(passwordIssue("a-new-secret", "a-new-secret")).toBeNull();
     expect(passwordIssue("short", "short")).not.toBeNull();
   });

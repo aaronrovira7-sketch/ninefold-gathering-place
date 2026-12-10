@@ -24,68 +24,68 @@ export function HomePage() {
     <>
       <div className="home-welcome">
         <div>
-          <span className="eyebrow">WELCOME BACK, {me?.username.toUpperCase()}.</span>
+          <span className="eyebrow">DE VUELTA EN CASA, {me?.username.toUpperCase()}.</span>
           <h1>
-            YOU'RE IN.
+            YA ESTÁS DENTRO.
             <br />
-            <span>KEEP IT THAT WAY.</span>
+            <span>QUE SIGA ASÍ.</span>
           </h1>
-          <p>Your people. Your stories. Nothing leaves this circle.</p>
+          <p>Tu gente. Tus historias. Nada sale de este círculo.</p>
         </div>
         <div className="welcome-stamp">
-          <span className="stamp-small">THE UNDERGROUND</span>
+          <span className="stamp-small">EL SUBSUELO</span>
           <span className="stamp-nine">09</span>
-          <span className="stamp-small">ACCESS IS A PRIVILEGE</span>
+          <span className="stamp-small">EL ACCESO ES UN PRIVILEGIO</span>
           <div className="stamp-corner" />
         </div>
       </div>
       <section className="stats-grid">
         <Link to="/members" className="stat">
           <span>
-            INSIDE THE CIRCLE <Users size={15} />
+            DENTRO DEL CÍRCULO <Users size={15} />
           </span>
           <div>
-            09<small>/ 09 MEMBERS</small>
+            09<small>/ 09 MIEMBROS</small>
           </div>
           <p>
             <i className="status-dot" />
-            {online.length} online right now
+            {online.length} en línea ahora
           </p>
         </Link>
         <Link to="/wall" className="stat">
           <span>
-            WORDS ON THE WALL <Rows3 size={15} />
+            PALABRAS EN EL MURO <Rows3 size={15} />
           </span>
           <div>
             {String(posts.length).padStart(2, "0")}
-            <small>POSTS</small>
+            <small>PUBLICACIONES</small>
           </div>
           <p>
-            Nothing goes unnoticed <ArrowUpRight size={12} />
+            Nada pasa desapercibido <ArrowUpRight size={12} />
           </p>
         </Link>
         <Link to="/chats" className="stat">
           <span>
-            PRIVATE CONVERSATIONS <MessagesSquare size={15} />
+            CONVERSACIONES PRIVADAS <MessagesSquare size={15} />
           </span>
           <div>
             {String(n.conversations.filter((c) => c.kind !== "room").length).padStart(2, "0")}
-            <small>CONVERSATIONS</small>
+            <small>CONVERSACIONES</small>
           </div>
           <p>
-            Between you and them <ArrowUpRight size={12} />
+            Entre tú y los tuyos <ArrowUpRight size={12} />
           </p>
         </Link>
         <Link to="/notifications" className="stat">
           <span>
-            NETWORK ACTIVITY <Activity size={15} />
+            ACTIVIDAD DE LA RED <Activity size={15} />
           </span>
           <div>
             {String(n.notifications.filter((x) => !x.read).length).padStart(2, "0")}
-            <small>UNREAD</small>
+            <small>SIN LEER</small>
           </div>
           <p>
-            The circle never sleeps <ArrowUpRight size={12} />
+            El círculo nunca duerme <ArrowUpRight size={12} />
           </p>
         </Link>
       </section>
@@ -93,11 +93,11 @@ export function HomePage() {
         <div className="home-feed">
           <div className="block-heading">
             <h2>
-              THE LATEST WHISPERS
+              LOS ÚLTIMOS SUSURROS
               <span className="tiny-square" />
             </h2>
             <Link to="/wall">
-              THE WALL <ArrowUpRight size={15} />
+              EL MURO <ArrowUpRight size={15} />
             </Link>
           </div>
           <Composer />
@@ -106,23 +106,23 @@ export function HomePage() {
           ))}
           {!posts.length && (
             <div className="first-whisper panel">
-              <span className="section-code">[ THE BEGINNING OF SOMETHING ]</span>
+              <span className="section-code">[ EL COMIENZO DE ALGO ]</span>
               <h3>
-                EVERY SECRET
+                CADA SECRETO
                 <br />
-                STARTS WITH
+                EMPIEZA CON
                 <br />
-                <span>A WHISPER.</span>
+                <span>UN SUSURRO.</span>
               </h3>
-              <p>The wall is quiet. Make the first move.</p>
+              <p>El muro está en silencio. Da el primer paso.</p>
               <ArrowUpRight className="whisper-arrow" size={62} />
             </div>
           )}
           <Link className="full-wall-link" to="/wall">
-            NOTHING TO HIDE. EVERYTHING TO SHARE. <ArrowRight size={17} />
+            NADA QUE OCULTAR. TODO POR COMPARTIR. <ArrowRight size={17} />
           </Link>
           <div className="block-heading recent-heading">
-            <h2>BETWEEN US.</h2>
+            <h2>ENTRE NOSOTROS.</h2>
             <Link to="/chats">
               CHATS <ArrowUpRight size={15} />
             </Link>
@@ -135,7 +135,7 @@ export function HomePage() {
                 <MessagesSquare size={20} />
                 <div>
                   <b>{c.name}</b>
-                  <span>PRIVATE CONVERSATION</span>
+                  <span>CONVERSACIÓN PRIVADA</span>
                 </div>
                 <ArrowUpRight size={18} />
               </Link>
@@ -143,9 +143,9 @@ export function HomePage() {
           {!n.conversations.filter((c) => c.kind !== "room").length && (
             <div className="quiet-message panel">
               <MessagesSquare size={22} />
-              <p>Some conversations deserve a private room.</p>
+              <p>Algunas conversaciones merecen un espacio privado.</p>
               <Link to="/chats">
-                START ONE <ArrowUpRight size={14} />
+                INICIA UNA <ArrowUpRight size={14} />
               </Link>
             </div>
           )}
@@ -153,9 +153,9 @@ export function HomePage() {
         <aside className="home-right">
           <section className="panel members-widget">
             <div className="panel-heading">
-              THE INNER CIRCLE <span>09</span>
+              EL CÍRCULO ÍNTIMO <span>09</span>
             </div>
-            <p className="widget-subtitle">No one else gets it. They do.</p>
+            <p className="widget-subtitle">Nadie más lo entiende. Ellos sí.</p>
             <div className="members-list">
               {n.profiles.map((p) => (
                 <Link to="/members" key={p.id}>
@@ -167,35 +167,35 @@ export function HomePage() {
                     }
                   >
                     <i />
-                    {online.some((o) => o.id === p.id) ? "ONLINE" : "OFFLINE"}
+                    {online.some((o) => o.id === p.id) ? "EN LÍNEA" : "DESCONECTADO"}
                   </span>
                 </Link>
               ))}
             </div>
             <Link className="widget-link" to="/members">
-              ALL NINE IDENTITIES <ArrowUpRight size={14} />
+              LAS NUEVE IDENTIDADES <ArrowUpRight size={14} />
             </Link>
           </section>
           <Link to="/after-hours" className="after-hours-promo">
             <div>
               <Moon size={16} />
-              <span>WHEN THE LIGHTS GO OUT</span>
+              <span>CUANDO SE APAGAN LAS LUCES</span>
               <ArrowUpRight size={17} />
             </div>
             <h3>
-              AFTER
+              TRAS
               <br />
-              HOURS<span>↗</span>
+              NOCHANDO<span>↗</span>
             </h3>
-            <p>Good company. Questionable hours.</p>
+            <p>Buena compañía. Horas poco razonables.</p>
             <span className="room-chip">
-              {n.conversations.filter((c) => c.kind === "room").length} ROOMS / MEMBERS ONLY
+              {n.conversations.filter((c) => c.kind === "room").length} SALAS / SOLO MIEMBROS
             </span>
           </Link>
           <section className="panel trending-widget">
             <div className="panel-heading">
               <span>
-                <Flame size={14} /> UNDER THE RADAR
+                <Flame size={14} /> BAJO EL RADAR
               </span>
               <span>↗</span>
             </div>
@@ -203,19 +203,19 @@ export function HomePage() {
               ["TEA", "BREAKING", "GENERAL"].map((c) => (
                 <Link to="/wall" search={{ category: c }} key={c}>
                   <span>#{c.toLowerCase()}</span>
-                  <span>{posts.filter((p) => p.category === c).length} posts</span>
+                  <span>{posts.filter((p) => p.category === c).length} publicaciones</span>
                 </Link>
               ))
             ) : (
-              <p>The next hot topic is yours to start.</p>
+              <p>El próximo tema de conversación empieza contigo.</p>
             )}
           </section>
           <div className="network-disclaimer">
             <Lock size={13} />
             <p>
-              What happens in HELVETICA
+              Lo que pasa en HELVETICA
               <br />
-              stays in HELVETICA.
+              se queda en HELVETICA.
             </p>
           </div>
         </aside>

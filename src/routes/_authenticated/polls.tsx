@@ -4,13 +4,13 @@ import { PollsPage } from "@/components/network/polls";
 import { networkQuery } from "@/lib/network-data";
 import { pageHead } from "@/lib/network";
 export const Route = createFileRoute("/_authenticated/polls")({
-  head: () => pageHead("POLLS"),
+  head: () => pageHead("ENCUESTAS"),
   loader: ({ context }) => context.queryClient.ensureQueryData(networkQuery()),
   errorComponent: PageError,
-  notFoundComponent: () => <p>Page not found.</p>,
-  pendingComponent: () => <p className="loading-text">CONNECTING TO THE NETWORK…</p>,
+  notFoundComponent: () => <p>Página no encontrada.</p>,
+  pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="POLLS" number="06">
+    <Shell title="ENCUESTAS" number="06">
       <PollsPage />
     </Shell>
   ),

@@ -4,13 +4,13 @@ import { ChatsPage } from "@/components/network/chats";
 import { networkQuery } from "@/lib/network-data";
 import { pageHead } from "@/lib/network";
 export const Route = createFileRoute("/_authenticated/after-hours")({
-  head: () => pageHead("AFTER HOURS"),
+  head: () => pageHead("TRASNOCHANDO"),
   loader: ({ context }) => context.queryClient.ensureQueryData(networkQuery()),
   errorComponent: PageError,
-  notFoundComponent: () => <p>Page not found.</p>,
-  pendingComponent: () => <p className="loading-text">CONNECTING TO THE NETWORK…</p>,
+  notFoundComponent: () => <p>Página no encontrada.</p>,
+  pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="AFTER HOURS" number="04">
+    <Shell title="TRASNOCHANDO" number="04">
       <ChatsPage rooms />
     </Shell>
   ),

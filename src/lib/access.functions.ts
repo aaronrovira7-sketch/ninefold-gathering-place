@@ -10,7 +10,7 @@ export const accessNetwork = createServerFn({ method: "POST" })
     const { createClient } = await import("@supabase/supabase-js");
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-    if (!url || !key) throw new Error("Network temporarily unavailable.");
+    if (!url || !key) throw new Error("La red no está disponible temporalmente.");
     const client = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {
@@ -27,13 +27,13 @@ export const accessNetwork = createServerFn({ method: "POST" })
       password: data.password,
     });
     if (error || !result.session)
-      throw new Error("Access denied. Check your identity and password.");
+      throw new Error("Acceso denegado. Comprueba tu usuario y contraseña.");
     const { data: profile } = await client
       .from("profiles")
       .select("id")
       .eq("id", result.user.id)
       .single();
-    if (!profile) throw new Error("This identity is not authorized.");
+    if (!profile) throw new Error("Esta identidad no está autorizada.");
     return {
       access_token: result.session.access_token,
       refresh_token: result.session.refresh_token,

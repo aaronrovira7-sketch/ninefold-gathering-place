@@ -35,7 +35,7 @@ export function SettingsPage() {
       .eq("id", n.user.id);
     if (error) setError(error.message);
     else {
-      setMessage("Your identity has been updated.");
+      setMessage("Tu identidad se ha actualizado.");
       await qc.invalidateQueries({ queryKey: ["network"] });
     }
     setBusy(false);
@@ -53,7 +53,7 @@ export function SettingsPage() {
     const { error } = await supabase.auth.updateUser({ password, current_password: current });
     if (error) setError(error.message);
     else {
-      setMessage("Password changed. Your new password is now the only valid one.");
+      setMessage("Contraseña cambiada. Ahora solo es válida tu nueva contraseña.");
       setCurrent("");
       setPassword("");
       setConfirm("");
@@ -72,9 +72,9 @@ export function SettingsPage() {
         .eq("id", n.user.id);
       if (error) throw error;
       await qc.invalidateQueries({ queryKey: ["network"] });
-      setMessage("Your avatar has been updated.");
+      setMessage("Tu avatar se ha actualizado.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to upload avatar.");
+      setError(e instanceof Error ? e.message : "No se pudo subir el avatar.");
     } finally {
       setBusy(false);
     }
@@ -99,7 +99,7 @@ export function SettingsPage() {
   }
   return (
     <>
-      <SectionTitle title="YOUR RULES." description="Your identity. Your privacy. Your way in." />
+      <SectionTitle title="TUS REGLAS." description="Tu identidad. Tu privacidad. Tu forma de entrar." />
       {error && (
         <div role="alert" className="form-error">
           {error}
@@ -113,7 +113,7 @@ export function SettingsPage() {
       )}
       <div className="settings-grid">
         <form className="panel settings-card" onSubmit={save}>
-          <h2>01 / YOUR IDENTITY</h2>
+          <h2>01 / TU IDENTIDAD</h2>
           <div className="avatar-setting">
             <Avatar profile={me} size="large" />
             <div>
@@ -123,7 +123,7 @@ export function SettingsPage() {
                 type="button"
                 onClick={() => fileRef.current?.click()}
               >
-                <ImagePlus size={13} /> CHANGE AVATAR
+                <ImagePlus size={13} /> CAMBIAR AVATAR
               </button>
               <input
                 ref={fileRef}
@@ -134,7 +134,7 @@ export function SettingsPage() {
               />
             </div>
           </div>
-          <label htmlFor="display-name">DISPLAY NAME</label>
+          <label htmlFor="display-name">NOMBRE VISIBLE</label>
           <input
             id="display-name"
             value={name}
@@ -142,35 +142,35 @@ export function SettingsPage() {
             maxLength={80}
             required
           />
-          <label htmlFor="bio">BIOGRAPHY</label>
+          <label htmlFor="bio">BIOGRAFÍA</label>
           <textarea
             id="bio"
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="Tell the circle a little about yourself."
+            placeholder="Cuéntale al círculo algo sobre ti."
           />
-          <label htmlFor="custom-status">YOUR STATUS</label>
+          <label htmlFor="custom-status">TU ESTADO</label>
           <input
             id="custom-status"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
             maxLength={100}
-            placeholder="What’s your mood?"
+            placeholder="¿Cómo te sientes?"
           />
           <button className="primary-button compact" disabled={busy}>
-            SAVE MY IDENTITY
+            GUARDAR MI IDENTIDAD
             <ArrowUpRight size={15} />
           </button>
         </form>
         <div>
           <form className="panel settings-card" onSubmit={change}>
-            <h2>02 / SECURITY & PASSWORD</h2>
+            <h2>02 / SEGURIDAD Y CONTRASEÑA</h2>
             <p className="settings-description">
-              <ShieldCheck size={15} /> Only you can change your way in.
+              <ShieldCheck size={15} /> Solo tú puedes cambiar tu forma de entrar.
             </p>
-            <label htmlFor="current-password">CURRENT PASSWORD</label>
+            <label htmlFor="current-password">CONTRASEÑA ACTUAL</label>
             <input
               id="current-password"
               type="password"
@@ -179,7 +179,7 @@ export function SettingsPage() {
               onChange={(e) => setCurrent(e.target.value)}
               required
             />
-            <label htmlFor="new-password">NEW PASSWORD</label>
+            <label htmlFor="new-password">NUEVA CONTRASEÑA</label>
             <input
               id="new-password"
               type="password"
@@ -190,7 +190,7 @@ export function SettingsPage() {
               maxLength={128}
               required
             />
-            <label htmlFor="confirm-password">CONFIRM NEW PASSWORD</label>
+            <label htmlFor="confirm-password">CONFIRMAR NUEVA CONTRASEÑA</label>
             <input
               id="confirm-password"
               type="password"
@@ -200,30 +200,30 @@ export function SettingsPage() {
               required
             />
             <button className="primary-button compact" disabled={busy}>
-              CHANGE PASSWORD
+              CAMBIAR CONTRASEÑA
               <Lock size={14} />
             </button>
             <p className="settings-description">
-              Username-only accounts have no email recovery. Keep your password safe.
+              Las cuentas con solo usuario no permiten recuperar el acceso por correo. Guarda bien tu contraseña.
             </p>
           </form>
           <section className="panel settings-card preferences">
-            <h2>03 / PRIVACY & PREFERENCES</h2>
+            <h2>03 / PRIVACIDAD Y PREFERENCIAS</h2>
             {[
               {
                 key: "presence",
-                label: "Show my online status",
-                detail: "Let the circle know when you’re here.",
+                label: "Mostrar mi estado en línea",
+                detail: "Deja que el círculo sepa cuándo estás aquí.",
               },
               {
                 key: "notifications",
-                label: "Notification indicators",
-                detail: "Show unread activity in your navigation.",
+                label: "Indicadores de notificaciones",
+                detail: "Muestra la actividad sin leer en el menú.",
               },
               {
                 key: "sound",
-                label: "Message sounds",
-                detail: "Optional feedback when you send a message.",
+                label: "Sonidos de mensajes",
+                detail: "Sonido opcional al enviar un mensaje.",
               },
             ].map((p) => (
               <label key={p.key}>
@@ -236,8 +236,8 @@ export function SettingsPage() {
             ))}
             <label htmlFor="appearance">
               <div>
-                <b>Appearance</b>
-                <p>Dark by design. Choose your contrast.</p>
+                <b>Apariencia</b>
+                <p>Oscura por naturaleza. Elige tu contraste.</p>
               </div>
               <select
                 id="appearance"
@@ -262,28 +262,28 @@ export function SettingsPage() {
                   if (error) setError(error.message);
                   else {
                     await qc.invalidateQueries({ queryKey: ["network"] });
-                    setMessage("Your appearance has been saved.");
+                    setMessage("Tu apariencia se ha guardado.");
                   }
                   setBusy(false);
                 }}
               >
-                <option value="underground">THE UNDERGROUND</option>
-                <option value="contrast">HIGH CONTRAST</option>
+                <option value="underground">EL SUBSUELO</option>
+                <option value="contrast">ALTO CONTRASTE</option>
               </select>
             </label>
           </section>
           {n.roles.some((r) => r.role === "moderator") && (
             <section className="panel settings-card">
-              <h2>MODERATION / PROTECTED ACCESS</h2>
+              <h2>MODERACIÓN / ACCESO PROTEGIDO</h2>
               <p className="settings-description">
                 Only your moderator account can see anonymous authors. Private messages remain
-                participant-only.
+Solo tu cuenta de moderador puede ver los autores anónimos. Los mensajes privados siguen siendo exclusivos de sus participantes.
               </p>
               {n.posts.map((p) => (
                 <div className="moderation-row" key={p.id}>
                   <p>{p.body}</p>
                   <b>
-                    AUTHOR:{" "}
+                    AUTOR:{" "}
                     {
                       n.profiles.find(
                         (x) => x.id === n.owners.find((o) => o.post_id === p.id)?.user_id,
@@ -297,20 +297,20 @@ export function SettingsPage() {
                       await qc.invalidateQueries({ queryKey: ["network"] });
                     }}
                   >
-                    {p.anonymous ? "REMOVE CONFESSION" : "REMOVE POST"}
+                    {p.anonymous ? "ELIMINAR CONFESIÓN" : "ELIMINAR PUBLICACIÓN"}
                   </button>
                 </div>
               ))}
             </section>
           )}
           <section className="panel settings-card">
-            <h2>04 / SESSIONS</h2>
+            <h2>04 / SESIONES</h2>
             <p className="settings-description">
               Close your sessions on every device. Active tokens may remain valid until their next
-              refresh.
+Cierra tus sesiones en todos los dispositivos. Las sesiones activas pueden seguir siendo válidas hasta su próxima actualización.
             </p>
             <button className="text-button danger" onClick={logout}>
-              <LogOut size={14} /> SIGN OUT EVERYWHERE
+              <LogOut size={14} /> CERRAR TODAS LAS SESIONES
             </button>
           </section>
         </div>

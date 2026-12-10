@@ -7,8 +7,8 @@ export const Route = createFileRoute("/_authenticated/chats")({
   head: () => pageHead("CHATS"),
   loader: ({ context }) => context.queryClient.ensureQueryData(networkQuery()),
   errorComponent: PageError,
-  notFoundComponent: () => <p>Page not found.</p>,
-  pendingComponent: () => <p className="loading-text">CONNECTING TO THE NETWORK…</p>,
+  notFoundComponent: () => <p>Página no encontrada.</p>,
+  pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
     <Shell title="CHATS" number="03">
       <ChatsPage />

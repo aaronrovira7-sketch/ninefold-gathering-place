@@ -11,13 +11,13 @@ export const Route = createFileRoute("/_authenticated/confessions")({
     sort: z.string().optional(),
     saved: z.boolean().optional(),
   }),
-  head: () => pageHead("CONFESSIONS"),
+  head: () => pageHead("CONFESIONES"),
   loader: ({ context }) => context.queryClient.ensureQueryData(networkQuery()),
   errorComponent: PageError,
-  notFoundComponent: () => <p>Page not found.</p>,
-  pendingComponent: () => <p className="loading-text">CONNECTING TO THE NETWORK…</p>,
+  notFoundComponent: () => <p>Página no encontrada.</p>,
+  pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="CONFESSIONS" number="05">
+    <Shell title="CONFESIONES" number="05">
       <Wall confession />
     </Shell>
   ),
