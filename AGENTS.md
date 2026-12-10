@@ -28,3 +28,16 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## HELVETICA architecture
+- Keep all social pages under the client-only `_authenticated` gate; database RLS remains the authorization boundary.
+- Resolve the fixed username credential in a public validated server function and verify profile membership after password authentication; never provision accounts on page load.
+- Read the shared network through TanStack Query and invalidate it after mutations and scoped realtime events; never store social records in browser storage.
+- Store anonymous post ownership in owner-only `post_owners`; public post rows must not reveal anonymous authors.
+- Use a private media bucket with wall/avatar or conversation-scoped paths so private chat images follow participant access.
+- Moderator privileges come only from protected `user_roles` and `has_role`; anonymous ownership reads are owner-or-moderator, never public.
+- Posts and messages use soft deletion so UPDATE realtime events synchronize removals without leaking DELETE payloads.
+- Anonymous confessions are text-only because user-scoped image paths would reveal their author.
+- Live security integration tests are opt-in through an environment-provided test password; never commit member credentials, and keep routine tests offline.
+- Create polls through the validated transactional database function so question and options cannot save partially.
+- Theme preferences persist on the member profile; high contrast remains within the underground identity.

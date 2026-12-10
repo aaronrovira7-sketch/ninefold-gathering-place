@@ -1,0 +1,734 @@
+import { useState, useEffect, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  Send,
+  Plus,
+  MessagesSquare,
+  Moon,
+  ArrowUpRight,
+  ImagePlus,
+  Trash2,
+  LogOut,
+  X,
+  Search,
+  Reply,
+  Heart,
+  Bookmark,
+  Settings,
+  Users,
+} from "lucide-react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import { useNetwork, Avatar, Empty, SectionTitle } from "./shell";
+import { useAction, uploadImage, PrivateImage } from "./wall";
+export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
+  const n = useNetwork();
+  const qc = useQueryClient();
+  const [active, setActive] = useState("");
+  const [create, setCreate] = useState(false);
+  const [manage, setManage] = useState(false);
+  const [description, setDescription] = useState("");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [messageSearch, setMessageSearch] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [q, setQ] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [reply, setReply] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [typing, setTyping] = useState("");
+  const typingRef = useRef<RealtimeChannel | null>(null);
+  const lastTyped = useRef(0);
+  const action = useAction();
+  const conversations = n.conversations
+    .filter((c) => (rooms ? c.kind === "room" : c.kind !== "room"))
+    .filter((c) => c.name.toLowerCase().includes(q.toLowerCase()));
+  const current = n.conversations.find((c) => c.id === active);
+  const joined = n.membership.some((m) => m.conversation_id === active && m.user_id === n.user.id);
+  const messages = useQuery({
+    queryKey: ["messages", active],
+    enabled: !!active && joined,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("messages")
+        .select("*")
+        .eq("conversation_id", active)
+        .eq("deleted", false)
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (error) throw error;
+      return (data ?? []).reverse();
+    },
+  });
+  const extras = useQuery({
+    queryKey: ["message-extra", active],
+    enabled: !!active && joined,
+    queryFn: async () => {
+      const [r, s] = await Promise.all([
+        supabase.from("message_reactions").select("*"),
+        supabase.from("saved_messages").select("*"),
+      ]);
+      return { reactions: r.data ?? [], saved: s.data ?? [] };
+    },
+  });
+  useEffect(() => {
+    if (!active || !joined) return;
+    let debounce: ReturnType<typeof setTimeout> | undefined;
+    const c = supabase
+      .channel(`chat-${active}-${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${active}`,
+        },
+        () => {
+          clearTimeout(debounce);
+          debounce = setTimeout(
+            () => qc.invalidateQueries({ queryKey: ["messages", active] }),
+            100,
+          );
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${active}`,
+        },
+        () => qc.invalidateQueries({ queryKey: ["messages", active] }),
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "message_reactions" },
+        () => qc.invalidateQueries({ queryKey: ["message-extra", active] }),
+      )
+      .subscribe();
+    supabase
+      .from("conversation_members")
+      .update({ last_read_at: new Date().toISOString() })
+      .eq("user_id", n.user.id)
+      .eq("conversation_id", active)
+      .then(() => {});
+    return () => {
+      clearTimeout(debounce);
+      supabase.removeChannel(c);
+    };
+  }, [active, joined, qc, n.user.id]);
+  useEffect(() => {
+    if (!active || !joined) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const channel = supabase
+      .channel(`typing-${active}`, { config: { private: true } })
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        if (payload.user !== n.user.id) {
+          setTyping("Someone is typing…");
+          clearTimeout(timer);
+          timer = setTimeout(() => setTyping(""), 2500);
+        }
+      })
+      .subscribe();
+    typingRef.current = channel;
+    return () => {
+      clearTimeout(timer);
+      typingRef.current = null;
+      supabase.removeChannel(channel);
+    };
+  }, [active, joined, n.user.id]);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages.data]);
+  async function newConversation(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const title =
+        name.trim() ||
+        (selected.length === 1 ? n.profiles.find((p) => p.id === selected[0])?.username : "");
+      if (!title) throw new Error("Give your conversation a name.");
+      const { data, error } = await supabase.rpc("open_conversation", {
+        title,
+        member_ids: selected,
+        room: rooms,
+      });
+      if (error) throw error;
+      setActive(data);
+      setCreate(false);
+      setSelected([]);
+      setName("");
+      await qc.invalidateQueries({ queryKey: ["network"] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to create.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    if (!active || (!text.trim() && !file)) return;
+    setBusy(true);
+    setError("");
+    try {
+      const image_path = file ? await uploadImage(file, active, n.user.id) : null;
+      const { error } = await supabase.from("messages").insert({
+        conversation_id: active,
+        user_id: n.user.id,
+        body: text.trim(),
+        image_path,
+        reply_to: reply,
+      });
+      if (error) throw error;
+      setText("");
+      setFile(null);
+      setReply(null);
+      const pref = n.profiles.find((p) => p.id === n.user.id)?.preferences;
+      if (pref && typeof pref === "object" && !Array.isArray(pref) && pref["sound"] === true) {
+        const audio = new AudioContext();
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.frequency.value = 520;
+        gain.gain.setValueAtTime(0.02, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.12);
+        osc.start();
+        osc.stop(audio.currentTime + 0.12);
+        osc.onended = () => audio.close();
+      }
+      await qc.invalidateQueries({ queryKey: ["messages", active] });
+      await qc.invalidateQueries({ queryKey: ["network"] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to send.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <SectionTitle
+        title={rooms ? "AFTER HOURS." : "BETWEEN US."}
+        description={
+          rooms
+            ? "The lights are low. The conversations aren’t."
+            : "Some things are just between you and them."
+        }
+      >
+        <button className="primary-button compact" onClick={() => setCreate(true)}>
+          <Plus size={16} />
+          {rooms ? "CREATE A ROOM" : "NEW CONVERSATION"}
+        </button>
+      </SectionTitle>
+      <div className="chat-layout panel">
+        <aside className="conversation-list">
+          <div className="chat-search">
+            <Search size={14} />
+            <input
+              aria-label="Search conversations"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Find your conversation…"
+            />
+          </div>
+          {conversations.map((c) => (
+            <button
+              key={c.id}
+              className={`conversation-item ${active === c.id ? "active" : ""}`}
+              onClick={() => {
+                setActive(c.id);
+                setError("");
+              }}
+            >
+              {c.kind === "room" ? <Moon size={22} /> : <MessagesSquare size={22} />}
+              <span>
+                <b>{c.name}</b>
+                <small>{c.kind.toUpperCase()} / PRIVATE</small>
+              </span>
+              <ArrowUpRight size={14} />
+            </button>
+          ))}
+          {!conversations.length && (
+            <div className="conversation-empty">
+              No conversations yet.
+              <br />
+              Make the first move.
+            </div>
+          )}
+        </aside>
+        <section className="chat-thread">
+          {current ? (
+            <>
+              <header className="chat-header">
+                <div>
+                  <h2>{current.name}</h2>
+                  <p>
+                    {n.membership
+                      .filter((m) => m.conversation_id === active)
+                      .map((m) => n.profiles.find((p) => p.id === m.user_id)?.username)
+                      .join(" · ") || "PRIVATE ROOM"}
+                  </p>
+                </div>
+                {rooms && current.owner_id === n.user.id && (
+                  <button
+                    className="icon-button"
+                    aria-label="Manage room"
+                    onClick={() => {
+                      setName(current.name);
+                      setDescription(current.description);
+                      setManage(true);
+                    }}
+                  >
+                    <Settings size={17} />
+                  </button>
+                )}
+                {rooms && joined && (
+                  <button
+                    className="icon-button"
+                    aria-label="Leave room"
+                    onClick={() =>
+                      action.mutate(() =>
+                        supabase
+                          .from("conversation_members")
+                          .delete()
+                          .eq("conversation_id", active)
+                          .eq("user_id", n.user.id),
+                      )
+                    }
+                  >
+                    <LogOut size={17} />
+                  </button>
+                )}
+              </header>
+              {joined && (
+                <div className="thread-toolbar">
+                  <Search size={12} />
+                  <input
+                    aria-label="Search messages"
+                    placeholder="Search this conversation…"
+                    value={messageSearch}
+                    onChange={(e) => setMessageSearch(e.target.value)}
+                  />
+                  <button
+                    className={savedOnly ? "selected" : ""}
+                    onClick={() => setSavedOnly(!savedOnly)}
+                  >
+                    <Bookmark size={12} /> {savedOnly ? "ALL MESSAGES" : "SAVED"}
+                  </button>
+                </div>
+              )}
+              {current.description && <p className="room-description">{current.description}</p>}
+              {!joined ? (
+                <Empty
+                  icon={Moon}
+                  title="THE DOOR IS OPEN."
+                  detail="Join this room to see the conversation."
+                />
+              ) : (
+                <div className="message-scroll" ref={scrollRef}>
+                  {messages.isPending ? (
+                    <p className="loading-text">Connecting the conversation…</p>
+                  ) : messages.error ? (
+                    <p role="alert" className="form-error">
+                      {messages.error.message}
+                    </p>
+                  ) : (
+                    messages.data
+                      ?.filter(
+                        (m) =>
+                          m.body.toLowerCase().includes(messageSearch.toLowerCase()) &&
+                          (!savedOnly || extras.data?.saved.some((s) => s.message_id === m.id)),
+                      )
+                      .map((m) => (
+                        <div
+                          key={m.id}
+                          className={`message ${m.user_id === n.user.id ? "mine" : ""}`}
+                        >
+                          <Avatar
+                            size="small"
+                            profile={n.profiles.find((p) => p.id === m.user_id)}
+                          />
+                          <div>
+                            <span className="message-author">
+                              {n.profiles.find((p) => p.id === m.user_id)?.username}{" "}
+                              <small>
+                                {new Date(m.created_at).toLocaleTimeString("en-GB", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </small>
+                            </span>
+                            {m.reply_to && (
+                              <blockquote>
+                                {messages.data.find((x) => x.id === m.reply_to)?.body ||
+                                  "Image reply"}
+                              </blockquote>
+                            )}
+                            {m.body && <p>{m.body}</p>}
+                            {m.image_path && <PrivateImage path={m.image_path} />}
+                            <div className="message-actions">
+                              <button
+                                aria-label="React to message"
+                                onClick={async () => {
+                                  const liked = extras.data?.reactions.some(
+                                    (r) => r.message_id === m.id && r.user_id === n.user.id,
+                                  );
+                                  const r = liked
+                                    ? await supabase
+                                        .from("message_reactions")
+                                        .delete()
+                                        .eq("message_id", m.id)
+                                        .eq("user_id", n.user.id)
+                                    : await supabase.from("message_reactions").insert({
+                                        message_id: m.id,
+                                        user_id: n.user.id,
+                                        emoji: "♥",
+                                      });
+                                  if (r.error) setError(r.error.message);
+                                  await qc.invalidateQueries({
+                                    queryKey: ["message-extra", active],
+                                  });
+                                }}
+                              >
+                                <Heart size={12} />
+                                {extras.data?.reactions.filter((r) => r.message_id === m.id)
+                                  .length || ""}
+                              </button>
+                              <button
+                                aria-label="Save message"
+                                onClick={async () => {
+                                  const saved = extras.data?.saved.some(
+                                    (s) => s.message_id === m.id,
+                                  );
+                                  const r = saved
+                                    ? await supabase
+                                        .from("saved_messages")
+                                        .delete()
+                                        .eq("message_id", m.id)
+                                        .eq("user_id", n.user.id)
+                                    : await supabase
+                                        .from("saved_messages")
+                                        .insert({ message_id: m.id, user_id: n.user.id });
+                                  if (r.error) setError(r.error.message);
+                                  await qc.invalidateQueries({
+                                    queryKey: ["message-extra", active],
+                                  });
+                                }}
+                              >
+                                <Bookmark
+                                  size={12}
+                                  fill={
+                                    extras.data?.saved.some((s) => s.message_id === m.id)
+                                      ? "currentColor"
+                                      : "none"
+                                  }
+                                />
+                              </button>
+                              <button aria-label="Reply to message" onClick={() => setReply(m.id)}>
+                                <Reply size={12} />
+                              </button>
+                              {m.user_id === n.user.id && (
+                                <button
+                                  aria-label="Delete your message"
+                                  onClick={async () => {
+                                    const { error } = await supabase
+                                      .from("messages")
+                                      .update({ deleted: true })
+                                      .eq("id", m.id);
+                                    if (error) setError(error.message);
+                                    else
+                                      await qc.invalidateQueries({
+                                        queryKey: ["messages", active],
+                                      });
+                                  }}
+                                >
+                                  <Trash2 size={12} />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                  )}
+                  {!messages.isPending && !messages.data?.length && (
+                    <Empty
+                      title="JUST BETWEEN US."
+                      detail="Say the first thing. No one else is listening."
+                    />
+                  )}
+                </div>
+              )}
+              {typing && <p className="typing-indicator">{typing}</p>}
+              {joined ? (
+                <form className="message-form" onSubmit={send}>
+                  {reply && (
+                    <div className="reply-label">
+                      Replying to: {messages.data?.find((m) => m.id === reply)?.body.slice(0, 80)}
+                      <button
+                        type="button"
+                        aria-label="Cancel reply"
+                        onClick={() => setReply(null)}
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  )}
+                  {file && (
+                    <div className="file-label">
+                      {file.name}
+                      <button
+                        type="button"
+                        aria-label="Remove attached image"
+                        onClick={() => setFile(null)}
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  )}
+                  <div>
+                    <input
+                      type="file"
+                      ref={fileRef}
+                      hidden
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    />
+                    <button
+                      type="button"
+                      className="icon-button"
+                      aria-label="Attach image"
+                      onClick={() => fileRef.current?.click()}
+                    >
+                      <ImagePlus size={18} />
+                    </button>
+                    <input
+                      aria-label="Your message"
+                      value={text}
+                      onChange={(e) => {
+                        setText(e.target.value);
+                        if (Date.now() - lastTyped.current > 1000) {
+                          lastTyped.current = Date.now();
+                          typingRef.current?.send({
+                            type: "broadcast",
+                            event: "typing",
+                            payload: { user: n.user.id },
+                          });
+                        }
+                      }}
+                      placeholder="Keep it between us…"
+                      maxLength={4000}
+                    />
+                    <button
+                      className="send-button"
+                      aria-label="Send message"
+                      disabled={busy || (!text.trim() && !file)}
+                    >
+                      <Send size={18} />
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  className="primary-button join-button"
+                  onClick={() =>
+                    action.mutate(() =>
+                      supabase
+                        .from("conversation_members")
+                        .insert({ conversation_id: active, user_id: n.user.id }),
+                    )
+                  }
+                >
+                  JOIN THE ROOM <ArrowUpRight size={16} />
+                </button>
+              )}
+              {error && (
+                <p role="alert" className="form-error">
+                  {error}
+                </p>
+              )}
+              {action.error && (
+                <p className="form-error" role="alert">
+                  {action.error.message}
+                </p>
+              )}
+            </>
+          ) : (
+            <div className="chat-placeholder">
+              <span className="section-code">[ PRIVATE BY DESIGN ]</span>
+              <h3>
+                {rooms ? (
+                  <>
+                    THE NIGHT
+                    <br />
+                    IS OURS.
+                  </>
+                ) : (
+                  <>
+                    NO AUDIENCE.
+                    <br />
+                    JUST YOU.
+                  </>
+                )}
+              </h3>
+              <p>
+                {rooms
+                  ? "Create a room. Let the late-night stories begin."
+                  : "Choose a conversation or start something new."}
+              </p>
+              {rooms ? <Moon size={65} /> : <MessagesSquare size={65} />}
+            </div>
+          )}
+        </section>
+      </div>
+      {manage && current && (
+        <div className="modal-backdrop">
+          <section className="search-modal" role="dialog" aria-label="Manage room">
+            <div className="modal-heading">
+              <h2>YOUR ROOM. YOUR CIRCLE.</h2>
+              <button
+                className="icon-button"
+                aria-label="Close room settings"
+                onClick={() => setManage(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <label className="field-label">ROOM NAME</label>
+            <input
+              aria-label="Room name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={80}
+            />
+            <label className="field-label">DESCRIPTION</label>
+            <input
+              aria-label="Room description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={500}
+            />
+            <button
+              className="primary-button compact"
+              disabled={!name.trim() || action.isPending}
+              onClick={() =>
+                action.mutate(
+                  () =>
+                    supabase
+                      .from("conversations")
+                      .update({ name: name.trim(), description: description.trim() })
+                      .eq("id", current.id),
+                  { onSuccess: () => setManage(false) },
+                )
+              }
+            >
+              SAVE ROOM
+              <ArrowUpRight size={14} />
+            </button>
+            <div className="member-picker">
+              {n.profiles
+                .filter((p) => p.id !== n.user.id)
+                .map((p) => (
+                  <label key={p.id}>
+                    <Avatar profile={p} size="small" />
+                    <span>{p.username}</span>
+                    <input
+                      type="checkbox"
+                      aria-label={`Room member ${p.username}`}
+                      checked={n.membership.some(
+                        (m) => m.conversation_id === active && m.user_id === p.id,
+                      )}
+                      onChange={(e) =>
+                        action.mutate(() =>
+                          supabase.rpc("manage_room", {
+                            room_id: active,
+                            member_id: p.id,
+                            remove_member: !e.target.checked,
+                          }),
+                        )
+                      }
+                    />
+                  </label>
+                ))}
+            </div>
+            {action.error && (
+              <p className="form-error" role="alert">
+                {action.error.message}
+              </p>
+            )}
+          </section>
+        </div>
+      )}
+      {create && (
+        <div className="modal-backdrop">
+          <form
+            className="search-modal"
+            role="dialog"
+            aria-label="Create conversation"
+            onSubmit={newConversation}
+          >
+            <div className="modal-heading">
+              <h2>{rooms ? "A NEW AFTER HOURS ROOM." : "WHO’S IN ON IT?"}</h2>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Close create conversation"
+                onClick={() => setCreate(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <label className="field-label">
+              {rooms ? "ROOM NAME" : "CONVERSATION NAME (OPTIONAL FOR ONE MEMBER)"}
+            </label>
+            <input
+              aria-label="Conversation name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={80}
+              placeholder={rooms ? "Name your room" : "Just between…"}
+              required={rooms}
+            />
+            <div className="member-picker">
+              {n.profiles
+                .filter((p) => p.id !== n.user.id)
+                .map((p) => (
+                  <label key={p.id}>
+                    <Avatar profile={p} size="small" />
+                    <span>{p.username}</span>
+                    <input
+                      type="checkbox"
+                      aria-label={`Include ${p.username}`}
+                      checked={selected.includes(p.id)}
+                      onChange={(e) =>
+                        setSelected(
+                          e.target.checked
+                            ? [...selected, p.id]
+                            : selected.filter((id) => id !== p.id),
+                        )
+                      }
+                    />
+                  </label>
+                ))}
+            </div>
+            {error && (
+              <p role="alert" className="form-error">
+                {error}
+              </p>
+            )}
+            <button className="primary-button" disabled={busy || (!rooms && !selected.length)}>
+              {busy ? "CREATING…" : rooms ? "OPEN THE ROOM" : "START CONVERSATION"}
+              <ArrowUpRight size={16} />
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
