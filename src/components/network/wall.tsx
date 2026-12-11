@@ -1,3 +1,4 @@
+import { networkLabel } from "@/lib/network-labels";
 import { useState, useRef, useEffect } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useNavigate, useSearch, Link } from "@tanstack/react-router";
@@ -149,7 +150,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
             onChange={(e) => setCategory(e.target.value)}
           >
             {CATEGORIES.filter((c) => c !== "CONFESSIONS").map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>{networkLabel(c)}</option>
             ))}
           </select>
         )}
@@ -196,7 +197,7 @@ export function PostCard({ post }: { post: Post }) {
         <span
           className={`category-badge ${post.category === "TEA" || post.category === "BREAKING" ? "hot" : ""}`}
         >
-          {post.category === "TEA" && <Flame size={10} />} {post.category}
+          {post.category === "TEA" && <Flame size={10} />} {networkLabel(post.category)}
         </span>
         {owned && (
           <button
@@ -463,7 +464,7 @@ export function Wall({ confession = false }: { confession?: boolean }) {
                 className={c === category ? "active" : ""}
                 onClick={() => filter("category", c)}
               >
-                {c}
+                {networkLabel(c)}
               </button>
             ))}
             <button className={saved ? "active" : ""} onClick={() => filter("saved", !saved)}>

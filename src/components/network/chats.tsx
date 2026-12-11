@@ -1,3 +1,4 @@
+import { networkLabel } from "@/lib/network-labels";
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -250,7 +251,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
               {c.kind === "room" ? <Moon size={22} /> : <MessagesSquare size={22} />}
               <span>
                 <b>{c.name}</b>
-                <small>{c.kind.toUpperCase()} / PRIVADO</small>
+                <small>{networkLabel(c.kind)} / PRIVADO</small>
               </span>
               <ArrowUpRight size={14} />
             </button>

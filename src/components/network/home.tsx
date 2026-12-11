@@ -1,3 +1,4 @@
+import { networkLabel } from "@/lib/network-labels";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
@@ -202,7 +203,7 @@ export function HomePage() {
             {posts.length ? (
               ["TEA", "BREAKING", "GENERAL"].map((c) => (
                 <Link to="/wall" search={{ category: c }} key={c}>
-                  <span>#{c.toLowerCase()}</span>
+                  <span>#{networkLabel(c).toLowerCase()}</span>
                   <span>{posts.filter((p) => p.category === c).length} publicaciones</span>
                 </Link>
               ))

@@ -1,3 +1,4 @@
+import { notificationText } from "@/lib/network-labels";
 import { Bell, CheckCheck, ArrowUpRight } from "lucide-react";
 import { useNetwork, SectionTitle, Empty } from "./shell";
 import { useAction } from "./wall";
@@ -28,7 +29,7 @@ export function NotificacionesPage() {
         <article className={`notification panel ${!x.read ? "unread" : ""}`} key={x.id}>
           <Bell size={18} />
           <div>
-            <p>{x.body}</p>
+            <p>{notificationText(x.body)}</p>
             <span>{new Date(x.created_at).toLocaleString("es-ES")}</span>
           </div>
           <Link

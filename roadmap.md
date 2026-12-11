@@ -14,3 +14,8 @@
 - Image upload, private image display, gallery and contrast preferences were exercised in a browser.
 - Optional sound playback was not audibly checked.
 - The extended brief includes advanced extras not included in this first delivery: automatic mention notifications, per-conversation unread badges and a separate updates page.
+
+## UPDATE 02
+- [ ] DUMP.: daily photos, monthly streaks and winner; Europe/Madrid confirmed.
+- [ ] Mobile interface improvements and expanded color palette.
+- [ ] Incognito logo and matching favicon.
