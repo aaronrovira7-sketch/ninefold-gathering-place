@@ -3071,38 +3071,36 @@ input[type="checkbox"] {
   color: var(--primary);
 }
 
-/* HELVETICA / HALFTONE EDITION */
+/* HELVETICA / WARM GLASS EDITION */
 :root {
-  --halftone-cyan: oklch(0.84 0.14 202);
-  --halftone-purple: oklch(0.62 0.23 300);
-  --halftone-pink: oklch(0.7 0.22 352);
-  --halftone-orange: oklch(0.76 0.18 52);
+  --halftone-cyan: oklch(0.78 0.13 68);
+  --halftone-purple: oklch(0.5 0.045 42);
+  --halftone-pink: oklch(0.66 0.12 38);
+  --halftone-orange: oklch(0.78 0.15 58);
   --halftone-field:
-    radial-gradient(circle, color-mix(in oklch, var(--halftone-cyan) 30%, transparent) 0.7px, transparent 1px)
-      0 0 / 13px 13px,
-    radial-gradient(circle, color-mix(in oklch, var(--halftone-pink) 22%, transparent) 0.7px, transparent 1px)
-      6px 6px / 13px 13px;
+    radial-gradient(ellipse at 88% 2%, color-mix(in oklch, var(--halftone-orange) 21%, transparent), transparent 38%),
+    radial-gradient(ellipse at 6% 72%, color-mix(in oklch, var(--halftone-purple) 17%, transparent), transparent 43%);
 }
 .halftone-theme {
-  --background: oklch(0.13 0.04 285);
-  --foreground: oklch(0.91 0.11 205);
-  --card: oklch(0.18 0.05 288);
+  --background: oklch(0.14 0.012 48);
+  --foreground: oklch(0.94 0.012 78);
+  --card: oklch(0.24 0.014 48);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.18 0.05 288);
+  --popover: oklch(0.25 0.016 48);
   --popover-foreground: var(--foreground);
-  --secondary: oklch(0.24 0.065 292);
+  --secondary: oklch(0.29 0.016 48);
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: oklch(0.74 0.08 208);
+  --muted-foreground: oklch(0.72 0.018 68);
   --accent: color-mix(in oklch, var(--halftone-purple) 20%, var(--card));
   --accent-foreground: var(--foreground);
-  --primary: var(--halftone-cyan);
-  --primary-foreground: oklch(0.14 0.04 285);
-  --border: color-mix(in oklch, var(--halftone-purple) 27%, var(--background));
-  --input: color-mix(in oklch, var(--halftone-cyan) 20%, var(--background));
+  --primary: var(--halftone-orange);
+  --primary-foreground: oklch(0.2 0.018 45);
+  --border: color-mix(in oklch, var(--foreground) 16%, var(--background));
+  --input: color-mix(in oklch, var(--foreground) 11%, var(--background));
   --ring: var(--halftone-cyan);
-  --glow: color-mix(in oklch, var(--halftone-pink) 22%, transparent);
-  --subtle: color-mix(in oklch, var(--halftone-cyan) 54%, var(--background));
+  --glow: color-mix(in oklch, var(--halftone-orange) 18%, transparent);
+  --subtle: color-mix(in oklch, var(--halftone-orange) 42%, var(--background));
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--halftone-cyan);
@@ -3117,25 +3115,25 @@ input[type="checkbox"] {
   min-height: 100dvh;
 }
 .halftone-light {
-  --background: oklch(0.97 0.018 195);
-  --foreground: oklch(0.24 0.1 292);
-  --card: oklch(0.99 0.01 195);
+  --background: oklch(0.95 0.014 76);
+  --foreground: oklch(0.25 0.02 45);
+  --card: oklch(0.99 0.008 80);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --secondary: oklch(0.92 0.035 205);
+  --secondary: oklch(0.91 0.018 70);
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: oklch(0.43 0.08 285);
+  --muted-foreground: oklch(0.47 0.02 53);
   --accent: color-mix(in oklch, var(--halftone-pink) 14%, var(--card));
   --accent-foreground: var(--foreground);
-  --primary: oklch(0.48 0.19 292);
+  --primary: oklch(0.53 0.12 52);
   --primary-foreground: var(--card);
-  --border: color-mix(in oklch, var(--halftone-purple) 30%, var(--background));
-  --input: color-mix(in oklch, var(--halftone-purple) 18%, var(--background));
+  --border: color-mix(in oklch, var(--foreground) 16%, var(--background));
+  --input: color-mix(in oklch, var(--foreground) 11%, var(--background));
   --ring: var(--halftone-purple);
-  --glow: color-mix(in oklch, var(--halftone-pink) 16%, transparent);
-  --subtle: color-mix(in oklch, var(--halftone-purple) 58%, var(--background));
+  --glow: color-mix(in oklch, var(--halftone-orange) 14%, transparent);
+  --subtle: color-mix(in oklch, var(--halftone-purple) 48%, var(--background));
   color-scheme: light;
 }
 .halftone-theme .main-container {background:var(--halftone-field),var(--background);}
@@ -3226,15 +3224,15 @@ input[type="checkbox"] {
 }
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
 :root,.dark {
-  --background: oklch(0.13 0.04 285);
-  --foreground: oklch(0.91 0.11 205);
-  --card: oklch(0.18 0.05 288);
-  --secondary: oklch(0.24 0.065 292);
-  --muted-foreground: oklch(0.74 0.08 208);
-  --primary: var(--halftone-cyan);
-  --primary-foreground: oklch(0.14 0.04 285);
-  --border: color-mix(in oklch, var(--halftone-purple) 27%, var(--background));
-  --glow: color-mix(in oklch, var(--halftone-pink) 22%, transparent);
+  --background: oklch(0.14 0.012 48);
+  --foreground: oklch(0.94 0.012 78);
+  --card: oklch(0.24 0.014 48);
+  --secondary: oklch(0.29 0.016 48);
+  --muted-foreground: oklch(0.72 0.018 68);
+  --primary: var(--halftone-orange);
+  --primary-foreground: oklch(0.2 0.018 45);
+  --border: color-mix(in oklch, var(--foreground) 16%, var(--background));
+  --glow: color-mix(in oklch, var(--halftone-orange) 18%, transparent);
 }
 .access-page {background:var(--halftone-field),var(--background);}
 .access-art {background:var(--halftone-field),var(--background);}
@@ -4391,4 +4389,42 @@ input[type="checkbox"] {
   .home-privacy-note { grid-column: auto; }
   .home-module-heading h2 { font-size: 19px; }
   .home-cover-baseline { align-items: flex-start; }
+}
+
+/* Warm, translucent surfaces inspired by the supplied references. */
+.halftone-theme .panel,
+.halftone-theme .search-modal {
+  border-color: color-mix(in oklch, var(--foreground) 17%, transparent);
+  background-color: color-mix(in oklch, var(--card) 68%, transparent);
+  box-shadow:
+    0 18px 54px color-mix(in oklch, var(--background) 38%, transparent),
+    inset 0 1px color-mix(in oklch, var(--foreground) 7%, transparent);
+  backdrop-filter: blur(20px) saturate(115%);
+}
+.halftone-theme .sidebar {
+  background: color-mix(in oklch, var(--card) 76%, transparent);
+  backdrop-filter: blur(24px) saturate(120%);
+}
+.halftone-theme .topbar {
+  background: color-mix(in oklch, var(--background) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(115%);
+}
+.access-page:not(.intro-sequence) .access-panel {
+  border-color: color-mix(in oklch, var(--foreground) 18%, transparent);
+  border-top-color: var(--halftone-orange);
+  background: color-mix(in oklch, var(--card) 68%, transparent);
+  backdrop-filter: blur(22px) saturate(120%);
+}
+.halftone-theme .home-cover {
+  border-color: color-mix(in oklch, var(--foreground) 19%, transparent);
+  background:
+    linear-gradient(
+      125deg,
+      color-mix(in oklch, var(--halftone-pink) 16%, var(--card) 64%),
+      color-mix(in oklch, var(--halftone-orange) 12%, var(--card) 68%)
+    );
+  backdrop-filter: blur(22px) saturate(120%);
+}
+.halftone-theme .home-cover-art {
+  background-color: color-mix(in oklch, var(--halftone-purple) 28%, var(--card));
 }
