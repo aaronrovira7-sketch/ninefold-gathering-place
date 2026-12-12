@@ -33,9 +33,7 @@ export function NotificacionesPage() {
             <span>{new Date(x.created_at).toLocaleString("es-ES")}</span>
           </div>
           <Link
-            to={
-              x.body.includes("message") ? "/chats" : x.body.includes("poll") ? "/polls" : "/wall"
-            }
+            to={x.body.includes("message") ? "/chats" : x.body.includes("poll") ? "/home" : "/wall"}
             aria-label="Abrir actividad"
           >
             <ArrowUpRight size={16} />

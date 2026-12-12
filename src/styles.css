@@ -3430,3 +3430,279 @@ input[type="checkbox"] {
     padding-block: 28px;
   }
 }
+
+.vacation-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 22px 24px 16px;
+  margin-bottom: 30px;
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(112deg, color-mix(in oklch, var(--heat-cold) 16%, var(--card)), transparent 48%),
+    linear-gradient(292deg, color-mix(in oklch, var(--heat-mid) 12%, var(--card)), var(--card) 50%);
+  animation: vacation-arrive 680ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.vacation-card::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--heat-cold), var(--heat-mid) 58%, var(--heat-hot));
+  content: "";
+}
+.vacation-card:hover {
+  border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+  box-shadow: 0 16px 38px color-mix(in oklch, var(--background) 30%, transparent);
+  transform: translateY(-2px);
+}
+.vacation-topline,
+.vacation-kicker,
+.vacation-date,
+.vacation-footer {
+  display: flex;
+  align-items: center;
+}
+.vacation-topline {
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 24px;
+}
+.vacation-kicker,
+.vacation-date,
+.vacation-overline,
+.vacation-unit-label,
+.vacation-footer {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.vacation-kicker {
+  gap: 8px;
+  color: var(--primary);
+}
+.vacation-kicker svg {
+  animation: vacation-sun 5s linear infinite;
+}
+.vacation-date {
+  gap: 7px;
+  color: var(--muted-foreground);
+}
+.vacation-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 0 17px;
+}
+.vacation-overline {
+  color: var(--muted-foreground);
+}
+.vacation-message h2 {
+  max-width: 31ch;
+  margin-top: 10px;
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+.vacation-message h2 span {
+  color: var(--heat-hot);
+}
+.vacation-message h2 strong {
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+.vacation-clock {
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.vacation-days,
+.vacation-time-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.vacation-days {
+  align-items: flex-start;
+  min-width: 82px;
+  padding-right: 14px;
+  border-right: 1px solid var(--border);
+}
+.vacation-days .vacation-number {
+  color: var(--primary);
+  font-size: 64px;
+  font-weight: 750;
+  letter-spacing: -0.08em;
+  line-height: 0.95;
+}
+.vacation-time-units {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.vacation-time-unit .vacation-number {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+.vacation-unit-label {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  letter-spacing: 0.7px;
+}
+.vacation-number {
+  display: inline-block;
+  animation: vacation-tick 220ms ease-out both;
+}
+.vacation-progress {
+  height: 4px;
+  overflow: hidden;
+  background: var(--secondary);
+}
+.vacation-progress > span {
+  position: relative;
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--heat-cold), var(--heat-mid) 65%, var(--heat-hot));
+  transition: width 600ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.vacation-progress > span::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--foreground) 55%, transparent),
+    transparent
+  );
+  content: "";
+  animation: vacation-scan 2.4s ease-in-out infinite;
+}
+.vacation-footer {
+  justify-content: space-between;
+  padding-top: 11px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.vacation-footer svg {
+  color: var(--primary);
+  transition: transform 160ms ease;
+}
+.vacation-card:hover .vacation-footer svg {
+  transform: translate(2px, -2px);
+}
+@keyframes vacation-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes vacation-tick {
+  from {
+    opacity: 0.35;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes vacation-scan {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+@keyframes vacation-sun {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 900px) {
+  .vacation-body {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+  }
+  .vacation-clock {
+    align-items: center;
+  }
+}
+@media (max-width: 650px) {
+  .vacation-card {
+    padding: 19px 16px 14px;
+    margin-bottom: 24px;
+  }
+  .vacation-topline {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .vacation-kicker,
+  .vacation-date {
+    font-size: 10px;
+  }
+  .vacation-body {
+    gap: 17px;
+    padding: 22px 0 16px;
+  }
+  .vacation-message h2 {
+    max-width: 25ch;
+    font-size: clamp(23px, 7vw, 30px);
+  }
+  .vacation-clock {
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+  }
+  .vacation-days {
+    min-width: 72px;
+    padding-right: 10px;
+  }
+  .vacation-days .vacation-number {
+    font-size: 56px;
+  }
+  .vacation-time-units {
+    flex: 1;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .vacation-time-unit .vacation-number {
+    font-size: 22px;
+  }
+  .vacation-unit-label {
+    font-size: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .vacation-card {
+    padding-inline: 13px;
+  }
+  .vacation-days {
+    min-width: 62px;
+  }
+  .vacation-days .vacation-number {
+    font-size: 50px;
+  }
+  .vacation-time-unit .vacation-number {
+    font-size: 19px;
+  }
+}

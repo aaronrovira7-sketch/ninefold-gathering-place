@@ -10,11 +10,10 @@ import {
   Users,
   Rows3,
   Lock,
-  Moon,
-  Plus,
 } from "lucide-react";
-import { useNetwork, Avatar, Empty } from "./shell";
+import { useNetwork, Avatar } from "./shell";
 import { Composer, PostCard } from "./wall";
+import { VacationCountdown } from "./vacation-countdown";
 export function HomePage() {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
@@ -41,6 +40,7 @@ export function HomePage() {
           <div className="stamp-corner" />
         </div>
       </div>
+      <VacationCountdown name={me?.username ?? "tú"} />
       <DumpPreview />
       <section className="stats-grid">
         <Link to="/members" className="stat">
@@ -179,22 +179,6 @@ export function HomePage() {
               LAS NUEVE IDENTIDADES <ArrowUpRight size={14} />
             </Link>
           </section>
-          <Link to="/after-hours" className="after-hours-promo">
-            <div>
-              <Moon size={16} />
-              <span>CUANDO SE APAGAN LAS LUCES</span>
-              <ArrowUpRight size={17} />
-            </div>
-            <h3>
-              TRAS
-              <br />
-              NOCHANDO<span>↗</span>
-            </h3>
-            <p>Buena compañía. Horas poco razonables.</p>
-            <span className="room-chip">
-              {n.conversations.filter((c) => c.kind === "room").length} SALAS / SOLO MIEMBROS
-            </span>
-          </Link>
           <section className="panel trending-widget">
             <div className="panel-heading">
               <span>
