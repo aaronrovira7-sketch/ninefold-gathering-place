@@ -240,6 +240,8 @@ export function Shell({
               to={item.to}
               onClick={() => setMenu(false)}
               className="nav-link"
+              aria-label={item.label}
+              title={item.label}
               activeProps={{ className: "nav-link active" }}
             >
               <span className="nav-number">0{i + 1}</span>
