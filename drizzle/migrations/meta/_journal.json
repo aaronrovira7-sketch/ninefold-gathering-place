@@ -29,6 +29,20 @@
       "when": 1796905614981,
       "tag": "0003_room_management_and_poll_creation",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797089268651,
+      "tag": "0004_dump_daily_competition",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797089441893,
+      "tag": "0005_dump_streak_rule_checks",
+      "breakpoints": true
     }
   ]
 }

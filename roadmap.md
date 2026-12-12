@@ -16,6 +16,8 @@
 - The extended brief includes advanced extras not included in this first delivery: automatic mention notifications, per-conversation unread badges and a separate updates page.
 
 ## UPDATE 02
-- [ ] DUMP.: daily photos, monthly streaks and winner; Europe/Madrid confirmed.
-- [ ] Mobile interface improvements and expanded color palette.
+- [x] DUMP.: daily photos, monthly streaks and winner; Europe/Madrid confirmed.
+- [x] Mobile bottom navigation and thermal light/dark palette.
 - [ ] Incognito logo and matching favicon.
+
+- [ ] Verify DUMP., mobile themes and request publication.

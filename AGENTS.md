@@ -41,3 +41,6 @@ use the editor.
 - Live security integration tests are opt-in through an environment-provided test password; never commit member credentials, and keep routine tests offline.
 - Create polls through the validated transactional database function so question and options cannot save partially.
 - Theme preferences persist on the member profile; high contrast remains within the underground identity.
+
+- DUMP dates and ranking are database-controlled in Europe/Madrid; immutable daily rows preserve past monthly results without polling jobs.
+- Mobile navigation uses four quick links plus the full drawer; thermal light/dark selection persists in profile preferences.

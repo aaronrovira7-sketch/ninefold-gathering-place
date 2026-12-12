@@ -1,3 +1,4 @@
+import { DumpPreview } from "./dump";
 import { networkLabel } from "@/lib/network-labels";
 import { Link } from "@tanstack/react-router";
 import {
@@ -40,6 +41,7 @@ export function HomePage() {
           <div className="stamp-corner" />
         </div>
       </div>
+      <DumpPreview />
       <section className="stats-grid">
         <Link to="/members" className="stat">
           <span>

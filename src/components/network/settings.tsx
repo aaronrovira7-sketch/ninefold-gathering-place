@@ -99,7 +99,10 @@ export function SettingsPage() {
   }
   return (
     <>
-      <SectionTitle title="TUS REGLAS." description="Tu identidad. Tu privacidad. Tu forma de entrar." />
+      <SectionTitle
+        title="TUS REGLAS."
+        description="Tu identidad. Tu privacidad. Tu forma de entrar."
+      />
       {error && (
         <div role="alert" className="form-error">
           {error}
@@ -204,7 +207,8 @@ export function SettingsPage() {
               <Lock size={14} />
             </button>
             <p className="settings-description">
-              Las cuentas con solo usuario no permiten recuperar el acceso por correo. Guarda bien tu contraseña.
+              Las cuentas con solo usuario no permiten recuperar el acceso por correo. Guarda bien
+              tu contraseña.
             </p>
           </form>
           <section className="panel settings-card preferences">
@@ -237,7 +241,7 @@ export function SettingsPage() {
             <label htmlFor="appearance">
               <div>
                 <b>Apariencia</b>
-                <p>Oscura por naturaleza. Elige tu contraste.</p>
+                <p>Mapa térmico. Elige luz o sombra.</p>
               </div>
               <select
                 id="appearance"
@@ -245,8 +249,8 @@ export function SettingsPage() {
                   prefs &&
                   typeof prefs === "object" &&
                   !Array.isArray(prefs) &&
-                  prefs["theme"] === "contrast"
-                    ? "contrast"
+                  ["light", "dark", "contrast"].includes(String(prefs["theme"]))
+                    ? String(prefs["theme"])
                     : "underground"
                 }
                 disabled={busy}
@@ -267,7 +271,8 @@ export function SettingsPage() {
                   setBusy(false);
                 }}
               >
-                <option value="underground">EL SUBSUELO</option>
+                <option value="dark">TÉRMICO OSCURO</option>
+                <option value="light">TÉRMICO CLARO</option>
                 <option value="contrast">ALTO CONTRASTE</option>
               </select>
             </label>
@@ -276,8 +281,8 @@ export function SettingsPage() {
             <section className="panel settings-card">
               <h2>MODERACIÓN / ACCESO PROTEGIDO</h2>
               <p className="settings-description">
-                Only your moderator account can see anonymous authors. Private messages remain
-Solo tu cuenta de moderador puede ver los autores anónimos. Los mensajes privados siguen siendo exclusivos de sus participantes.
+                Solo tu cuenta de moderador puede ver los autores anónimos. Los mensajes privados
+                siguen siendo exclusivos de sus participantes.
               </p>
               {n.posts.map((p) => (
                 <div className="moderation-row" key={p.id}>
@@ -307,7 +312,8 @@ Solo tu cuenta de moderador puede ver los autores anónimos. Los mensajes privad
             <h2>04 / SESIONES</h2>
             <p className="settings-description">
               Close your sessions on every device. Active tokens may remain valid until their next
-Cierra tus sesiones en todos los dispositivos. Las sesiones activas pueden seguir siendo válidas hasta su próxima actualización.
+              Cierra tus sesiones en todos los dispositivos. Las sesiones activas pueden seguir
+              siendo válidas hasta su próxima actualización.
             </p>
             <button className="text-button danger" onClick={logout}>
               <LogOut size={14} /> CERRAR TODAS LAS SESIONES

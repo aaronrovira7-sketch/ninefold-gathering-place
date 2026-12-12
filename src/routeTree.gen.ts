@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAfterHoursRouteImport } from './routes/_authenticated/after-hours'
 import { Route as AuthenticatedChatsRouteImport } from './routes/_authenticated/chats'
 import { Route as AuthenticatedConfessionsRouteImport } from './routes/_authenticated/confessions'
+import { Route as AuthenticatedDumpRouteImport } from './routes/_authenticated/dump'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedMembersRouteImport } from './routes/_authenticated/members'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
@@ -52,6 +53,11 @@ const AuthenticatedConfessionsRoute =
     path: '/confessions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDumpRoute = AuthenticatedDumpRouteImport.update({
+  id: '/dump',
+  path: '/dump',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
   id: '/home',
   path: '/home',
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/after-hours': typeof AuthenticatedAfterHoursRoute
   '/chats': typeof AuthenticatedChatsRoute
   '/confessions': typeof AuthenticatedConfessionsRoute
+  '/dump': typeof AuthenticatedDumpRoute
   '/home': typeof AuthenticatedHomeRoute
   '/members': typeof AuthenticatedMembersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/after-hours': typeof AuthenticatedAfterHoursRoute
   '/chats': typeof AuthenticatedChatsRoute
   '/confessions': typeof AuthenticatedConfessionsRoute
+  '/dump': typeof AuthenticatedDumpRoute
   '/home': typeof AuthenticatedHomeRoute
   '/members': typeof AuthenticatedMembersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/_authenticated/after-hours': typeof AuthenticatedAfterHoursRoute
   '/_authenticated/chats': typeof AuthenticatedChatsRoute
   '/_authenticated/confessions': typeof AuthenticatedConfessionsRoute
+  '/_authenticated/dump': typeof AuthenticatedDumpRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/members': typeof AuthenticatedMembersRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
@@ -133,6 +142,7 @@ export interface FileRouteTypes {
     | '/after-hours'
     | '/chats'
     | '/confessions'
+    | '/dump'
     | '/home'
     | '/members'
     | '/notifications'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/after-hours'
     | '/chats'
     | '/confessions'
+    | '/dump'
     | '/home'
     | '/members'
     | '/notifications'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/_authenticated/after-hours'
     | '/_authenticated/chats'
     | '/_authenticated/confessions'
+    | '/_authenticated/dump'
     | '/_authenticated/home'
     | '/_authenticated/members'
     | '/_authenticated/notifications'
@@ -218,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConfessionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dump': {
+      id: '/_authenticated/dump'
+      path: '/dump'
+      fullPath: '/dump'
+      preLoaderRoute: typeof AuthenticatedDumpRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/home': {
       id: '/_authenticated/home'
       path: '/home'
@@ -267,6 +286,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAfterHoursRoute: typeof AuthenticatedAfterHoursRoute
   AuthenticatedChatsRoute: typeof AuthenticatedChatsRoute
   AuthenticatedConfessionsRoute: typeof AuthenticatedConfessionsRoute
+  AuthenticatedDumpRoute: typeof AuthenticatedDumpRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedMembersRoute: typeof AuthenticatedMembersRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
@@ -279,6 +299,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAfterHoursRoute: AuthenticatedAfterHoursRoute,
   AuthenticatedChatsRoute: AuthenticatedChatsRoute,
   AuthenticatedConfessionsRoute: AuthenticatedConfessionsRoute,
+  AuthenticatedDumpRoute: AuthenticatedDumpRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedMembersRoute: AuthenticatedMembersRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,

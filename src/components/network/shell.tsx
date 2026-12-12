@@ -3,6 +3,9 @@ import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Home,
+  Camera,
+  Sun,
+  MoonStar,
   Rows3,
   MessagesSquare,
   Moon,
@@ -32,6 +35,7 @@ export const navItems = [
   { to: "/polls", label: "ENCUESTAS", icon: ChartNoAxesColumn },
   { to: "/members", label: "MIEMBROS", icon: Users },
   { to: "/notifications", label: "NOTIFICACIONES", icon: Bell },
+  { to: "/dump", label: "DUMP.", icon: Camera },
   { to: "/settings", label: "AJUSTES", icon: Settings },
 ] as const;
 export function useNetwork() {
@@ -188,8 +192,30 @@ export function Shell({
   }
   return (
     <div
-      className={`network-app ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""}`}
+      className={`network-app thermal-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "thermal-light" : "thermal-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""}`}
     >
+      <nav className="mobile-tabs" aria-label="Navegación inferior">
+        {navItems
+          .filter((x) => ["/home", "/wall", "/dump", "/chats"].includes(x.to))
+          .sort(
+            (a, b) =>
+              ["/home", "/wall", "/dump", "/chats"].indexOf(a.to) -
+              ["/home", "/wall", "/dump", "/chats"].indexOf(b.to),
+          )
+          .map((item) => (
+            <Link key={item.to} to={item.to} activeProps={{ className: "active" }}>
+              <item.icon size={21} />
+              <span>{item.label}</span>
+            </Link>
+          ))}
+        <button onClick={() => setMenu(true)} aria-label="Más secciones">
+          <Menu size={21} />
+          <span>MÁS</span>
+        </button>
+      </nav>
+      {menu && (
+        <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
+      )}
       <aside className={`sidebar ${menu ? "sidebar-open" : ""}`}>
         <Link to="/home" className="wordmark sidebar-logo">
           HELVETICA<span>®</span>
@@ -262,6 +288,35 @@ export function Shell({
             <b>{title}</b>
           </div>
           <div className="topbar-right">
+            <button
+              className="icon-button"
+              aria-label="Cambiar modo claro y oscuro"
+              onClick={async () => {
+                const existing =
+                  preferences && typeof preferences === "object" && !Array.isArray(preferences)
+                    ? preferences
+                    : {};
+                await supabase
+                  .from("profiles")
+                  .update({
+                    preferences: {
+                      ...existing,
+                      theme: existing["theme"] === "light" ? "dark" : "light",
+                    },
+                  })
+                  .eq("id", n.user.id);
+                await qc.invalidateQueries({ queryKey: ["network"] });
+              }}
+            >
+              {preferences &&
+              typeof preferences === "object" &&
+              !Array.isArray(preferences) &&
+              preferences["theme"] === "light" ? (
+                <MoonStar size={19} />
+              ) : (
+                <Sun size={19} />
+              )}
+            </button>
             <span className="date-display">{clock}</span>
             <button
               className="search-trigger"

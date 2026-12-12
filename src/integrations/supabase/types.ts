@@ -134,6 +134,42 @@ export type Database = {
           },
         ]
       }
+      dumps: {
+        Row: {
+          created_at: string
+          day: string
+          id: string
+          image_hash: string
+          image_path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day?: string
+          id?: string
+          image_hash: string
+          image_path: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: string
+          image_hash?: string
+          image_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dumps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_reactions: {
         Row: {
           emoji: string
@@ -591,6 +627,11 @@ export type Database = {
       create_poll: {
         Args: { labels: string[]; question_text: string }
         Returns: string
+      }
+      dump_ranking: { Args: { month_start: string }; Returns: Json }
+      dump_streak_stats: {
+        Args: { photo_days: string[]; today: string }
+        Returns: Json
       }
       has_role: {
         Args: {
