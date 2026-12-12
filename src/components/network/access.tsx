@@ -10,6 +10,7 @@ export function Access({ intro = false }: { intro?: boolean }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState(false);
   const access = useServerFn(accessNetwork);
   const navigate = useNavigate();
   const hydrated = useHydrated();
@@ -21,6 +22,8 @@ export function Access({ intro = false }: { intro?: boolean }) {
       const tokens = await access({ data: { username, password } });
       const { error: sessionError } = await supabase.auth.setSession(tokens);
       if (sessionError) throw sessionError;
+      setOpening(true);
+      await new Promise((resolve) => window.setTimeout(resolve, 980));
       await navigate({ to: "/home" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo acceder a la red.");
@@ -29,7 +32,9 @@ export function Access({ intro = false }: { intro?: boolean }) {
     }
   }
   return (
-    <main className={`access-page ${intro ? "intro-sequence" : ""}`}>
+    <main
+      className={`access-page ${intro ? "intro-sequence" : ""} ${opening ? "vault-opening" : ""}`}
+    >
       {intro && (
         <div className="initializing-line" aria-hidden="true">
           <span>INICIANDO SISTEMA</span>
@@ -76,9 +81,9 @@ export function Access({ intro = false }: { intro?: boolean }) {
 
           <div className="art-footer">
             <span>
-              NUEVE IDENTIDADES.
+              TU CÍRCULO.
               <br />
-              UN MUNDO SECRETO.
+              TU MUNDO SECRETO.
             </span>
             <ArrowUpRight size={36} />
           </div>
@@ -88,6 +93,20 @@ export function Access({ intro = false }: { intro?: boolean }) {
             <span className="eyebrow">ZONA RESTRINGIDA</span>
             <Lock size={16} />
           </div>
+          {!intro && (
+            <div className="vault-stage" aria-hidden="true">
+              <div className="vault-interior" />
+              <div className="vault-door">
+                <span className="vault-wheel">
+                  <i />
+                </span>
+                <span className="vault-bolt vault-bolt-one" />
+                <span className="vault-bolt vault-bolt-two" />
+                <span className="vault-bolt vault-bolt-three" />
+                <span className="vault-bolt vault-bolt-four" />
+              </div>
+            </div>
+          )}
           <div className="access-content">
             <span className="section-code">
               {intro ? "[ 00 — EL COMIENZO ]" : "[ 01 — IDENTIFICACIÓN ]"}
@@ -102,16 +121,18 @@ export function Access({ intro = false }: { intro?: boolean }) {
                 </>
               ) : (
                 <>
-                  CONOCES
+                  {opening ? "YA ESTÁS" : "CONOCES"}
                   <br />
-                  LA ENTRADA.
+                  {opening ? "DENTRO." : "LA ENTRADA."}
                 </>
               )}
             </h2>
             <p>
               {intro
-                ? "Un mundo privado para los nueve. Sin público. Sin extraños. Solo lo que queda entre nosotros."
-                : "Nueve miembros. Sin extraños.\nTu identidad es tu invitación."}
+                ? "Un mundo privado, sin público ni extraños. Solo lo que queda entre nosotros."
+                : opening
+                  ? `Bienvenido/a, ${username.trim()}. La red ya es tuya.`
+                  : "Tu identidad es tu invitación. Lo de dentro, solo para ti."}
             </p>
             {intro ? (
               <>
@@ -122,11 +143,14 @@ export function Access({ intro = false }: { intro?: boolean }) {
                   SALTAR INTRO <ArrowRight size={14} />
                 </Link>
               </>
+            ) : opening ? (
+              <div className="vault-welcome" role="status">
+                <span className="status-dot" />
+                HELVETICA / SESIÓN ABIERTA
+              </div>
             ) : (
               <form onSubmit={submit}>
-                <label htmlFor="username">
-                  TU IDENTIDAD <span>01</span>
-                </label>
+                <label htmlFor="username">TU IDENTIDAD</label>
                 <input
                   id="username"
                   placeholder="Introduce tu usuario"
@@ -136,9 +160,7 @@ export function Access({ intro = false }: { intro?: boolean }) {
                   maxLength={30}
                   required
                 />
-                <label htmlFor="password">
-                  TU CONTRASEÑA <span>02</span>
-                </label>
+                <label htmlFor="password">TU CONTRASEÑA</label>
                 <div className="password-field">
                   <input
                     id="password"
@@ -176,12 +198,12 @@ export function Access({ intro = false }: { intro?: boolean }) {
           </div>
           <div className="access-panel-bottom">
             <span>EL ACCESO ES UN PRIVILEGIO.</span>
-            <span>09 / 09</span>
+            <span>ACCESO CIFRADO</span>
           </div>
         </section>
       </div>
       <footer className="access-bottom">
-        <span>© 2026 HELVETICA. TODOS LOS SECRETOS RESERVADOS.</span>
+        <span>© 2026 HELVETICA.</span>
         <span>
           LO QUE PASA AQUÍ, SE QUEDA AQUÍ. <span className="tiny-square" />
         </span>

@@ -37,10 +37,10 @@ export function pageHead(name: string) {
       { title: `${name} — HELVETICA` },
       {
         name: "description",
-        content: "Nueve identidades. Una red privada. Tu círculo, tus secretos.",
+        content: "Una red privada para tu círculo.",
       },
       { property: "og:title", content: `${name} — HELVETICA` },
-      { property: "og:description", content: "Nueve identidades. Una red privada." },
+      { property: "og:description", content: "Una red privada para tu círculo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

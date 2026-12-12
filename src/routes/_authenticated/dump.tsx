@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/dump")({
   notFoundComponent: () => <p>Página no encontrada.</p>,
   pendingComponent: () => <p className="loading-text">CARGANDO LOS MOMENTOS…</p>,
   component: () => (
-    <Shell title="DUMP." number="10">
+    <Shell title="DUMP.">
       <DumpPage />
     </Shell>
   ),
