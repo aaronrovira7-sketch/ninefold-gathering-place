@@ -5,6 +5,7 @@ import { DumpPreview } from "./dump";
 import { useNetwork, Avatar, Empty } from "./shell";
 import { Composer, PostCard } from "./wall";
 import { VacationCountdown } from "./vacation-countdown";
+import { SongNotes } from "./song-notes";
 
 type NetworkSnapshot = ReturnType<typeof useNetwork>;
 
@@ -57,6 +58,7 @@ function HomeFeed({
 
   return (
     <div className="home-main-stack">
+      <SongNotes />
       <section className="home-transmissions" aria-labelledby="home-transmissions-title">
         <header className="home-module-heading">
           <div>
