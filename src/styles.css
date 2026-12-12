@@ -538,70 +538,48 @@ input[type="checkbox"] {
 .art-footer > svg {
   color: var(--primary);
 }
-.orbital-art {
+.thermal-readout {
   position: absolute;
-  width: 310px;
-  height: 310px;
-  right: -100px;
-  bottom: 75px;
-  perspective: 800px;
-  color: var(--primary);
+  right: 32px;
+  bottom: 115px;
+  width: min(310px, 44%);
+  padding: 16px 17px 13px;
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--card) 88%, transparent);
 }
-.orbital-core {
-  font-size: 105px;
-  font-weight: 800;
-  letter-spacing: -10px;
-  position: absolute;
-  top: 95px;
-  left: 100px;
-  text-shadow: 0 0 80px var(--primary);
+.thermal-readout-heading,
+.thermal-readout-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 7px;
+  letter-spacing: 1px;
 }
-.orbital-core > span {
-  font-size: 15px;
-  letter-spacing: 0;
-  position: absolute;
-  top: 16px;
-  right: -16px;
+.thermal-readout-heading span:last-child {
+  color: var(--muted-foreground);
 }
-.orbit {
+.thermal-spectrum {
+  position: relative;
+  height: 8px;
+  margin: 16px 0 10px;
+  background: linear-gradient(90deg, var(--heat-cold), var(--heat-mid) 52%, var(--heat-hot));
+}
+.thermal-spectrum i {
   position: absolute;
-  inset: 10px;
-  border: 1px solid var(--primary);
+  top: 50%;
+  left: 68%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--foreground);
   border-radius: 50%;
-  opacity: 0.5;
-  transform: rotate(-30deg) rotateX(62deg);
-}
-.orbit-two {
-  transform: rotate(50deg) rotateX(55deg);
-}
-.orbit-three {
-  transform: rotate(130deg) rotateX(55deg);
-}
-.orbital-art:before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, var(--glow), transparent 65%);
-}
-.orbital-art i {
-  position: absolute;
-  top: 94px;
-  left: 50px;
-  width: 5px;
-  height: 5px;
   background: var(--primary);
-  border-radius: 50%;
-  box-shadow: 0 0 10px var(--primary);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 18%, transparent);
 }
-.orbital-art b {
+.thermal-readout-legend {
+  color: var(--muted-foreground);
   font-size: 6px;
-  letter-spacing: 2px;
-  position: absolute;
-  bottom: 25px;
-  left: 40px;
-  transform: rotate(-23deg);
-  font-weight: 400;
 }
 .access-panel {
   display: flex;
@@ -2846,31 +2824,6 @@ input[type="checkbox"] {
   .art-footer {
     display: none;
   }
-  .orbital-art {
-    width: 215px;
-    height: 215px;
-    right: -76px;
-    bottom: 0;
-  }
-  .orbital-core {
-    font-size: 75px;
-    left: 70px;
-    top: 67px;
-    letter-spacing: -6px;
-  }
-  .orbital-core span {
-    font-size: 12px;
-    top: 8px;
-  }
-  .orbital-art b {
-    font-size: 5px;
-    bottom: 10px;
-    left: 10px;
-  }
-  .orbital-art i {
-    top: 64px;
-    left: 35px;
-  }
   .access-panel {
     padding: 26px 0 25px;
   }
@@ -3386,5 +3339,94 @@ input[type="checkbox"] {
   }
   .thermal-theme .main-content {
     padding: 22px 16px 105px;
+  }
+}
+
+.access-page:not(.intro-sequence) .access-grid {
+  grid-template-columns: minmax(0, 1.08fr) minmax(390px, 0.92fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 78px);
+  min-height: calc(100svh - 190px);
+}
+.access-page:not(.intro-sequence) .access-art {
+  border-right: 0;
+  padding: 54px 0 120px;
+}
+.access-page:not(.intro-sequence) .access-panel {
+  align-self: center;
+  margin-block: 18px;
+  padding: clamp(22px, 2.5vw, 36px);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--heat-mid);
+  background: color-mix(in oklch, var(--card) 94%, transparent);
+  box-shadow: 0 24px 70px color-mix(in oklch, var(--background) 42%, transparent);
+}
+.access-page:not(.intro-sequence) .access-content {
+  padding-block: 36px;
+}
+.access-page:not(.intro-sequence) .access-art h1 {
+  font-size: clamp(58px, 7vw, 112px);
+  letter-spacing: -0.065em;
+}
+.access-page:not(.intro-sequence) .access-art h1 > span:last-child {
+  color: var(--heat-hot);
+}
+.access-page:not(.intro-sequence) .thermal-readout {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: min(310px, 48%);
+  margin: 28px 0 0 auto;
+}
+.access-page:not(.intro-sequence) .access-content {
+  padding-block: 18px;
+}
+.access-page:not(.intro-sequence) .access-asterisk {
+  width: 34px;
+  height: 34px;
+  margin: 17px 0 12px;
+}
+.access-page:not(.intro-sequence) .access-content h2 {
+  font-size: clamp(34px, 3vw, 42px);
+}
+.access-page:not(.intro-sequence) .access-content > p {
+  margin-block: 14px 22px;
+}
+.access-page:not(.intro-sequence) .access-content form > label {
+  margin-bottom: 8px;
+}
+.access-page:not(.intro-sequence) .access-content form > input,
+.access-page:not(.intro-sequence) .password-field {
+  height: 46px;
+  margin-bottom: 17px;
+}
+.access-page:not(.intro-sequence) .access-security {
+  margin-top: 18px;
+}
+@media (max-width: 650px) {
+  .access-page:not(.intro-sequence) .access-grid {
+    display: block;
+    min-height: 0;
+  }
+  .access-page:not(.intro-sequence) .access-art {
+    min-height: 0;
+    padding: 30px 0 24px;
+  }
+  .access-page:not(.intro-sequence) .access-art h1 {
+    font-size: clamp(46px, 12vw, 58px);
+  }
+  .access-page:not(.intro-sequence) .thermal-readout {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: min(100%, 320px);
+    margin-top: 26px;
+  }
+  .access-page:not(.intro-sequence) .access-panel {
+    margin-block: 16px 24px;
+    padding: 24px 18px;
+  }
+  .access-page:not(.intro-sequence) .access-content {
+    padding-block: 28px;
   }
 }
