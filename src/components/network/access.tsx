@@ -58,16 +58,20 @@ export function Access({ intro = false }: { intro?: boolean }) {
             <br />
             <span>LO SABEN.</span>
           </h1>
-          <div className="orbital-art" aria-hidden="true">
-            <div className="orbital-core">
-              H<span>9</span>
+          <section className="thermal-readout" aria-label="Lectura térmica de la red">
+            <div className="thermal-readout-heading">
+              <span>MAPA TÉRMICO</span>
+              <span>RED PRIVADA</span>
             </div>
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="orbit orbit-three" />
-            <i />
-            <b>EL CÍRCULO ESTÁ CERRADO.</b>
-          </div>
+            <div className="thermal-spectrum" aria-hidden="true">
+              <i />
+            </div>
+            <div className="thermal-readout-legend">
+              <span>FRÍO</span>
+              <span>EN EL CÍRCULO</span>
+              <span>ACTIVO</span>
+            </div>
+          </section>
           <div className="art-footer">
             <span>
               NUEVE IDENTIDADES.
