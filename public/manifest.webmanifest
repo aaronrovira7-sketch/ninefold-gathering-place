@@ -1,0 +1,13 @@
+{
+  "name": "HELVETICA — El subsuelo",
+  "short_name": "HELVETICA",
+  "description": "Una red privada para tu círculo.",
+  "start_url": "/home",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100c09",
+  "theme_color": "#100c09",
+  "lang": "es",
+  "icons": [{ "src": "/favicon.png", "sizes": "any", "type": "image/png", "purpose": "any" }]
+}

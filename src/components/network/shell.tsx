@@ -37,6 +37,21 @@ export const navItems = [
   { to: "/dump", label: "DUMP.", icon: Camera },
   { to: "/settings", label: "AJUSTES", icon: Settings },
 ] as const;
+const mobileTabs = [
+  { to: "/home", label: "Inicio" },
+  { to: "/wall", label: "Muro" },
+  { to: "/dump", label: "Dump" },
+  { to: "/chats", label: "Chats" },
+] as const;
+const sheetLabels: Record<string, string> = {
+  "/members": "Miembros",
+  "/notifications": "Avisos",
+  "/settings": "Ajustes",
+};
+function prettyTitle(title: string) {
+  const lower = title.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
 export function useNetwork() {
   return useSuspenseQuery(networkQuery()).data;
 }
@@ -89,6 +104,14 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       : {};
   const navidad =
     typeof prefRecord["navidad"] === "boolean" ? prefRecord["navidad"] : isChristmasSeason();
+  const isLight = prefRecord["theme"] === "light";
+  async function toggleTheme() {
+    await supabase
+      .from("profiles")
+      .update({ preferences: { ...prefRecord, theme: isLight ? "dark" : "light" } })
+      .eq("id", n.user.id);
+    await qc.invalidateQueries({ queryKey: ["network"] });
+  }
   async function toggleNavidad() {
     await supabase
       .from("profiles")
@@ -202,27 +225,99 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     >
       {navidad && <div className="navidad-snow" aria-hidden="true" />}
       <nav className="mobile-tabs" aria-label="Navegación inferior">
-        {navItems
-          .filter((x) => ["/home", "/wall", "/dump", "/chats"].includes(x.to))
-          .sort(
-            (a, b) =>
-              ["/home", "/wall", "/dump", "/chats"].indexOf(a.to) -
-              ["/home", "/wall", "/dump", "/chats"].indexOf(b.to),
-          )
-          .map((item) => (
-            <Link key={item.to} to={item.to} activeProps={{ className: "active" }}>
-              <item.icon size={21} />
-              <span>{item.label}</span>
+        {mobileTabs.map((tab) => {
+          const item = navItems.find((x) => x.to === tab.to)!;
+          return (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              onClick={() => setMenu(false)}
+              activeProps={{ className: "active", "aria-current": "page" }}
+            >
+              <span className="mobile-tab-icon">
+                <item.icon size={22} />
+              </span>
+              <span>{tab.label}</span>
             </Link>
-          ))}
-        <button onClick={() => setMenu(true)} aria-label="Más secciones">
-          <Menu size={21} />
-          <span>MÁS</span>
+          );
+        })}
+        <button
+          onClick={() => setMenu((m) => !m)}
+          className={menu ? "active" : ""}
+          aria-expanded={menu}
+          aria-controls="mobile-sheet"
+        >
+          <span className="mobile-tab-icon">
+            <Menu size={22} />
+            {unread > 0 && <i className="mobile-tab-dot" />}
+          </span>
+          <span>Más</span>
         </button>
       </nav>
       {menu && (
         <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
       )}
+      <section
+        id="mobile-sheet"
+        className={`mobile-sheet ${menu ? "mobile-sheet-open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Más opciones"
+        aria-hidden={!menu}
+        inert={!menu}
+      >
+        <span className="mobile-sheet-handle" aria-hidden="true" />
+        <Link to="/settings" className="mobile-sheet-profile" onClick={() => setMenu(false)}>
+          <Avatar profile={me} />
+          <span>
+            <b>@{me?.username}</b>
+            <small>Ver perfil y ajustes</small>
+          </span>
+          <ArrowRight size={18} />
+        </Link>
+        <div className="mobile-sheet-grid">
+          {navItems
+            .filter((x) => !mobileTabs.some((t) => t.to === x.to))
+            .map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMenu(false)}
+                activeProps={{ className: "active" }}
+              >
+                <span className="mobile-sheet-icon">
+                  <item.icon size={20} />
+                  {item.to === "/notifications" && unread > 0 && <b>{unread}</b>}
+                </span>
+                <span>{sheetLabels[item.to] ?? item.label}</span>
+              </Link>
+            ))}
+          <button
+            onClick={() => {
+              setMenu(false);
+              setSearch(true);
+            }}
+          >
+            <span className="mobile-sheet-icon">
+              <Search size={20} />
+            </span>
+            <span>Buscar</span>
+          </button>
+        </div>
+        <div className="mobile-sheet-toggles">
+          <button onClick={toggleTheme} aria-pressed={!isLight}>
+            {isLight ? <MoonStar size={18} /> : <Sun size={18} />}
+            <span>{isLight ? "Modo oscuro" : "Modo claro"}</span>
+          </button>
+          <button onClick={toggleNavidad} aria-pressed={navidad}>
+            <Snowflake size={18} />
+            <span>{navidad ? "Quitar Navidad" : "Modo Navidad"}</span>
+          </button>
+        </div>
+        <button className="mobile-sheet-logout" onClick={logout}>
+          <LogOut size={17} /> Cerrar sesión
+        </button>
+      </section>
       <aside className={`sidebar ${menu ? "sidebar-open" : ""}`}>
         <Link to="/home" className="wordmark sidebar-logo">
           HELVETICA<span>®</span>
@@ -283,6 +378,24 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
         </div>
       </aside>
       <div className="main-container">
+        <header className="mobile-appbar">
+          <h1>{prettyTitle(title)}</h1>
+          <div className="mobile-appbar-actions">
+            <button aria-label="Buscar en la red" onClick={() => setSearch(true)}>
+              <Search size={20} />
+            </button>
+            <Link
+              to="/notifications"
+              aria-label={`Notificaciones${unread ? `, ${unread} sin leer` : ""}`}
+            >
+              <Bell size={20} />
+              {unread > 0 && <b>{unread > 9 ? "9+" : unread}</b>}
+            </Link>
+            <Link to="/settings" aria-label="Tu perfil">
+              <Avatar profile={me} size="small" />
+            </Link>
+          </div>
+        </header>
         <header className="topbar">
           <div className="breadcrumb">
             <button
