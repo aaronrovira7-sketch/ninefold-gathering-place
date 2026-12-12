@@ -8,9 +8,6 @@ import {
   MoonStar,
   Rows3,
   MessagesSquare,
-  Moon,
-  ScanFace,
-  ChartNoAxesColumn,
   Users,
   Bell,
   Settings,
@@ -30,9 +27,6 @@ export const navItems = [
   { to: "/home", label: "INICIO", icon: Home },
   { to: "/wall", label: "EL MURO", icon: Rows3 },
   { to: "/chats", label: "CHATS", icon: MessagesSquare },
-  { to: "/after-hours", label: "TRASNOCHANDO", icon: Moon },
-  { to: "/confessions", label: "CONFESIONES", icon: ScanFace },
-  { to: "/polls", label: "ENCUESTAS", icon: ChartNoAxesColumn },
   { to: "/members", label: "MIEMBROS", icon: Users },
   { to: "/notifications", label: "NOTIFICACIONES", icon: Bell },
   { to: "/dump", label: "DUMP.", icon: Camera },
@@ -391,25 +385,23 @@ export function Shell({
                     </Link>
                   ))}
                 {n.posts
-                  .filter((p) => p.body.toLowerCase().includes(q.toLowerCase()))
+                  .filter(
+                    (p) =>
+                      p.category !== "CONFESSIONS" &&
+                      p.body.toLowerCase().includes(q.toLowerCase()),
+                  )
                   .map((p) => (
-                    <Link
-                      to={p.category === "CONFESSIONS" ? "/confessions" : "/wall"}
-                      key={p.id}
-                      onClick={() => setSearch(false)}
-                    >
+                    <Link to="/wall" key={p.id} onClick={() => setSearch(false)}>
                       {p.body.slice(0, 100)}
                       <ArrowRight size={16} />
                     </Link>
                   ))}
                 {n.conversations
-                  .filter((c) => c.name.toLowerCase().includes(q.toLowerCase()))
+                  .filter(
+                    (c) => c.kind !== "room" && c.name.toLowerCase().includes(q.toLowerCase()),
+                  )
                   .map((c) => (
-                    <Link
-                      to={c.kind === "room" ? "/after-hours" : "/chats"}
-                      key={c.id}
-                      onClick={() => setSearch(false)}
-                    >
+                    <Link to="/chats" key={c.id} onClick={() => setSearch(false)}>
                       {c.name}
                       <ArrowRight size={16} />
                     </Link>
