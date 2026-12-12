@@ -186,7 +186,7 @@ export function Shell({
   }
   return (
     <div
-      className={`network-app thermal-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "thermal-light" : "thermal-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""}`}
+      className={`network-app halftone-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "halftone-light" : "halftone-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""}`}
     >
       <nav className="mobile-tabs" aria-label="Navegación inferior">
         {navItems

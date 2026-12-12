@@ -241,7 +241,7 @@ export function SettingsPage() {
             <label htmlFor="appearance">
               <div>
                 <b>Apariencia</b>
-                <p>Mapa térmico. Elige luz o sombra.</p>
+                <p>Trama de color. Elige luz o sombra.</p>
               </div>
               <select
                 id="appearance"
