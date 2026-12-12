@@ -194,7 +194,7 @@ export function DumpPage() {
               return (
                 <button
                   key={day}
-                  className={`${amount ? "heat-day" : ""} ${selected === day ? "selected" : ""}`}
+                  className={`${amount ? "halftone-day" : ""} ${selected === day ? "selected" : ""}`}
                   aria-label={`${day}: ${amount} fotos`}
                   aria-pressed={selected === day}
                   onClick={() => setSelected(selected === day ? "" : day)}

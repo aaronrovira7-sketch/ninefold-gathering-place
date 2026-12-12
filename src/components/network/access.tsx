@@ -58,20 +58,22 @@ export function Access({ intro = false }: { intro?: boolean }) {
             <br />
             <span>LO SABEN.</span>
           </h1>
-          <section className="thermal-readout" aria-label="Lectura térmica de la red">
-            <div className="thermal-readout-heading">
-              <span>MAPA TÉRMICO</span>
-              <span>RED PRIVADA</span>
+          <section className="halftone-readout" aria-label="Paleta tramada de la red privada">
+            <div className="halftone-readout-heading">
+              <span>TRAMA / HELVETICA</span>
+              <span>04 TONOS</span>
             </div>
-            <div className="thermal-spectrum" aria-hidden="true">
+            <div className="halftone-spectrum" aria-hidden="true">
               <i />
             </div>
-            <div className="thermal-readout-legend">
-              <span>FRÍO</span>
-              <span>EN EL CÍRCULO</span>
-              <span>ACTIVO</span>
+            <div className="halftone-readout-legend">
+              <span>CYAN</span>
+              <span>MORADO</span>
+              <span>ROSA</span>
+              <span>NARANJA</span>
             </div>
           </section>
+
           <div className="art-footer">
             <span>
               NUEVE IDENTIDADES.
