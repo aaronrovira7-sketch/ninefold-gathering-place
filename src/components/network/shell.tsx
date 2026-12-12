@@ -19,10 +19,15 @@ import {
   X,
   Lock,
   ArrowRight,
+  Snowflake,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery } from "@/lib/network-data";
 import type { Profile } from "@/lib/network";
+function isChristmasSeason(date = new Date()) {
+  return date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
+}
+
 export const navItems = [
   { to: "/home", label: "INICIO", icon: Home },
   { to: "/wall", label: "EL MURO", icon: Rows3 },
@@ -78,6 +83,19 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const [clock, setClock] = useState("");
   const unread = n.notifications.filter((x) => !x.read).length;
   const preferences = me?.preferences;
+  const prefRecord =
+    preferences && typeof preferences === "object" && !Array.isArray(preferences)
+      ? preferences
+      : {};
+  const navidad =
+    typeof prefRecord["navidad"] === "boolean" ? prefRecord["navidad"] : isChristmasSeason();
+  async function toggleNavidad() {
+    await supabase
+      .from("profiles")
+      .update({ preferences: { ...prefRecord, navidad: !navidad } })
+      .eq("id", n.user.id);
+    await qc.invalidateQueries({ queryKey: ["network"] });
+  }
   const showPresence = Boolean(
     preferences &&
     typeof preferences === "object" &&
@@ -180,8 +198,9 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   }
   return (
     <div
-      className={`network-app halftone-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "halftone-light" : "halftone-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""}`}
+      className={`network-app halftone-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "halftone-light" : "halftone-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""} ${navidad ? "navidad-theme" : ""}`}
     >
+      {navidad && <div className="navidad-snow" aria-hidden="true" />}
       <nav className="mobile-tabs" aria-label="Navegación inferior">
         {navItems
           .filter((x) => ["/home", "/wall", "/dump", "/chats"].includes(x.to))
@@ -278,6 +297,15 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
             <b>{title}</b>
           </div>
           <div className="topbar-right">
+            <button
+              className="icon-button navidad-toggle"
+              aria-label={navidad ? "Quitar modo navideño" : "Activar modo navideño"}
+              aria-pressed={navidad}
+              title={navidad ? "Quitar modo navideño" : "Modo navideño"}
+              onClick={toggleNavidad}
+            >
+              <Snowflake size={18} />
+            </button>
             <button
               className="icon-button"
               aria-label="Cambiar modo claro y oscuro"

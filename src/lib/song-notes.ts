@@ -25,12 +25,17 @@ const appleHost = (allowed: RegExp) =>
       }
     });
 
-const songNoteSchema = z.object({
+const songResultSchema = z.object({
+  source: z.enum(["itunes", "deezer"]).default("itunes"),
   trackId: z.number().int().positive(),
   title: z.string().min(1).max(200),
   artist: z.string().min(1).max(200),
-  artwork: appleHost(/(^|\.)mzstatic\.com$/),
-  previewUrl: appleHost(/(^|\.)(apple\.com|mzstatic\.com)$/),
+  artwork: appleHost(/(^|\.)(mzstatic\.com|dzcdn\.net)$/),
+  previewUrl: appleHost(/(^|\.)(apple\.com|mzstatic\.com|dzcdn\.net)$/),
+  explicit: z.boolean().default(false),
+});
+
+const songNoteSchema = songResultSchema.extend({
   caption: z.string().max(CAPTION_MAX).default(""),
   createdAt: z.string().datetime(),
   expiresAt: z.string().datetime(),
@@ -38,7 +43,14 @@ const songNoteSchema = z.object({
 
 export type SongNote = z.infer<typeof songNoteSchema>;
 
-export type SongResult = Pick<SongNote, "trackId" | "title" | "artist" | "artwork" | "previewUrl">;
+export type SongResult = z.infer<typeof songResultSchema>;
+
+export function isSongResult(value: unknown): value is SongResult {
+  return songResultSchema.safeParse(value).success;
+}
+
+export const songKey = (song: Pick<SongResult, "source" | "trackId">) =>
+  `${song.source}-${song.trackId}`;
 
 function asRecord(value: Json | null | undefined): Record<string, Json | undefined> {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -77,39 +89,8 @@ export function timeLeft(expiresAt: string, now = Date.now()) {
   return `${Math.max(1, minutes)} MIN`;
 }
 
-const itunesResult = z.object({
-  trackId: z.number(),
-  trackName: z.string(),
-  artistName: z.string(),
-  artworkUrl100: z.string(),
-  previewUrl: z.string().optional(),
-});
-
-export async function searchSongs(term: string, signal?: AbortSignal): Promise<SongResult[]> {
-  const params = new URLSearchParams({
-    term,
-    media: "music",
-    entity: "song",
-    limit: "12",
-    country: "ES",
-  });
-  const response = await fetch(`https://itunes.apple.com/search?${params}`, {
-    signal: signal ?? null,
-  });
-  if (!response.ok) throw new Error("No se pudo buscar en el catálogo.");
-  const body = (await response.json()) as { results?: unknown[] };
-  return (body.results ?? []).flatMap((raw) => {
-    const item = itunesResult.safeParse(raw);
-    if (!item.success || !item.data.previewUrl) return [];
-    const song = {
-      trackId: item.data.trackId,
-      title: item.data.trackName,
-      artist: item.data.artistName,
-      artwork: item.data.artworkUrl100.replace("100x100bb", "600x600bb"),
-      previewUrl: item.data.previewUrl,
-    };
-    return songNoteSchema.pick({ artwork: true, previewUrl: true }).safeParse(song).success
-      ? [song]
-      : [];
-  });
+export function thumbnail(song: Pick<SongResult, "source" | "artwork">) {
+  return song.source === "itunes"
+    ? song.artwork.replace("600x600bb", "100x100bb")
+    : song.artwork.replace(/\/\d+x\d+-/, "/120x120-");
 }
