@@ -30,6 +30,12 @@ export function networkQuery() {
           .select("*")
           .order("created_at", { ascending: false })
           .limit(100),
+        supabase
+          .from("messages")
+          .select("*")
+          .eq("deleted", false)
+          .order("created_at", { ascending: false })
+          .limit(500),
         supabase.from("polls").select("*").order("created_at", { ascending: false }),
         supabase.from("poll_options").select("*"),
         supabase.from("poll_votes").select("*"),
@@ -47,11 +53,12 @@ export function networkQuery() {
         conversations: results[5].data ?? [],
         membership: results[6].data ?? [],
         notifications: results[7].data ?? [],
-        polls: results[8].data ?? [],
-        options: results[9].data ?? [],
-        votes: results[10].data ?? [],
-        owners: results[11].data ?? [],
-        roles: results[12].data ?? [],
+        messages: results[8].data ?? [],
+        polls: results[9].data ?? [],
+        options: results[10].data ?? [],
+        votes: results[11].data ?? [],
+        owners: results[12].data ?? [],
+        roles: results[13].data ?? [],
       };
     },
     staleTime: 15000,

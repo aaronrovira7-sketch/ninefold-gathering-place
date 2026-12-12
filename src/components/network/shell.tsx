@@ -66,15 +66,7 @@ export function Avatar({
     </span>
   );
 }
-export function Shell({
-  children,
-  title,
-  number,
-}: {
-  children: ReactNode;
-  title: string;
-  number: string;
-}) {
+export function Shell({ children, title }: { children: ReactNode; title: string }) {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
   const qc = useQueryClient();
@@ -114,6 +106,8 @@ export function Shell({
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, refresh)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "comments" }, refresh)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "reactions" }, refresh)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, refresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, refresh)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "posts" }, refresh)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "polls" }, refresh)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "polls" }, refresh)
@@ -261,7 +255,7 @@ export function Shell({
           <div>
             <b>{me?.username}</b>
             <span>
-              <i className="status-dot" /> DENTRO DEL CÍRCULO
+              <i className="status-dot" /> EN LÍNEA
             </span>
           </div>
           <button className="icon-button" aria-label="Cerrar sesión" onClick={logout}>
@@ -332,20 +326,11 @@ export function Shell({
             </Link>
           </div>
         </header>
-        <main className="main-content">
-          <div className="page-eyebrow">
-            <span className="red-line" /> {number} / {title}
-            <span className="page-private">
-              <Lock size={10} /> SOLO MIEMBROS
-            </span>
-          </div>
-          {children}
-        </main>
+        <main className="main-content">{children}</main>
         <footer className="main-footer">
           <span>HELVETICA © 2026</span>
-          <span>NADIE HABLA. TODOS LO SABEN.</span>
           <span className="footer-secure">
-            <Lock size={10} /> RED PRIVADA
+            <Lock size={10} /> SESIÓN CIFRADA
           </span>
         </footer>
       </div>

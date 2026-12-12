@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/home")({
   notFoundComponent: () => <p>Página no encontrada.</p>,
   pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="INICIO" number="01">
+    <Shell title="INICIO">
       <HomePage />
     </Shell>
   ),

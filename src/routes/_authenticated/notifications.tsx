@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/notifications")({
   notFoundComponent: () => <p>Página no encontrada.</p>,
   pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="NOTIFICACIONES" number="08">
+    <Shell title="NOTIFICACIONES">
       <NotificacionesPage />
     </Shell>
   ),

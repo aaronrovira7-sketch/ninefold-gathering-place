@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/chats")({
   notFoundComponent: () => <p>Página no encontrada.</p>,
   pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="CHATS" number="03">
+    <Shell title="CHATS">
       <ChatsPage />
     </Shell>
   ),

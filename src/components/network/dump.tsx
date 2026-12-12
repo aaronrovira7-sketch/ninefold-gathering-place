@@ -41,7 +41,7 @@ export function DumpPreview() {
       <p>
         {data.photos.some((p) => p.user_id === n.user.id && p.day === today)
           ? "Tu foto de hoy ya está dentro."
-          : "Una foto. Cada día. Sin excusas."}
+          : "Una foto. Cada día. Entre nosotros."}
       </p>
       <span>
         {me?.current ?? 0} DÍAS DE RACHA <ArrowUpRight size={20} />
@@ -113,10 +113,7 @@ export function DumpPage() {
   }, [n.user.id, qc]);
   return (
     <>
-      <SectionTitle
-        title="DUMP."
-        description="Tu día, sin filtro. Una fotografía. Nueve miradas."
-      />
+      <SectionTitle title="DUMP." description="Tu día, sin filtro. Una fotografía. Un círculo." />
       <div className="dump-top">
         <section className="dump-upload panel">
           <span className="eyebrow">{today} / HORA DE MADRID</span>
@@ -200,7 +197,7 @@ export function DumpPage() {
                   onClick={() => setSelected(selected === day ? "" : day)}
                 >
                   <b>{i + 1}</b>
-                  <small>{amount ? `${amount}/9` : "—"}</small>
+                  <small>{amount ? `${amount} ${amount === 1 ? "foto" : "fotos"}` : "—"}</small>
                 </button>
               );
             })}

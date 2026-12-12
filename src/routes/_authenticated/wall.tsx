@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/wall")({
   notFoundComponent: () => <p>Página no encontrada.</p>,
   pendingComponent: () => <p className="loading-text">CONECTANDO CON LA RED…</p>,
   component: () => (
-    <Shell title="EL MURO" number="02">
+    <Shell title="EL MURO">
       <Wall />
     </Shell>
   ),

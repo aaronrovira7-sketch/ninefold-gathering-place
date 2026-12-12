@@ -35,10 +35,7 @@ export function PollsPage() {
   }
   return (
     <>
-      <SectionTitle
-        title="EL CÍRCULO DECIDE."
-        description="Nueve opiniones. Una pregunta. Decídelo aquí."
-      >
+      <SectionTitle title="EL CÍRCULO DECIDE." description="Una pregunta. Una decisión en común.">
         <button className="primary-button compact" onClick={() => setCreate(true)}>
           <Plus size={15} /> NUEVA ENCUESTA
         </button>
@@ -115,7 +112,12 @@ export function PollsPage() {
       )}
       {create && (
         <div className="modal-backdrop">
-          <form className="search-modal" role="dialog" aria-label="Crear encuesta" onSubmit={submit}>
+          <form
+            className="search-modal"
+            role="dialog"
+            aria-label="Crear encuesta"
+            onSubmit={submit}
+          >
             <div className="modal-heading">
               <h2>PREGUNTA AL CÍRCULO.</h2>
               <button

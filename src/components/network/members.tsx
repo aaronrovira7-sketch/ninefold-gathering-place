@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Users, ArrowUpRight, X, Lock } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import { type Profile } from "@/lib/network";
 import { useNetwork, Avatar, SectionTitle } from "./shell";
 import { PostCard } from "./wall";
@@ -9,29 +9,18 @@ export function MiembrosPage() {
   const [selected, setSelected] = useState<Profile | null>(null);
   return (
     <>
-      <SectionTitle
-        title="NUEVE IDENTIDADES."
-        description="Sin seguidores. Sin extraños. Solo quienes lo saben."
-      />
-      <div className="members-banner">
-        <Users size={18} />
-        <span>EL CÍRCULO ESTÁ CERRADO.</span>
-        <span>09 / 09 MIEMBROS</span>
-        <Lock size={13} />
-      </div>
+      <SectionTitle title="MIEMBROS." description="El círculo, sin extraños." />
       <div className="profile-grid">
         {n.profiles.map((p) => (
           <button className="profile-card panel" key={p.id} onClick={() => setSelected(p)}>
             <div className="profile-card-top">
-              <span className="tiny-label">
-                MIEMBRO / {String(n.profiles.indexOf(p) + 1).padStart(2, "0")}
-              </span>
+              <span className="tiny-label">MIEMBRO</span>
               <ArrowUpRight size={17} />
             </div>
             <Avatar profile={p} size="large" />
             <h2>{p.display_name || p.username}</h2>
             <p>@{p.username}</p>
-            <span className="profile-status">{p.status || "DENTRO DEL CÍRCULO"}</span>
+            <span className="profile-status">{p.status || "Miembro de HELVETICA"}</span>
             <div className="profile-card-bottom">
               <span>{n.posts.filter((post) => post.author_id === p.id).length} PUBLICACIONES</span>
               <span
