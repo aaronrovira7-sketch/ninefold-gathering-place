@@ -4531,3 +4531,72 @@ input[type="checkbox"] {
   .song-note[data-playing] .song-note-vinyl img,
   .song-note[data-playing] .song-note-vinyl::before { animation-duration: 6s; }
 }
+
+/* Explicit tag + mobile composer */
+.song-explicit { display: inline-grid; place-items: center; flex: 0 0 auto; width: 15px; height: 15px; margin-right: 6px; border-radius: 3px; background: var(--muted-foreground); color: var(--background); font-family: var(--font-mono), monospace; font-size: 9px; font-weight: 800; text-decoration: none; vertical-align: 1px; }
+@media (max-width: 650px) {
+  .song-search input,
+  .song-caption input { font-size: 16px; }
+  .song-results { max-height: 50dvh; }
+  .song-results li { padding: 8px 6px; }
+  .song-duration { flex: 1 1 100%; }
+  .song-duration > div { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .song-composer footer { justify-content: stretch; }
+  .song-publish { flex: 1 1 auto; justify-content: center; }
+}
+
+/* Modo navideño: pino, vela y arándano */
+.navidad-theme {
+  --halftone-orange: oklch(0.8 0.13 78);
+  --halftone-cyan: oklch(0.8 0.13 78);
+  --halftone-purple: oklch(0.5 0.08 155);
+  --halftone-pink: oklch(0.6 0.17 24);
+}
+.halftone-theme.navidad-theme:not(.halftone-light) {
+  --background: oklch(0.19 0.03 160);
+  --foreground: oklch(0.95 0.02 85);
+  --card: oklch(0.245 0.035 158);
+  --popover: oklch(0.26 0.035 158);
+  --secondary: oklch(0.3 0.035 158);
+  --muted-foreground: oklch(0.76 0.03 120);
+  --primary-foreground: oklch(0.22 0.03 60);
+  --glow: oklch(0.8 0.13 78 / 0.16);
+}
+.halftone-theme.halftone-light.navidad-theme {
+  --background: oklch(0.96 0.02 85);
+  --card: oklch(0.99 0.012 85);
+  --primary: oklch(0.5 0.16 24);
+  --primary-foreground: oklch(0.98 0.01 85);
+}
+.navidad-theme .panel,
+.navidad-theme .song-note-bubble { border-radius: 14px; }
+.navidad-theme .topbar { position: relative; }
+.navidad-theme .topbar::after {
+  content: ""; position: absolute; right: 0; bottom: -5px; left: 0; height: 10px; pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 5px, oklch(0.82 0.14 78) 0 3px, transparent 3.5px) 0 0 / 72px 10px,
+    radial-gradient(circle at 36px 5px, oklch(0.62 0.18 24) 0 3px, transparent 3.5px) 0 0 / 72px 10px,
+    radial-gradient(circle at 60px 5px, oklch(0.72 0.12 155) 0 3px, transparent 3.5px) 0 0 / 72px 10px;
+  filter: drop-shadow(0 0 4px oklch(0.82 0.14 78 / 0.6));
+  animation: navidad-twinkle 2.4s ease-in-out infinite alternate;
+}
+.navidad-toggle[aria-pressed="true"] { color: var(--primary); }
+.navidad-snow {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0.55;
+  background-image:
+    radial-gradient(circle, oklch(1 0 0 / 0.9) 0 1.5px, transparent 2px),
+    radial-gradient(circle, oklch(1 0 0 / 0.6) 0 1px, transparent 1.5px),
+    radial-gradient(circle, oklch(1 0 0 / 0.45) 0 2px, transparent 2.5px);
+  background-size: 180px 180px, 120px 120px, 260px 260px;
+  background-position: 0 0, 40px 60px, 130px 20px;
+  animation: navidad-snow 22s linear infinite;
+}
+.halftone-light .navidad-snow { opacity: 0.9; filter: drop-shadow(0 0 1px oklch(0.6 0.03 160 / 0.6)); }
+@keyframes navidad-snow {
+  to { background-position: 60px 180px, 100px 180px, 170px 260px; }
+}
+@keyframes navidad-twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .navidad-snow,
+  .navidad-theme .topbar::after { animation: none; }
+}

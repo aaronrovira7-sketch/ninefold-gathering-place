@@ -9,13 +9,35 @@ import {
   PREVIEW_SECONDS,
   createSongNote,
   readSongNote,
-  searchSongs,
+  songKey,
+  thumbnail,
   timeLeft,
   withSongNote,
   type SongNote,
   type SongResult,
 } from "@/lib/song-notes";
+import { freshDeezerPreviewFn, searchSongsFn } from "@/lib/song-search.functions";
 import { Avatar, useNetwork } from "./shell";
+
+function ExplicitBadge({ explicit }: { explicit: boolean }) {
+  if (!explicit) return null;
+  return (
+    <abbr className="song-explicit" title="Explícita">
+      E
+    </abbr>
+  );
+}
+
+function usePlayableUrl(note: SongNote) {
+  const fresh = useQuery({
+    queryKey: ["deezer-preview", note.trackId],
+    queryFn: () => freshDeezerPreviewFn({ data: { trackId: note.trackId } }),
+    enabled: note.source === "deezer",
+    staleTime: 20 * 60_000,
+    refetchInterval: 20 * 60_000,
+  });
+  return fresh.data ?? note.previewUrl;
+}
 
 type Player = {
   playingKey: string | null;
@@ -116,6 +138,7 @@ function SongNoteCard({
   const key = `note-${profile.id}`;
   const playing = player.playingKey === key;
   const name = isMine ? "Tú" : profile.username;
+  const previewUrl = usePlayableUrl(note);
 
   return (
     <li className="song-note" data-playing={playing || undefined}>
@@ -125,7 +148,7 @@ function SongNoteCard({
         className="song-note-record"
         aria-pressed={playing}
         aria-label={`${playing ? "Pausar" : "Escuchar"} ${note.title} de ${note.artist}, nota de ${name}`}
-        onClick={() => player.toggle(key, note.previewUrl)}
+        onClick={() => player.toggle(key, previewUrl)}
       >
         <span className="song-note-vinyl" aria-hidden="true">
           <img src={note.artwork} alt="" loading="lazy" />
@@ -143,7 +166,10 @@ function SongNoteCard({
         />
       </button>
       <div className="song-note-meta">
-        <strong title={note.title}>{note.title}</strong>
+        <strong title={note.title}>
+          <ExplicitBadge explicit={note.explicit} />
+          {note.title}
+        </strong>
         <span title={note.artist}>{note.artist}</span>
       </div>
       <div className="song-note-owner">
@@ -193,9 +219,10 @@ function SongComposer({
 
   const results = useQuery({
     queryKey: ["song-search", term],
-    queryFn: ({ signal }) => searchSongs(term, signal),
+    queryFn: () => searchSongsFn({ data: { term } }),
     enabled: term.length >= 2,
     staleTime: 5 * 60_000,
+    retry: 1,
   });
 
   const save = useMutation({
@@ -242,18 +269,19 @@ function SongComposer({
       {term.length >= 2 && (
         <ul className="song-results" aria-label="Resultados">
           {results.data?.map((song) => {
-            const key = `search-${song.trackId}`;
+            const id = songKey(song);
+            const key = `search-${id}`;
             const playing = player.playingKey === key;
-            const isSelected = selected?.trackId === song.trackId;
+            const isSelected = selected !== null && songKey(selected) === id;
             return (
-              <li key={song.trackId} data-selected={isSelected || undefined}>
+              <li key={id} data-selected={isSelected || undefined}>
                 <button
                   type="button"
                   className="song-result-preview"
                   aria-label={`${playing ? "Pausar" : "Escuchar"} ${song.title}`}
                   onClick={() => player.toggle(key, song.previewUrl)}
                 >
-                  <img src={song.artwork.replace("600x600bb", "100x100bb")} alt="" />
+                  <img src={thumbnail(song)} alt="" />
                   <span>{playing ? <Pause size={14} /> : <Play size={14} />}</span>
                 </button>
                 <button
@@ -262,7 +290,10 @@ function SongComposer({
                   aria-pressed={isSelected}
                   onClick={() => setSelected(song)}
                 >
-                  <strong>{song.title}</strong>
+                  <strong>
+                    <ExplicitBadge explicit={song.explicit} />
+                    {song.title}
+                  </strong>
                   <span>{song.artist}</span>
                 </button>
               </li>
