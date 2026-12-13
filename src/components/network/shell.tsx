@@ -222,7 +222,10 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           aria-label="Más secciones"
           className={!["/home", "/wall", "/dump", "/chats"].includes(router.state.location.pathname) ? "active" : ""}
         >
-          <Menu size={21} />
+          <span className="mobile-tab-icon">
+            <Menu size={21} />
+            {unread > 0 && <i className="mobile-tab-dot" aria-hidden="true" />}
+          </span>
           <span>MÁS</span>
         </button>
       </nav>
@@ -230,6 +233,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
         <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
       )}
       <aside className={`sidebar ${menu ? "sidebar-open" : ""}`}>
+        <span className="mobile-sheet-handle" aria-hidden="true" />
         <Link to="/home" className="wordmark sidebar-logo">
           HELVETICA<span>®</span>
         </Link>

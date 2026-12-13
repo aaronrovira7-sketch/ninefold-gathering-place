@@ -1,6 +1,16 @@
 import { networkLabel } from "@/lib/network-labels";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Flame, ArrowRight, MessagesSquare, Sparkles, Zap } from "lucide-react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Camera,
+  Flame,
+  ArrowRight,
+  MessagesSquare,
+  Sparkles,
+  Users,
+  Zap,
+} from "lucide-react";
 import { DumpPreview } from "./dump";
 import { ApuntesPreview } from "./apuntes";
 import { useNetwork, Avatar, Empty } from "./shell";
@@ -176,6 +186,29 @@ function HomeSidebar({
   );
 }
 
+const mobileQuickActions = [
+  { to: "/wall", label: "Nueva señal", icon: Zap, tone: "orange" },
+  { to: "/dump", label: "Subir DUMP.", icon: Camera, tone: "pink" },
+  { to: "/apuntes", label: "Apuntes", icon: BookOpen, tone: "cyan" },
+  { to: "/chats", label: "Chats", icon: MessagesSquare, tone: "purple" },
+  { to: "/members", label: "El círculo", icon: Users, tone: "orange" },
+] as const;
+
+function MobileQuickStrip() {
+  return (
+    <nav className="mobile-quick-strip" aria-label="Accesos rápidos">
+      {mobileQuickActions.map((action) => (
+        <Link key={action.to} to={action.to} className={`mobile-quick-pill tone-${action.tone}`}>
+          <span className="mobile-quick-icon">
+            <action.icon size={16} />
+          </span>
+          <span>{action.label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function HalftoneHome() {
   const network = useNetwork();
   const me = network.profiles.find((profile) => profile.id === network.user.id);
@@ -184,6 +217,7 @@ export function HalftoneHome() {
   return (
     <div className="halftone-home">
       <HomeCover name={me?.username ?? "tú"} />
+      <MobileQuickStrip />
       <VacationCountdown name={me?.username ?? "tú"} />
       <div className="home-board">
         <HomeFeed network={network} posts={posts} />
