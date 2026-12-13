@@ -4809,6 +4809,7 @@ input[type="checkbox"] {
 .halftone-home {
   gap: 18px;
 }
+@media (max-width: 767px) {
   .network-app { min-height: 100dvh; overscroll-behavior-y: none; }
   .halftone-theme .topbar { min-height: calc(62px + env(safe-area-inset-top)); padding: calc(10px + env(safe-area-inset-top)) 14px 10px; }
   .halftone-theme .main-content { padding: 18px 13px calc(106px + env(safe-area-inset-bottom)); }
