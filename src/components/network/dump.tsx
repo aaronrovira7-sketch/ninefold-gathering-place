@@ -1,9 +1,20 @@
 import { useEffect, useState } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Camera, Flame, Trophy, Clock3, X, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  Camera,
+  Flame,
+  Trophy,
+  Clock3,
+  X,
+  Sparkles,
+  CheckCircle2,
+  BellRing,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
+import { notifyMember } from "@/lib/pwa-notifications";
 import { useNetwork, SectionTitle, Avatar } from "./shell";
 function Photo({ path, onClick }: { path: string; onClick?: (url: string) => void }) {
   const [url, setUrl] = useState("");
@@ -94,9 +105,16 @@ export function DumpPage() {
   }, [qc]);
 
   const { data } = useSuspenseQuery(dumpQuery(month));
+  const meProfile = n.profiles.find((p) => p.id === n.user.id);
   const mine = data.ranking.find((r) => r.id === n.user.id);
   const posted = data.photos.some((p) => p.user_id === n.user.id && p.day === today);
   const todayPhotos = data.photos.filter((p) => p.day === today);
+  const activeFriends = data.ranking.filter((r) => r.current > 0).length;
+  const bestRecord = data.ranking.reduce((max, r) => Math.max(max, r.best), 0);
+  const groupProgress = n.profiles.length
+    ? Math.round((todayPhotos.length / n.profiles.length) * 100)
+    : 0;
+  const [reminded, setReminded] = useState<Record<string, boolean>>({});
   const past = month < today.slice(0, 7);
   const wrongDaySelected = Boolean(selected && selected !== today);
   const uploadBlocked = busy || posted || past || wrongDaySelected;
@@ -158,6 +176,124 @@ export function DumpPage() {
   return (
     <>
       <SectionTitle title="DUMP." description="Tu día, sin filtro. Una fotografía. Un círculo." />
+      <section className="dump-friends-section" aria-label="Rachas con amigos">
+        <div className="dump-friends-header">
+          <div>
+            <span className="eyebrow">
+              <Flame size={13} /> RACHAS CON AMIGOS
+            </span>
+            <h2>Mantén viva la llama con tu círculo</h2>
+          </div>
+          <span className="dump-active-pill">
+            <Flame size={13} /> {activeFriends} {activeFriends === 1 ? "ACTIVO" : "ACTIVOS"}
+          </span>
+        </div>
+        <div className="dump-friends-strip">
+          {data.ranking.map((r) => {
+            const member = n.profiles.find((p) => p.id === r.id);
+            const hasToday = todayPhotos.some((p) => p.user_id === r.id);
+            const isMe = r.id === n.user.id;
+            const alreadyReminded = Boolean(reminded[r.id]);
+            return (
+              <div className={`dump-friend-card panel ${hasToday ? "is-done" : ""}`} key={r.id}>
+                <div className="dump-friend-avatar-wrap">
+                  <Avatar profile={member} size="normal" />
+                  {r.current > 0 && (
+                    <span className="dump-friend-streak-badge">
+                      {r.current} <Flame size={10} fill="currentColor" />
+                    </span>
+                  )}
+                </div>
+                <b>@{r.username}</b>
+                <span className="dump-friend-status">
+                  {hasToday ? "¡Foto subida hoy!" : "¡Falta foto hoy!"}
+                </span>
+                {hasToday ? (
+                  <span className="dump-friend-check" aria-label="Foto subida hoy">
+                    <CheckCircle2 size={18} />
+                  </span>
+                ) : isMe ? (
+                  <span className="dump-friend-you">TÚ</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="dump-remind-btn"
+                    disabled={alreadyReminded}
+                    onClick={() => {
+                      setReminded((prev) => ({ ...prev, [r.id]: true }));
+                      void notifyMember({
+                        userId: r.id,
+                        actorId: n.user.id,
+                        body: `@${meProfile?.username ?? "un amigo"} te recuerda subir tu DUMP. de hoy`,
+                      });
+                    }}
+                  >
+                    <BellRing size={11} /> {alreadyReminded ? "AVISADO" : "RECORDAR"}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="dump-podium-card panel" aria-label="Podio de rachas">
+        <div className="dump-podium-head">
+          <Trophy size={22} />
+          <div>
+            <span className="eyebrow">COMPETICIÓN DEL CÍRCULO</span>
+            <h3>PODIO DE RACHAS</h3>
+          </div>
+        </div>
+        <div className="dump-podium-grid">
+          {data.ranking.slice(0, 6).map((r) => (
+            <div className="dump-podium-item" key={r.id}>
+              <span className={`dump-medal rank-${r.rank}`}>{r.rank}</span>
+              <span className="dump-podium-name">@{r.username}</span>
+              <span className="dump-podium-days">
+                {r.current} {r.current === 1 ? "día" : "días"} <Flame size={12} fill="currentColor" />
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="dump-group-card panel" aria-label="Racha del grupo">
+        <div className="dump-group-top">
+          <div
+            className="dump-group-ring"
+            style={{ "--ring-pct": `${groupProgress}%` } as React.CSSProperties}
+          >
+            <div className="dump-group-ring-inner">
+              <Flame size={22} fill="currentColor" />
+            </div>
+          </div>
+          <div className="dump-group-info">
+            <span>Racha del Grupo:</span>
+            <h3>{mine?.current ?? 0} DÍAS JUNTOS</h3>
+            <div className="dump-group-avatars">
+              {n.profiles.slice(0, 6).map((p) => (
+                <Avatar key={p.id} profile={p} size="small" />
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="dump-group-metrics">
+          <span>
+            <Flame size={13} /> Racha Actual: <b>{mine?.current ?? 0}</b>
+          </span>
+          <span>
+            <Trophy size={13} /> Récord: <b>{bestRecord} días</b>
+          </span>
+          <span>
+            <Camera size={13} />{" "}
+            <b>
+              {todayPhotos.length}/{n.profiles.length} hoy
+            </b>
+          </span>
+        </div>
+      </section>
+
       <div className="dump-top">
         <section className="dump-upload panel">
           <div className="dump-upload-topline">
