@@ -8,7 +8,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import { DumpPreview } from "./dump";
+import { DumpPreview, DumpStreakBanner } from "./dump";
 import { ApuntesPreview } from "./apuntes";
 import { useNetwork, Avatar, StreakBadge, Empty, openMemberProfile } from "./shell";
 import { Composer, PostCard } from "./wall";
@@ -196,6 +196,7 @@ export function HalftoneHome() {
   return (
     <div className="halftone-home">
       <SongNotes />
+      <DumpStreakBanner />
       <MobileQuickStrip />
       <div className="home-board">
         <div className="home-main-stack">

@@ -43,6 +43,39 @@ function Photo({ path, onClick }: { path: string; onClick?: (url: string) => voi
     <div className="dump-photo-loading">CARGANDO FOTO…</div>
   );
 }
+export function DumpStreakBanner() {
+  const n = useNetwork();
+  const today = madridDay();
+  const { data } = useSuspenseQuery(dumpQuery(today.slice(0, 7)));
+  const me = data.ranking.find((r) => r.id === n.user.id);
+  const posted = data.photos.some((p) => p.user_id === n.user.id && p.day === today);
+  const todayCount = data.photos.filter((p) => p.day === today).length;
+  return (
+    <Link to="/dump" className="dump-home-banner">
+      <div className="dump-home-banner-top">
+        <span className="dump-home-banner-title">
+          <Flame size={15} fill="currentColor" />
+          RACHA: {me?.current ?? 0} {me?.current === 1 ? "DÍA" : "DÍAS"} ·{" "}
+          {posted ? "¡FOTO SUBIDA HOY!" : "¡FALTA TU FOTO HOY!"}
+        </span>
+      </div>
+      <div className="dump-home-banner-bottom">
+        <div className="dump-home-banner-avatars">
+          {n.profiles.slice(0, 5).map((p) => (
+            <Avatar key={p.id} profile={p} size="small" />
+          ))}
+          <span>
+            {todayCount}/{n.profiles.length} hoy
+          </span>
+        </div>
+        <span className="dump-home-banner-cta">
+          <Camera size={14} /> {posted ? "VER DUMP." : "TOMAR FOTO"}
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 export function DumpPreview() {
   const n = useNetwork();
   const today = madridDay();
