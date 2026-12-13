@@ -317,7 +317,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                             id: convId,
                             name: `@${p.username}`,
                             kind: "direct",
-                            created_by: n.user.id,
+                            owner_id: n.user.id,
                           });
                           if (convErr) throw convErr;
                           const { error: memErr } = await supabase
