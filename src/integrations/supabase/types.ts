@@ -14,6 +14,91 @@ export type Database = {
   }
   public: {
     Tables: {
+      apunte_recipients: {
+        Row: {
+          apunte_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          apunte_id: string
+          user_id: string
+        }
+        Update: {
+          apunte_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apunte_recipients_apunte_id_fkey"
+            columns: ["apunte_id"]
+            isOneToOne: false
+            referencedRelation: "apuntes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apunte_recipients_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      apuntes: {
+        Row: {
+          created_at: string
+          deadline: string
+          description: string
+          file_name: string
+          file_path: string
+          file_size: number
+          file_type: string
+          id: string
+          owner_id: string
+          shared_all: boolean
+          subject: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deadline: string
+          description?: string
+          file_name: string
+          file_path: string
+          file_size: number
+          file_type?: string
+          id?: string
+          owner_id: string
+          shared_all?: boolean
+          subject: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          deadline?: string
+          description?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          file_type?: string
+          id?: string
+          owner_id?: string
+          shared_all?: boolean
+          subject?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apuntes_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           body: string
@@ -624,6 +709,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_apunte: { Args: { _apunte_id: string }; Returns: boolean }
+      can_download_apunte: { Args: { _apunte_id: string }; Returns: boolean }
+      create_apunte: {
+        Args: {
+          _deadline: string
+          _description: string
+          _file_name: string
+          _file_path: string
+          _file_size: number
+          _file_type: string
+          _id: string
+          _recipient_ids: string[]
+          _shared_all: boolean
+          _subject: string
+          _title: string
+        }
+        Returns: string
+      }
       create_poll: {
         Args: { labels: string[]; question_text: string }
         Returns: string

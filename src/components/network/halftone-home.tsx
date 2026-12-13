@@ -2,6 +2,7 @@ import { networkLabel } from "@/lib/network-labels";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Flame, ArrowRight, MessagesSquare, Sparkles, Zap } from "lucide-react";
 import { DumpPreview } from "./dump";
+import { ApuntesPreview } from "./apuntes";
 import { useNetwork, Avatar, Empty } from "./shell";
 import { Composer, PostCard } from "./wall";
 import { VacationCountdown } from "./vacation-countdown";
@@ -127,6 +128,7 @@ function HomeSidebar({
   return (
     <aside className="home-side-stack" aria-label="En el círculo">
       <DumpPreview />
+      <ApuntesPreview />
       <section className="home-members-panel panel">
         <header className="home-module-heading">
           <div>

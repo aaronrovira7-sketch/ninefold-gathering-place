@@ -83,11 +83,13 @@ export function NotificacionesPage() {
       </SectionTitle>
       {n.notifications.map((x) => {
         const context = notificationContext(x.body, x.created_at, n);
-        const destination = x.body.includes("message")
-          ? "/chats"
-          : x.body.includes("poll")
-            ? "/polls"
-            : "/wall";
+        const destination = x.body.startsWith("Nuevo apunte:")
+          ? "/apuntes"
+          : x.body.includes("message")
+            ? "/chats"
+            : x.body.includes("poll")
+              ? "/polls"
+              : "/wall";
         return (
           <article className={`notification panel ${!x.read ? "unread" : ""}`} key={x.id}>
             <Bell size={18} />

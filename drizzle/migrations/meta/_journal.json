@@ -43,6 +43,13 @@
       "when": 1797089441893,
       "tag": "0005_dump_streak_rule_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797120974612,
+      "tag": "0006_create_private_apuntes",
+      "breakpoints": true
     }
   ]
 }

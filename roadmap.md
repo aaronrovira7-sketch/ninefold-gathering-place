@@ -20,4 +20,11 @@
 - [x] Mobile bottom navigation and thermal light/dark palette.
 - [ ] Incognito logo and matching favicon.
 
-- [ ] Verify DUMP., mobile themes and request publication.
+- [x] Verify DUMP., mobile themes and request publication.
+
+## APUNTES Y APP MÓVIL
+- [ ] Apuntes: cualquier archivo, toda la red o destinatarios concretos, fecha límite y descarga privada.
+- [ ] Al vencer, ocultar cada apunte a sus destinatarios y bloquear el archivo; el autor conserva su historial.
+- [ ] Buscador, filtros por asignatura y estado, detalles de acceso y gestión del autor.
+- [ ] Experiencia móvil instalable, controles táctiles, áreas seguras y navegación de app.
+- [ ] Verificar permisos, caducidad, subida/descarga y flujo móvil de principio a fin.

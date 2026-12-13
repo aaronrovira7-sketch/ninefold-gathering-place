@@ -20,6 +20,7 @@ import {
   Lock,
   ArrowRight,
   Snowflake,
+  BookOpen,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery } from "@/lib/network-data";
@@ -35,6 +36,7 @@ export const navItems = [
   { to: "/members", label: "MIEMBROS", icon: Users },
   { to: "/notifications", label: "NOTIFICACIONES", icon: Bell },
   { to: "/dump", label: "DUMP.", icon: Camera },
+  { to: "/apuntes", label: "APUNTES", icon: BookOpen },
   { to: "/settings", label: "AJUSTES", icon: Settings },
 ] as const;
 export function useNetwork() {
@@ -215,7 +217,11 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
               <span>{item.label}</span>
             </Link>
           ))}
-        <button onClick={() => setMenu(true)} aria-label="Más secciones">
+        <button
+          onClick={() => setMenu(true)}
+          aria-label="Más secciones"
+          className={!["/home", "/wall", "/dump", "/chats"].includes(router.state.location.pathname) ? "active" : ""}
+        >
           <Menu size={21} />
           <span>MÁS</span>
         </button>

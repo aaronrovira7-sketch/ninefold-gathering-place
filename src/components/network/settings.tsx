@@ -1,11 +1,16 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, ShieldCheck, Lock, LogOut, ImagePlus, Check } from "lucide-react";
+import { ArrowUpRight, ShieldCheck, Lock, LogOut, ImagePlus, Check, Smartphone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { passwordIssue } from "@/lib/network";
 import { useNetwork, SectionTitle, Avatar } from "./shell";
 import { uploadImage } from "./wall";
+import {
+  appIsInstalled,
+  installPromptAvailable,
+  requestAppInstall,
+} from "@/lib/install-app";
 export function SettingsPage() {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
@@ -20,7 +25,22 @@ export function SettingsPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [installReady, setInstallReady] = useState(false);
+  const [installed, setInstalled] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const update = () => {
+      setInstallReady(installPromptAvailable());
+      setInstalled(appIsInstalled());
+    };
+    update();
+    window.addEventListener("helvetica-install-available", update);
+    window.addEventListener("appinstalled", update);
+    return () => {
+      window.removeEventListener("helvetica-install-available", update);
+      window.removeEventListener("appinstalled", update);
+    };
+  }, []);
   const prefs = me?.preferences;
   const pref = (key: string) =>
     prefs && typeof prefs === "object" && !Array.isArray(prefs) ? prefs[key] !== false : true;
@@ -277,6 +297,40 @@ export function SettingsPage() {
               </select>
             </label>
           </section>
+          <section className="panel settings-card install-app-card">
+            <h2>04 / HELVETICA EN TU MÓVIL</h2>
+            <Smartphone size={28} />
+            <p className="settings-description">
+              Instálala como app para abrirla a pantalla completa, con su propio icono y sin las
+              barras del navegador.
+            </p>
+            {installed ? (
+              <p className="success-message" role="status">
+                <Check size={15} /> HELVETICA ya está instalada en este dispositivo.
+              </p>
+            ) : (
+              <button
+                type="button"
+                className="secondary-button compact"
+                disabled={!installReady}
+                onClick={async () => {
+                  const result = await requestAppInstall();
+                  if (result === "accepted") setMessage("HELVETICA se está instalando en tu dispositivo.");
+                  if (result === "unavailable")
+                    setMessage("En iPhone: Compartir → Añadir a pantalla de inicio. En Android: menú del navegador → Instalar aplicación.");
+                }}
+              >
+                <Smartphone size={15} />
+                {installReady ? "INSTALAR COMO APP" : "CÓMO INSTALARLA"}
+              </button>
+            )}
+            {!installReady && !installed && (
+              <p className="settings-description">
+                iPhone: Compartir → Añadir a pantalla de inicio. Android: menú ⋮ → Instalar
+                aplicación o Añadir a pantalla de inicio.
+              </p>
+            )}
+          </section>
           {n.roles.some((r) => r.role === "moderator") && (
             <section className="panel settings-card">
               <h2>MODERACIÓN / ACCESO PROTEGIDO</h2>
@@ -309,9 +363,8 @@ export function SettingsPage() {
             </section>
           )}
           <section className="panel settings-card">
-            <h2>04 / SESIONES</h2>
+            <h2>05 / SESIONES</h2>
             <p className="settings-description">
-              Close your sessions on every device. Active tokens may remain valid until their next
               Cierra tus sesiones en todos los dispositivos. Las sesiones activas pueden seguir
               siendo válidas hasta su próxima actualización.
             </p>

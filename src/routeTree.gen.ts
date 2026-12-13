@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAfterHoursRouteImport } from './routes/_authenticated/after-hours'
+import { Route as AuthenticatedApuntesRouteImport } from './routes/_authenticated/apuntes'
 import { Route as AuthenticatedChatsRouteImport } from './routes/_authenticated/chats'
 import { Route as AuthenticatedConfessionsRouteImport } from './routes/_authenticated/confessions'
 import { Route as AuthenticatedDumpRouteImport } from './routes/_authenticated/dump'
@@ -40,6 +41,11 @@ const AuthRoute = AuthRouteImport.update({
 const AuthenticatedAfterHoursRoute = AuthenticatedAfterHoursRouteImport.update({
   id: '/after-hours',
   path: '/after-hours',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedApuntesRoute = AuthenticatedApuntesRouteImport.update({
+  id: '/apuntes',
+  path: '/apuntes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedChatsRoute = AuthenticatedChatsRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/after-hours': typeof AuthenticatedAfterHoursRoute
+  '/apuntes': typeof AuthenticatedApuntesRoute
   '/chats': typeof AuthenticatedChatsRoute
   '/confessions': typeof AuthenticatedConfessionsRoute
   '/dump': typeof AuthenticatedDumpRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/after-hours': typeof AuthenticatedAfterHoursRoute
+  '/apuntes': typeof AuthenticatedApuntesRoute
   '/chats': typeof AuthenticatedChatsRoute
   '/confessions': typeof AuthenticatedConfessionsRoute
   '/dump': typeof AuthenticatedDumpRoute
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/after-hours': typeof AuthenticatedAfterHoursRoute
+  '/_authenticated/apuntes': typeof AuthenticatedApuntesRoute
   '/_authenticated/chats': typeof AuthenticatedChatsRoute
   '/_authenticated/confessions': typeof AuthenticatedConfessionsRoute
   '/_authenticated/dump': typeof AuthenticatedDumpRoute
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/after-hours'
+    | '/apuntes'
     | '/chats'
     | '/confessions'
     | '/dump'
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/after-hours'
+    | '/apuntes'
     | '/chats'
     | '/confessions'
     | '/dump'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/after-hours'
+    | '/_authenticated/apuntes'
     | '/_authenticated/chats'
     | '/_authenticated/confessions'
     | '/_authenticated/dump'
@@ -214,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/after-hours'
       fullPath: '/after-hours'
       preLoaderRoute: typeof AuthenticatedAfterHoursRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/apuntes': {
+      id: '/_authenticated/apuntes'
+      path: '/apuntes'
+      fullPath: '/apuntes'
+      preLoaderRoute: typeof AuthenticatedApuntesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/chats': {
@@ -284,6 +303,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAfterHoursRoute: typeof AuthenticatedAfterHoursRoute
+  AuthenticatedApuntesRoute: typeof AuthenticatedApuntesRoute
   AuthenticatedChatsRoute: typeof AuthenticatedChatsRoute
   AuthenticatedConfessionsRoute: typeof AuthenticatedConfessionsRoute
   AuthenticatedDumpRoute: typeof AuthenticatedDumpRoute
@@ -297,6 +317,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAfterHoursRoute: AuthenticatedAfterHoursRoute,
+  AuthenticatedApuntesRoute: AuthenticatedApuntesRoute,
   AuthenticatedChatsRoute: AuthenticatedChatsRoute,
   AuthenticatedConfessionsRoute: AuthenticatedConfessionsRoute,
   AuthenticatedDumpRoute: AuthenticatedDumpRoute,
