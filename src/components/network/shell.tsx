@@ -102,14 +102,14 @@ export function Avatar({
     </span>
   );
 }
-const SNOWFLAKES = Array.from({ length: 28 }, (_, i) => ({
+const SNOWFLAKES = Array.from({ length: 14 }, (_, i) => ({
   id: i,
-  x: `${((i * 37) % 98) + 1}%`,
-  size: `${3 + (i % 5) * 1.4}px`,
-  dur: `${7 + (i % 7) * 1.8}s`,
-  delay: `${-((i * 1.3) % 10)}s`,
-  drift: `${(i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 12)}px`,
-  opacity: 0.38 + (i % 5) * 0.14,
+  x: `${((i * 41) % 96) + 2}%`,
+  size: `${3 + (i % 4) * 1.3}px`,
+  dur: `${8 + (i % 6) * 1.8}s`,
+  delay: `${-((i * 1.4) % 9)}s`,
+  drift: `${(i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 10)}px`,
+  opacity: 0.42 + (i % 4) * 0.14,
 }));
 
 export function Shell({ children, title }: { children: ReactNode; title: string }) {

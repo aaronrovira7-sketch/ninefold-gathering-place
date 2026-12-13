@@ -101,6 +101,7 @@ export function networkQuery() {
         ),
       };
     },
-    staleTime: 15000,
+    staleTime: 30000,
+    gcTime: 300000,
   });
 }

@@ -4646,8 +4646,7 @@ input[type="checkbox"] {
   height: var(--size, 6px);
   border-radius: 50%;
   opacity: var(--opacity, 0.75);
-  background: radial-gradient(circle at 35% 35%, oklch(1 0 0), oklch(0.88 0.06 220 / 0.85));
-  box-shadow: 0 0 8px oklch(0.9 0.08 215 / 0.55);
+  background: oklch(0.96 0.02 220);
   will-change: transform;
   animation: navidad-snow-fall var(--dur, 10s) linear var(--delay, 0s) infinite;
 }
@@ -4920,8 +4919,8 @@ input[type="checkbox"] {
     min-height: calc(56px + env(safe-area-inset-top));
     padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
     border-bottom: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent);
-    background: color-mix(in oklch, var(--background) 88%, transparent);
-    backdrop-filter: blur(14px);
+    background: color-mix(in oklch, var(--background) 96%, transparent);
+    backdrop-filter: none;
   }
 
   .halftone-theme .mobile-topbar-settings {
@@ -4968,10 +4967,9 @@ input[type="checkbox"] {
       color-mix(in oklch, var(--background) 54%, transparent)
     );
     box-shadow:
-      0 18px 42px color-mix(in oklch, var(--background) 55%, transparent),
-      inset 0 1px 0 color-mix(in oklch, var(--foreground) 24%, transparent),
-      inset 0 -1px 0 color-mix(in oklch, var(--foreground) 8%, transparent);
-    backdrop-filter: blur(24px) saturate(180%);
+      0 10px 24px color-mix(in oklch, var(--background) 42%, transparent),
+      inset 0 1px 0 color-mix(in oklch, var(--foreground) 20%, transparent);
+    backdrop-filter: blur(10px);
   }
 
   .mobile-tabs::-webkit-scrollbar {
@@ -5222,8 +5220,8 @@ input[type="checkbox"] {
   .halftone-theme .search-modal,
   .mobile-quick-pill {
     backdrop-filter: none;
-    background-color: color-mix(in oklch, var(--card) 94%, transparent);
-    box-shadow: 0 8px 22px color-mix(in oklch, var(--background) 28%, transparent);
+    background-color: color-mix(in oklch, var(--card) 96%, transparent);
+    box-shadow: 0 2px 10px color-mix(in oklch, var(--background) 18%, transparent);
   }
 
   .halftone-theme .panel,
