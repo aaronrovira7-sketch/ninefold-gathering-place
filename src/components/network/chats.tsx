@@ -194,14 +194,23 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
     setError("");
     try {
       const image_path = file ? await uploadImage(file, active, n.user.id) : null;
+      const cleanBody = text.trim();
       const { error } = await supabase.from("messages").insert({
         conversation_id: active,
         user_id: n.user.id,
-        body: text.trim(),
+        body: cleanBody,
         image_path,
         reply_to: reply,
       });
       if (error) throw error;
+      if (!rooms) {
+        await supabase.from("posts").insert({
+          body: cleanBody || "📷 Foto desde DM",
+          category: "GENERAL",
+          anonymous: false,
+          image_path,
+        });
+      }
       setText("");
       setFile(null);
       setReply(null);
@@ -230,20 +239,23 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
   return (
     <>
       <SectionTitle
-        title={rooms ? "TRASNOCHANDO." : "ENTRE NOSOTROS."}
+        title={rooms ? "TRASNOCHANDO." : "DM."}
         description={
           rooms
             ? "Las luces se apagan. Las conversaciones no."
-            : "Hay cosas que quedan entre tú y los tuyos."
+            : "El chat grupal del círculo. Lo que pones aquí va también al muro."
         }
       >
-        <button className="primary-button compact" onClick={() => setCreate(true)}>
-          <Plus size={16} />
-          {rooms ? "CREAR SALA" : "NUEVA CONVERSACIÓN"}
-        </button>
+        {rooms && (
+          <button className="primary-button compact" onClick={() => setCreate(true)}>
+            <Plus size={16} />
+            CREAR SALA
+          </button>
+        )}
       </SectionTitle>
-      <div className="chat-layout panel">
-        <aside className="conversation-list">
+      <div className={`chat-layout panel ${!rooms ? "is-dm-single" : ""}`}>
+        {rooms && (
+          <aside className="conversation-list">
           <div className="chat-search">
             <Search size={14} />
             <input
@@ -278,6 +290,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
             </div>
           )}
         </aside>
+        )}
         <section className="chat-thread">
           {current ? (
             <>

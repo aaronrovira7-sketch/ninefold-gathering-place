@@ -5580,6 +5580,10 @@ input[type="checkbox"] {
   margin-left: auto;
 }
 
+.chat-layout.is-dm-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .dump-photo-card {
   position: relative;
   border-radius: 18px;
