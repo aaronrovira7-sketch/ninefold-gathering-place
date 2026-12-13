@@ -184,13 +184,40 @@ export function HalftoneHome() {
 
   return (
     <div className="halftone-home">
-      <HomeCover name={me?.username ?? "tú"} />
+      <SongNotes />
       <MobileQuickStrip />
-      <VacationCountdown name={me?.username ?? "tú"} />
       <div className="home-board">
-        <HomeFeed network={network} posts={posts} />
+        <div className="home-main-stack">
+          <section className="home-transmissions" aria-labelledby="home-transmissions-title">
+            <header className="home-module-heading">
+              <div>
+                <h2 id="home-transmissions-title">Últimas transmisiones</h2>
+              </div>
+              <Link to="/wall" aria-label="Ver todas las publicaciones del muro">
+                VER TODO <ArrowUpRight size={16} />
+              </Link>
+            </header>
+            <Composer />
+            {posts.slice(0, 4).map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+            {!posts.length && (
+              <Empty
+                icon={Zap}
+                title="EL CANAL ESTÁ ABIERTO."
+                detail="Todavía no hay señales. Lanza la primera al muro."
+              />
+            )}
+            {posts.length > 0 && (
+              <Link className="home-all-posts" to="/wall">
+                ABRIR EL MURO COMPLETO <ArrowRight size={16} />
+              </Link>
+            )}
+          </section>
+        </div>
         <HomeSidebar network={network} />
       </div>
+      <VacationCountdown name={me?.username ?? "tú"} />
     </div>
   );
 }

@@ -187,6 +187,15 @@ export function PostCard({ post }: { post: Post }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [tapped, setTapped] = useState(false);
   const [bursts, setBursts] = useState<TapBurst[]>([]);
+  const [extraCounts, setExtraCounts] = useState<Record<string, number>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const raw = window.localStorage.getItem(`helvetica-reactions-${post.id}`);
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
   const lastTapRef = useRef(0);
   const lastTouchTimeRef = useRef(0);
   const cardRef = useRef<HTMLElement>(null);
@@ -206,9 +215,8 @@ export function PostCard({ post }: { post: Post }) {
 
   const postReactions = n.reactions.filter((r) => r.post_id === post.id);
   const myReaction = postReactions.find((r) => r.user_id === n.user.id);
-  const liked = Boolean(myReaction);
+  const liked = Boolean(myReaction) || Object.values(extraCounts).some((c) => c > 0);
   const saved = n.saved.some((s) => s.post_id === post.id);
-  const reactions = postReactions.length;
   const comments = n.comments.filter((c) => c.post_id === post.id);
   const owned = n.owners.some((o) => o.post_id === post.id && o.user_id === n.user.id);
 
@@ -217,7 +225,13 @@ export function PostCard({ post }: { post: Post }) {
     acc[key] = (acc[key] ?? 0) + 1;
     return acc;
   }, {});
+  for (const [emoji, extra] of Object.entries(extraCounts)) {
+    if (extra > 0) {
+      reactionCounts[emoji] = (reactionCounts[emoji] ?? 0) + extra;
+    }
+  }
   const reactionEntries = Object.entries(reactionCounts).sort((a, b) => b[1] - a[1]);
+  const reactions = reactionEntries.reduce((sum, [, count]) => sum + count, 0);
 
   const me = n.profiles.find((p) => p.id === n.user.id);
 
@@ -267,12 +281,24 @@ export function PostCard({ post }: { post: Post }) {
     },
   });
 
+  function bumpExtra(emoji: string) {
+    setExtraCounts((prev) => {
+      const next = { ...prev, [emoji]: (prev[emoji] ?? 0) + 1 };
+      try {
+        window.localStorage.setItem(`helvetica-reactions-${post.id}`, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  }
+
   function applyReaction(emoji: string) {
     setPickerOpen(false);
-    const removing = Boolean(myReaction && (myReaction.emoji || "❤️") === emoji);
+    bumpExtra(emoji);
     reactionMutation.mutate({
       emoji,
-      removing,
+      removing: false,
       notifyBody: `@${me?.username ?? "alguien"} reaccionó con ${emoji} a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
     });
   }
@@ -281,20 +307,19 @@ export function PostCard({ post }: { post: Post }) {
     const rect = cardRef.current?.getBoundingClientRect();
     const x = rect ? clientX - rect.left : 120;
     const y = rect ? clientY - rect.top : 100;
-    const removing = Boolean(myReaction);
-    const burstEmoji = myReaction?.emoji || "❤️";
     const id = Date.now() + Math.random();
 
-    setBursts((prev) => [...prev, { id, x, y, emoji: burstEmoji, removing }]);
+    setBursts((prev) => [...prev, { id, x, y, emoji: "❤️", removing: false }]);
     setTapped(true);
-    window.setTimeout(() => setTapped(false), 200);
+    window.setTimeout(() => setTapped(false), 180);
     window.setTimeout(() => {
       setBursts((prev) => prev.filter((b) => b.id !== id));
     }, 850);
 
+    bumpExtra("❤️");
     reactionMutation.mutate({
       emoji: "❤️",
-      removing,
+      removing: false,
       notifyBody: `@${me?.username ?? "alguien"} le dio taptap ❤️ a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
     });
   }
