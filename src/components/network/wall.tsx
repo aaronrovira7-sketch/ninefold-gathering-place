@@ -12,13 +12,12 @@ import {
   Trash2,
   Plus,
   Search,
-  Flame,
   EyeOff,
   X,
   SmilePlus,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { CATEGORIES, type Post } from "@/lib/network";
+import { type Post } from "@/lib/network";
 import { notifyMember } from "@/lib/pwa-notifications";
 import { Avatar, useNetwork, Empty, SectionTitle } from "./shell";
 
@@ -89,7 +88,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
   const [body, setBody] = useState("");
-  const [category, setCategory] = useState(confession ? "CONFESSIONS" : "GENERAL");
+  const category = confession ? "CONFESSIONS" : "GENERAL";
   const [anonymous, setAnonymous] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
@@ -154,7 +153,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
         <button type="button" className="composer-photo" onClick={() => ref.current?.click()}>
           <ImagePlus size={16} /> FOTO
         </button>
-        {confession ? (
+        {confession && (
           <label className="anonymous-toggle">
             <input
               type="checkbox"
@@ -163,16 +162,6 @@ export function Composer({ confession = false }: { confession?: boolean }) {
             />{" "}
             ANÓNIMO
           </label>
-        ) : (
-          <select
-            aria-label="Categoría de la publicación"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            {CATEGORIES.filter((c) => c !== "CONFESSIONS").map((c) => (
-              <option key={c} value={c}>{networkLabel(c)}</option>
-            ))}
-          </select>
         )}
         <button className="primary-button compact" disabled={busy || !body.trim()}>
           {busy ? "PUBLICANDO…" : "SUÉLTALO"}
@@ -199,8 +188,21 @@ export function PostCard({ post }: { post: Post }) {
   const [tapped, setTapped] = useState(false);
   const [bursts, setBursts] = useState<TapBurst[]>([]);
   const lastTapRef = useRef(0);
+  const lastTouchTimeRef = useRef(0);
   const cardRef = useRef<HTMLElement>(null);
+  const pickerRef = useRef<HTMLDivElement>(null);
   const action = useAction();
+
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setPickerOpen(false);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => window.removeEventListener("pointerdown", onPointerDown);
+  }, [pickerOpen]);
 
   const postReactions = n.reactions.filter((r) => r.post_id === post.id);
   const myReaction = postReactions.find((r) => r.user_id === n.user.id);
@@ -219,51 +221,60 @@ export function PostCard({ post }: { post: Post }) {
 
   const me = n.profiles.find((p) => p.id === n.user.id);
 
-  function optimisticReaction(emoji: string, removing: boolean) {
-    qc.setQueryData(["network"], (prev: typeof n | undefined) => {
-      if (!prev) return prev;
-      const filtered = prev.reactions.filter(
-        (r) => !(r.post_id === post.id && r.user_id === n.user.id),
-      );
-      return {
-        ...prev,
-        reactions: removing
-          ? filtered
-          : [...filtered, { post_id: post.id, user_id: n.user.id, emoji }],
-      };
-    });
-  }
+  const reactionMutation = useMutation({
+    mutationKey: ["reaction", post.id],
+    mutationFn: async ({ emoji, removing }: { emoji: string; removing: boolean; notifyBody?: string }) => {
+      const result = removing
+        ? await supabase.from("reactions").delete().eq("post_id", post.id).eq("user_id", n.user.id)
+        : await supabase
+            .from("reactions")
+            .upsert({ post_id: post.id, user_id: n.user.id, emoji }, { onConflict: "post_id,user_id" });
+      if (result.error) throw new Error(result.error.message);
+    },
+    onMutate: async ({ emoji, removing }) => {
+      await qc.cancelQueries({ queryKey: ["network"] });
+      const previous = qc.getQueryData<typeof n>(["network"]);
+      qc.setQueryData(["network"], (prev: typeof n | undefined) => {
+        if (!prev) return prev;
+        const filtered = prev.reactions.filter(
+          (r) => !(r.post_id === post.id && r.user_id === n.user.id),
+        );
+        return {
+          ...prev,
+          reactions: removing
+            ? filtered
+            : [...filtered, { post_id: post.id, user_id: n.user.id, emoji }],
+        };
+      });
+      return { previous };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) qc.setQueryData(["network"], context.previous);
+    },
+    onSuccess: (_data, { removing, notifyBody }) => {
+      if (!removing && notifyBody) {
+        void notifyMember({
+          userId: post.author_id,
+          actorId: n.user.id,
+          body: notifyBody,
+        });
+      }
+    },
+    onSettled: () => {
+      if (qc.isMutating({ mutationKey: ["reaction", post.id] }) <= 1) {
+        void qc.invalidateQueries({ queryKey: ["network"] });
+      }
+    },
+  });
 
   function applyReaction(emoji: string) {
     setPickerOpen(false);
     const removing = Boolean(myReaction && (myReaction.emoji || "❤️") === emoji);
-    optimisticReaction(emoji, removing);
-    action.mutate(
-      () => {
-        if (removing) {
-          return supabase.from("reactions").delete().eq("post_id", post.id).eq("user_id", n.user.id);
-        }
-        if (myReaction) {
-          return supabase
-            .from("reactions")
-            .update({ emoji })
-            .eq("post_id", post.id)
-            .eq("user_id", n.user.id);
-        }
-        return supabase.from("reactions").insert({ post_id: post.id, user_id: n.user.id, emoji });
-      },
-      {
-        onSuccess: () => {
-          if (!removing) {
-            void notifyMember({
-              userId: post.author_id,
-              actorId: n.user.id,
-              body: `@${me?.username ?? "alguien"} reaccionó con ${emoji} a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
-            });
-          }
-        },
-      },
-    );
+    reactionMutation.mutate({
+      emoji,
+      removing,
+      notifyBody: `@${me?.username ?? "alguien"} reaccionó con ${emoji} a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
+    });
   }
 
   function triggerTapTap(clientX: number, clientY: number) {
@@ -281,26 +292,11 @@ export function PostCard({ post }: { post: Post }) {
       setBursts((prev) => prev.filter((b) => b.id !== id));
     }, 850);
 
-    optimisticReaction("❤️", removing);
-    action.mutate(
-      () =>
-        removing
-          ? supabase.from("reactions").delete().eq("post_id", post.id).eq("user_id", n.user.id)
-          : supabase
-              .from("reactions")
-              .insert({ post_id: post.id, user_id: n.user.id, emoji: "❤️" }),
-      {
-        onSuccess: () => {
-          if (!removing) {
-            void notifyMember({
-              userId: post.author_id,
-              actorId: n.user.id,
-              body: `@${me?.username ?? "alguien"} le dio taptap ❤️ a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
-            });
-          }
-        },
-      },
-    );
+    reactionMutation.mutate({
+      emoji: "❤️",
+      removing,
+      notifyBody: `@${me?.username ?? "alguien"} le dio taptap ❤️ a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
+    });
   }
 
   function isInteractiveTarget(target: EventTarget | null) {
@@ -313,12 +309,14 @@ export function PostCard({ post }: { post: Post }) {
   return (
     <article
       ref={cardRef}
-      className={`post-card panel ${tapped ? "is-tapped" : ""}`}
+      className={`post-card panel ${tapped ? "is-tapped" : ""} ${pickerOpen ? "has-picker" : ""}`}
       onDoubleClick={(e) => {
+        if (Date.now() - lastTouchTimeRef.current < 700) return;
         if (isInteractiveTarget(e.target)) return;
         triggerTapTap(e.clientX, e.clientY);
       }}
       onTouchEnd={(e) => {
+        lastTouchTimeRef.current = Date.now();
         if (isInteractiveTarget(e.target)) return;
         const now = Date.now();
         if (now - lastTapRef.current < 300 && e.changedTouches[0]) {
@@ -352,11 +350,6 @@ export function PostCard({ post }: { post: Post }) {
             })}
           </span>
         </div>
-        <span
-          className={`category-badge ${post.category === "TEA" || post.category === "BREAKING" ? "hot" : ""}`}
-        >
-          {post.category === "TEA" && <Flame size={10} />} {networkLabel(post.category)}
-        </span>
         {owned && (
           <button
             className="icon-button"
@@ -390,7 +383,7 @@ export function PostCard({ post }: { post: Post }) {
         </div>
       )}
       <div className="post-actions">
-        <div className="reaction-control">
+        <div className="reaction-control" ref={pickerRef}>
           {pickerOpen && (
             <div className="reaction-picker" role="toolbar" aria-label="Elegir reacción">
               {POST_REACTIONS.map((item, idx) => (
@@ -667,10 +660,7 @@ export function Wall({ confession = false }: { confession?: boolean }) {
             </select>
           </div>
           <div className="filter-tabs">
-            {(confession
-              ? ["ALL", "CONFESSIONS"]
-              : ["ALL", "GENERAL", "TEA", "BREAKING", "RANDOM", "HOT TOPICS", "MEDIA"]
-            ).map((c) => (
+            {(confession ? ["ALL", "CONFESSIONS"] : ["ALL", "MEDIA"]).map((c) => (
               <button
                 key={c}
                 className={c === category ? "active" : ""}

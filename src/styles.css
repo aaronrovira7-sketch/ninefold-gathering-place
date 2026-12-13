@@ -5143,6 +5143,11 @@ input[type="checkbox"] {
     contain-intrinsic-size: auto 240px;
   }
 
+  .post-card.has-picker {
+    z-index: 25;
+    content-visibility: visible;
+  }
+
   .home-message-link,
   .home-apunte-link {
     border-radius: 14px;

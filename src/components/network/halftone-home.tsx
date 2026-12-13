@@ -1,13 +1,10 @@
-import { networkLabel } from "@/lib/network-labels";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   BookOpen,
   Camera,
-  Flame,
   ArrowRight,
   MessagesSquare,
-  Sparkles,
   Users,
   Zap,
 } from "lucide-react";
@@ -128,13 +125,7 @@ function HomeFeed({
   );
 }
 
-function HomeSidebar({
-  network,
-  posts,
-}: {
-  network: NetworkSnapshot;
-  posts: NetworkSnapshot["posts"];
-}) {
+function HomeSidebar({ network }: { network: NetworkSnapshot }) {
   return (
     <aside className="home-side-stack" aria-label="En el círculo">
       <DumpPreview />
@@ -158,29 +149,6 @@ function HomeSidebar({
             );
           })}
         </div>
-      </section>
-      <section className="home-topics-panel panel">
-        <header className="home-module-heading">
-          <div>
-            <span>LO QUE RESUENA</span>
-            <h2>
-              <Flame size={17} /> Bajo el radar
-            </h2>
-          </div>
-          <span className="home-topic-star">
-            <Sparkles size={18} aria-hidden="true" />
-          </span>
-        </header>
-        {posts.length ? (
-          ["TEA", "BREAKING", "GENERAL"].map((category) => (
-            <Link to="/wall" search={{ category }} key={category}>
-              <span>#{networkLabel(category).toLowerCase()}</span>
-              <span>{posts.filter((post) => post.category === category).length}</span>
-            </Link>
-          ))
-        ) : (
-          <p>La próxima conversación empieza contigo.</p>
-        )}
       </section>
     </aside>
   );
@@ -221,7 +189,7 @@ export function HalftoneHome() {
       <VacationCountdown name={me?.username ?? "tú"} />
       <div className="home-board">
         <HomeFeed network={network} posts={posts} />
-        <HomeSidebar network={network} posts={posts} />
+        <HomeSidebar network={network} />
       </div>
     </div>
   );
