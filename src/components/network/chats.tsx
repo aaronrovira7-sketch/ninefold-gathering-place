@@ -253,6 +253,11 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
               placeholder={rooms ? "Encuentra tu sala…" : "Buscar miembro…"}
             />
           </div>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           {!rooms &&
             n.profiles
               .filter(
@@ -262,12 +267,15 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                     (p.display_name ?? "").toLowerCase().includes(q.toLowerCase())),
               )
               .map((p) => {
-                const directConv = n.conversations.find(
-                  (c) =>
-                    c.kind === "direct" &&
-                    n.membership.some((m) => m.conversation_id === c.id && m.user_id === n.user.id) &&
-                    n.membership.some((m) => m.conversation_id === c.id && m.user_id === p.id),
-                );
+                const directConv = n.conversations.find((c) => {
+                  if (c.kind === "room") return false;
+                  const members = n.membership.filter((m) => m.conversation_id === c.id);
+                  return (
+                    members.some((m) => m.user_id === n.user.id) &&
+                    members.some((m) => m.user_id === p.id) &&
+                    members.length <= 2
+                  );
+                });
                 const online =
                   Boolean(p.last_seen) &&
                   Date.now() - new Date(p.last_seen as string).getTime() < 130000;
