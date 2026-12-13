@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { DumpPreview } from "./dump";
 import { ApuntesPreview } from "./apuntes";
-import { useNetwork, Avatar, Empty } from "./shell";
+import { useNetwork, Avatar, StreakBadge, Empty } from "./shell";
 import { Composer, PostCard } from "./wall";
 import { VacationCountdown } from "./vacation-countdown";
 import { SongNotes } from "./song-notes";
@@ -144,7 +144,9 @@ function HomeSidebar({ network }: { network: NetworkSnapshot }) {
             return (
               <Link to="/members" key={profile.id}>
                 <Avatar profile={profile} size="small" />
-                <strong>{profile.username}</strong>
+                <strong>
+                  {profile.username} <StreakBadge userId={profile.id} />
+                </strong>
               </Link>
             );
           })}

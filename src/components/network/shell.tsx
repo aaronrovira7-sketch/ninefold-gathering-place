@@ -21,6 +21,7 @@ import {
   ArrowRight,
   Snowflake,
   BookOpen,
+  Flame,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery } from "@/lib/network-data";
@@ -46,6 +47,19 @@ export const navItems = [
 ] as const;
 export function useNetwork() {
   return useSuspenseQuery(networkQuery()).data;
+}
+
+export function StreakBadge({ userId }: { userId?: string | null | undefined }) {
+  const n = useNetwork();
+  if (!userId) return null;
+  const streak = n.streaks[userId] ?? 0;
+  if (streak <= 0) return null;
+  return (
+    <span className="streak-badge" title={`${streak} días de racha en DUMP.`}>
+      <Flame size={11} fill="currentColor" />
+      {streak}
+    </span>
+  );
 }
 export function Avatar({
   profile,
@@ -297,7 +311,9 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
         <div className="sidebar-bottom">
           <Avatar profile={me} />
           <div>
-            <b>{me?.username}</b>
+            <b>
+              {me?.username} <StreakBadge userId={me?.id} />
+            </b>
             <span>
               <i className="status-dot" /> EN LÍNEA
             </span>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, X } from "lucide-react";
 import { type Profile } from "@/lib/network";
-import { useNetwork, Avatar, SectionTitle } from "./shell";
+import { useNetwork, Avatar, StreakBadge, SectionTitle } from "./shell";
 import { PostCard } from "./wall";
 export function MiembrosPage() {
   const n = useNetwork();
@@ -18,7 +18,9 @@ export function MiembrosPage() {
               <ArrowUpRight size={17} />
             </div>
             <Avatar profile={p} size="large" />
-            <h2>{p.display_name || p.username}</h2>
+            <h2>
+              {p.display_name || p.username} <StreakBadge userId={p.id} />
+            </h2>
             <p>@{p.username}</p>
             <span className="profile-status">{p.status || "Miembro de HELVETICA"}</span>
             <div className="profile-card-bottom">
@@ -57,7 +59,9 @@ export function MiembrosPage() {
               </button>
             </div>
             <Avatar profile={selected} size="large" />
-            <h2>{selected.display_name || selected.username}</h2>
+            <h2>
+              {selected.display_name || selected.username} <StreakBadge userId={selected.id} />
+            </h2>
             <p className="profile-handle">@{selected.username}</p>
             <p className="profile-bio">{selected.bio || "Hay cosas que es mejor no decir."}</p>
             <p className="tiny-label">

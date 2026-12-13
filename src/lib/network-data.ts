@@ -1,5 +1,39 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { madridDay } from "./dump";
+
+function computeCurrentStreaks(
+  dumps: Array<{ user_id: string; day: string }>,
+  today: string,
+) {
+  const yesterdayDate = new Date(`${today}T12:00:00Z`);
+  yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
+  const yesterday = yesterdayDate.toISOString().slice(0, 10);
+
+  const byUser = new Map<string, Set<string>>();
+  for (const d of dumps) {
+    let set = byUser.get(d.user_id);
+    if (!set) {
+      set = new Set();
+      byUser.set(d.user_id, set);
+    }
+    set.add(d.day);
+  }
+
+  const streaks: Record<string, number> = {};
+  for (const [userId, days] of byUser) {
+    const start = days.has(today) ? today : days.has(yesterday) ? yesterday : "";
+    if (!start) continue;
+    let count = 0;
+    const cursor = new Date(`${start}T12:00:00Z`);
+    while (days.has(cursor.toISOString().slice(0, 10))) {
+      count += 1;
+      cursor.setUTCDate(cursor.getUTCDate() - 1);
+    }
+    if (count > 0) streaks[userId] = count;
+  }
+  return streaks;
+}
 export function networkQuery() {
   return queryOptions({
     queryKey: ["network"],
@@ -41,8 +75,10 @@ export function networkQuery() {
         supabase.from("poll_votes").select("*"),
         supabase.from("post_owners").select("*"),
         supabase.from("user_roles").select("*"),
+        supabase.from("dumps").select("user_id,day").gte("day", `${madridDay().slice(0, 7)}-01`),
       ]);
       for (const r of results) if (r.error) throw new Error(r.error.message);
+      const today = madridDay();
       return {
         user,
         profiles: results[0].data ?? [],
@@ -59,6 +95,10 @@ export function networkQuery() {
         votes: results[11].data ?? [],
         owners: results[12].data ?? [],
         roles: results[13].data ?? [],
+        streaks: computeCurrentStreaks(
+          (results[14].data ?? []) as Array<{ user_id: string; day: string }>,
+          today,
+        ),
       };
     },
     staleTime: 15000,

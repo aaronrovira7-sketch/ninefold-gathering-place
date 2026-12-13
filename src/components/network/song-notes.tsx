@@ -17,7 +17,7 @@ import {
   type SongResult,
 } from "@/lib/song-notes";
 import { freshDeezerPreviewFn, searchSongsFn } from "@/lib/song-search.functions";
-import { Avatar, useNetwork } from "./shell";
+import { Avatar, StreakBadge, useNetwork } from "./shell";
 
 function ExplicitBadge({ explicit }: { explicit: boolean }) {
   if (!explicit) return null;
@@ -175,6 +175,7 @@ function SongNoteCard({
       <div className="song-note-owner">
         <Avatar profile={profile} size="small" />
         <span>{name}</span>
+        <StreakBadge userId={profile.id} />
         {playing ? (
           <span className="song-note-live">
             <Equalizer /> SONANDO

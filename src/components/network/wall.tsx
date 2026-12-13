@@ -19,7 +19,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { type Post } from "@/lib/network";
 import { notifyMember } from "@/lib/pwa-notifications";
-import { Avatar, useNetwork, Empty, SectionTitle } from "./shell";
+import { Avatar, StreakBadge, useNetwork, Empty, SectionTitle } from "./shell";
 
 const POST_REACTIONS = [
   { emoji: "❤️", label: "Me encanta" },
@@ -366,7 +366,10 @@ export function PostCard({ post }: { post: Post }) {
       <header>
         <Avatar profile={profile} />
         <div className="post-author">
-          <b>{post.anonymous ? "ANÓNIMO" : profile?.display_name || profile?.username}</b>
+          <b>
+            {post.anonymous ? "ANÓNIMO" : profile?.display_name || profile?.username}{" "}
+            {!post.anonymous && <StreakBadge userId={post.author_id} />}
+          </b>
           <span>
             {post.anonymous ? "Identidad protegida" : `@${profile?.username}`} <i>·</i>{" "}
             {new Date(post.created_at).toLocaleDateString("es-ES", {
