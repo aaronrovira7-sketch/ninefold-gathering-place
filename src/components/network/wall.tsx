@@ -15,6 +15,11 @@ import {
   EyeOff,
   X,
   SmilePlus,
+  ThumbsUp,
+  Laugh,
+  Sparkles,
+  Frown,
+  Flame,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { type Post } from "@/lib/network";
@@ -22,13 +27,27 @@ import { notifyMember } from "@/lib/pwa-notifications";
 import { Avatar, StreakBadge, useNetwork, Empty, SectionTitle, openMemberProfile } from "./shell";
 
 const POST_REACTIONS = [
-  { emoji: "❤️", label: "Me encanta" },
-  { emoji: "👍", label: "Me gusta" },
-  { emoji: "😂", label: "Me divierte" },
-  { emoji: "😮", label: "Me asombra" },
-  { emoji: "😢", label: "Me entristece" },
-  { emoji: "🔥", label: "Fuego" },
+  { key: "❤️", label: "Me encanta", Icon: Heart },
+  { key: "👍", label: "Me gusta", Icon: ThumbsUp },
+  { key: "😂", label: "Me divierte", Icon: Laugh },
+  { key: "😮", label: "Me asombra", Icon: Sparkles },
+  { key: "😢", label: "Me entristece", Icon: Frown },
+  { key: "🔥", label: "Fuego", Icon: Flame },
 ] as const;
+
+function ReactionIcon({
+  reactionKey,
+  size = 15,
+  filled = false,
+}: {
+  reactionKey?: string | undefined;
+  size?: number;
+  filled?: boolean;
+}) {
+  const match = POST_REACTIONS.find((r) => r.key === reactionKey) ?? POST_REACTIONS[0];
+  const Icon = match.Icon;
+  return <Icon size={size} fill={filled ? "currentColor" : "none"} />;
+}
 
 type TapBurst = {
   id: number;
@@ -359,7 +378,7 @@ export function PostCard({ post }: { post: Post }) {
           style={{ left: burst.x, top: burst.y }}
           aria-hidden="true"
         >
-          {burst.emoji}
+          <ReactionIcon reactionKey={burst.emoji} size={32} filled />
           <small>{burst.removing ? "-1" : "+1"}</small>
         </span>
       ))}
@@ -414,7 +433,7 @@ export function PostCard({ post }: { post: Post }) {
               className={`reaction-chip ${myReaction?.emoji === emoji || (!myReaction?.emoji && liked && emoji === "❤️") ? "active" : ""}`}
               onClick={() => applyReaction(emoji)}
             >
-              <span>{emoji}</span>
+              <ReactionIcon reactionKey={emoji} size={13} filled />
               <b>{count}</b>
             </button>
           ))}
@@ -426,15 +445,15 @@ export function PostCard({ post }: { post: Post }) {
             <div className="reaction-picker" role="toolbar" aria-label="Elegir reacción">
               {POST_REACTIONS.map((item, idx) => (
                 <button
-                  key={item.emoji}
+                  key={item.key}
                   type="button"
-                  style={{ animationDelay: `${idx * 28}ms` }}
-                  className={myReaction?.emoji === item.emoji ? "selected" : ""}
+                  style={{ animationDelay: `${idx * 24}ms` }}
+                  className={myReaction?.emoji === item.key ? "selected" : ""}
                   aria-label={item.label}
                   title={item.label}
-                  onClick={() => applyReaction(item.emoji)}
+                  onClick={() => applyReaction(item.key)}
                 >
-                  {item.emoji}
+                  <item.Icon size={18} fill={myReaction?.emoji === item.key ? "currentColor" : "none"} />
                 </button>
               ))}
             </div>
@@ -444,11 +463,7 @@ export function PostCard({ post }: { post: Post }) {
             aria-label="Reaccionar a la publicación"
             onClick={() => applyReaction(myReaction?.emoji || "❤️")}
           >
-            {myReaction?.emoji ? (
-              <span className="reaction-active-emoji">{myReaction.emoji}</span>
-            ) : (
-              <Heart size={16} fill={liked ? "currentColor" : "none"} />
-            )}
+            <ReactionIcon reactionKey={myReaction?.emoji} size={16} filled={liked} />
             {reactions}
           </button>
           <button

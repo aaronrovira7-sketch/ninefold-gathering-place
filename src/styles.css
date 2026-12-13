@@ -4903,7 +4903,7 @@ input[type="checkbox"] {
     gap: 0;
   }
 
-  /* Floating pill dock with all sections */
+  /* Liquid Glass floating pill dock */
   .mobile-tabs {
     display: flex;
     align-items: center;
@@ -4914,15 +4914,21 @@ input[type="checkbox"] {
     padding: 5px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
+    touch-action: pan-x;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    border: 1px solid color-mix(in oklch, var(--foreground) 15%, transparent);
-    border-radius: 26px;
-    background: color-mix(in oklch, var(--card) 86%, transparent);
+    border: 1px solid color-mix(in oklch, var(--foreground) 20%, transparent);
+    border-radius: 28px;
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--card) 68%, transparent),
+      color-mix(in oklch, var(--background) 54%, transparent)
+    );
     box-shadow:
-      0 14px 32px color-mix(in oklch, var(--background) 52%, transparent),
-      inset 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
-    backdrop-filter: blur(16px);
+      0 18px 42px color-mix(in oklch, var(--background) 55%, transparent),
+      inset 0 1px 0 color-mix(in oklch, var(--foreground) 24%, transparent),
+      inset 0 -1px 0 color-mix(in oklch, var(--foreground) 8%, transparent);
+    backdrop-filter: blur(24px) saturate(180%);
   }
 
   .mobile-tabs::-webkit-scrollbar {

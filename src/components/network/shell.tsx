@@ -121,11 +121,20 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const navidad =
     typeof prefRecord["navidad"] === "boolean" ? prefRecord["navidad"] : isChristmasSeason();
   async function toggleNavidad() {
+    const nextNavidad = !navidad;
+    qc.setQueryData(["network"], (prev: typeof n | undefined) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        profiles: prev.profiles.map((p) =>
+          p.id === n.user.id ? { ...p, preferences: { ...prefRecord, navidad: nextNavidad } } : p,
+        ),
+      };
+    });
     await supabase
       .from("profiles")
-      .update({ preferences: { ...prefRecord, navidad: !navidad } })
+      .update({ preferences: { ...prefRecord, navidad: nextNavidad } })
       .eq("id", n.user.id);
-    await qc.invalidateQueries({ queryKey: ["network"] });
   }
   const showPresence = Boolean(
     preferences &&
@@ -374,20 +383,22 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
               className="icon-button"
               aria-label="Cambiar modo claro y oscuro"
               onClick={async () => {
-                const existing =
-                  preferences && typeof preferences === "object" && !Array.isArray(preferences)
-                    ? preferences
-                    : {};
+                const nextTheme = prefRecord["theme"] === "light" ? "dark" : "light";
+                qc.setQueryData(["network"], (prev: typeof n | undefined) => {
+                  if (!prev) return prev;
+                  return {
+                    ...prev,
+                    profiles: prev.profiles.map((p) =>
+                      p.id === n.user.id
+                        ? { ...p, preferences: { ...prefRecord, theme: nextTheme } }
+                        : p,
+                    ),
+                  };
+                });
                 await supabase
                   .from("profiles")
-                  .update({
-                    preferences: {
-                      ...existing,
-                      theme: existing["theme"] === "light" ? "dark" : "light",
-                    },
-                  })
+                  .update({ preferences: { ...prefRecord, theme: nextTheme } })
                   .eq("id", n.user.id);
-                await qc.invalidateQueries({ queryKey: ["network"] });
               }}
             >
               {preferences &&
