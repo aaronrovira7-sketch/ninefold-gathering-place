@@ -61,7 +61,7 @@ export function DumpPage() {
   const qc = useQueryClient();
   const [today, setToday] = useState(() => madridDay());
   const [month, setMonth] = useState(() => madridDay().slice(0, 7));
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(() => madridDay());
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [lightbox, setLightbox] = useState<{
@@ -76,7 +76,7 @@ export function DumpPage() {
       setToday((prev) => {
         if (prev !== currentDay) {
           setMonth(currentDay.slice(0, 7));
-          setSelected("");
+          setSelected(currentDay);
           void qc.invalidateQueries({ queryKey: ["dump"] });
         }
         return currentDay;
