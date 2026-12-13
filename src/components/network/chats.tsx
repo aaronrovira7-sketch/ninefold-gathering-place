@@ -20,16 +20,12 @@ import {
 } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { useNetwork, Avatar, Empty, SectionTitle } from "./shell";
+import { useNetwork, Avatar, StreakBadge, Empty, SectionTitle, openMemberProfile } from "./shell";
 import { useAction, uploadImage, PrivateImage } from "./wall";
 export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
   const n = useNetwork();
   const qc = useQueryClient();
-  const defaultGroup =
-    n.conversations.find((c) => c.kind === "group") ??
-    n.conversations.find((c) => c.kind !== "room") ??
-    n.conversations[0];
-  const [active, setActive] = useState(() => (rooms ? "" : (defaultGroup?.id ?? "")));
+  const [active, setActive] = useState("");
   const [create, setCreate] = useState(false);
   const [manage, setManage] = useState(false);
   const [description, setDescription] = useState("");
@@ -81,12 +77,12 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
     },
   });
   useEffect(() => {
-    if (!rooms && !active && defaultGroup?.id) {
-      setActive(defaultGroup.id);
-    }
-  }, [rooms, active, defaultGroup?.id]);
-  useEffect(() => {
     if (!active || !joined) return;
+    try {
+      window.localStorage.setItem(`helvetica-chat-read-${active}`, String(Date.now()));
+    } catch {
+      // Ignore storage errors
+    }
     let debounce: ReturnType<typeof setTimeout> | undefined;
     const c = supabase
       .channel(`chat-${active}-${crypto.randomUUID()}`)
@@ -134,12 +130,12 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
     };
   }, [active, joined, qc, n.user.id]);
   useEffect(() => {
-    if (!rooms && !active && defaultGroup?.id) {
-      setActive(defaultGroup.id);
-    }
-  }, [rooms, active, defaultGroup?.id]);
-  useEffect(() => {
     if (!active || !joined) return;
+    try {
+      window.localStorage.setItem(`helvetica-chat-read-${active}`, String(Date.now()));
+    } catch {
+      // Ignore storage errors
+    }
     let timer: ReturnType<typeof setTimeout> | undefined;
     const channel = supabase
       .channel(`typing-${active}`, { config: { private: true } })
@@ -203,14 +199,6 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
         reply_to: reply,
       });
       if (error) throw error;
-      if (!rooms) {
-        await supabase.from("posts").insert({
-          body: cleanBody || "📷 Foto desde DM",
-          category: "GENERAL",
-          anonymous: false,
-          image_path,
-        });
-      }
       setText("");
       setFile(null);
       setReply(null);
@@ -239,11 +227,11 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
   return (
     <>
       <SectionTitle
-        title={rooms ? "TRASNOCHANDO." : "DM."}
+        title={rooms ? "TRASNOCHANDO." : "CHATS."}
         description={
           rooms
             ? "Las luces se apagan. Las conversaciones no."
-            : "El chat grupal del círculo. Lo que pones aquí va también al muro."
+            : "Elige a un miembro del círculo, mira su estado y chatea en privado."
         }
       >
         {rooms && (
@@ -253,19 +241,124 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
           </button>
         )}
       </SectionTitle>
-      <div className={`chat-layout panel ${!rooms ? "is-dm-single" : ""}`}>
-        {rooms && (
-          <aside className="conversation-list">
+      <div className="chat-layout panel">
+        <aside className="conversation-list">
           <div className="chat-search">
             <Search size={14} />
             <input
-              aria-label="Buscar conversaciones"
+              aria-label={rooms ? "Buscar salas" : "Buscar miembros"}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Encuentra tu conversación…"
+              placeholder={rooms ? "Encuentra tu sala…" : "Buscar miembro…"}
             />
           </div>
-          {conversations.map((c) => (
+          {!rooms &&
+            n.profiles
+              .filter(
+                (p) =>
+                  p.id !== n.user.id &&
+                  (p.username.toLowerCase().includes(q.toLowerCase()) ||
+                    (p.display_name ?? "").toLowerCase().includes(q.toLowerCase())),
+              )
+              .map((p) => {
+                const directConv = n.conversations.find(
+                  (c) =>
+                    c.kind === "direct" &&
+                    n.membership.some((m) => m.conversation_id === c.id && m.user_id === n.user.id) &&
+                    n.membership.some((m) => m.conversation_id === c.id && m.user_id === p.id),
+                );
+                const online =
+                  Boolean(p.last_seen) &&
+                  Date.now() - new Date(p.last_seen as string).getTime() < 130000;
+                let lastRead = 0;
+                if (directConv && typeof window !== "undefined") {
+                  try {
+                    lastRead = Number(
+                      window.localStorage.getItem(`helvetica-chat-read-${directConv.id}`) ?? "0",
+                    );
+                  } catch {
+                    lastRead = 0;
+                  }
+                }
+                const unreadCount = directConv
+                  ? n.messages.filter(
+                      (m) =>
+                        m.conversation_id === directConv.id &&
+                        m.user_id === p.id &&
+                        Date.parse(m.created_at) > lastRead,
+                    ).length
+                  : 0;
+                return (
+                  <div
+                    key={p.id}
+                    className={`conversation-item member-chat-card ${directConv && active === directConv.id ? "active" : ""}`}
+                  >
+                    <button
+                      type="button"
+                      className="member-chat-open"
+                      onClick={async () => {
+                        setError("");
+                        if (directConv) {
+                          setActive(directConv.id);
+                          try {
+                            window.localStorage.setItem(
+                              `helvetica-chat-read-${directConv.id}`,
+                              String(Date.now()),
+                            );
+                          } catch {
+                            // Ignore
+                          }
+                          return;
+                        }
+                        setBusy(true);
+                        try {
+                          const convId = crypto.randomUUID();
+                          const { error: convErr } = await supabase.from("conversations").insert({
+                            id: convId,
+                            name: `@${p.username}`,
+                            kind: "direct",
+                            created_by: n.user.id,
+                          });
+                          if (convErr) throw convErr;
+                          const { error: memErr } = await supabase
+                            .from("conversation_members")
+                            .insert([
+                              { conversation_id: convId, user_id: n.user.id },
+                              { conversation_id: convId, user_id: p.id },
+                            ]);
+                          if (memErr) throw memErr;
+                          await qc.invalidateQueries({ queryKey: ["network"] });
+                          setActive(convId);
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : "No se pudo abrir el chat.");
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      <Avatar profile={p} size="small" />
+                      <div className="member-chat-meta">
+                        <strong>
+                          {p.display_name || p.username} <StreakBadge userId={p.id} />
+                          {online && <i className="status-dot" title="En línea" />}
+                        </strong>
+                        <small>{p.status || p.bio || "En el círculo"}</small>
+                      </div>
+                      {unreadCount > 0 && <b className="chat-unread-pill">{unreadCount}</b>}
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-button member-chat-profile-btn"
+                      aria-label={`Ver perfil de ${p.username}`}
+                      onClick={() => openMemberProfile(p.id)}
+                    >
+                      <Users size={14} />
+                    </button>
+                  </div>
+                );
+              })}
+          {rooms &&
+            conversations.map((c) => (
             <button
               key={c.id}
               className={`conversation-item ${active === c.id ? "active" : ""}`}
@@ -282,15 +375,14 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
               <ArrowUpRight size={14} />
             </button>
           ))}
-          {!conversations.length && (
+          {rooms && !conversations.length && (
             <div className="conversation-empty">
-              Todavía no hay conversaciones.
+              Todavía no hay salas.
               <br />
               Da el primer paso.
             </div>
           )}
         </aside>
-        )}
         <section className="chat-thread">
           {current ? (
             <>
