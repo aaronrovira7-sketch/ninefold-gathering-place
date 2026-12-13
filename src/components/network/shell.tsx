@@ -246,17 +246,16 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     >
       {navidad && <div className="navidad-snow" aria-hidden="true" />}
       <nav className="mobile-tabs" aria-label="Navegación móvil">
-        {navItems.map((item) => (
-          <Link key={item.to} to={item.to} preload="intent" activeProps={{ className: "active" }}>
-            <span className="mobile-tab-icon">
-              <item.icon size={20} />
-              {item.to === "/notifications" && unread > 0 && (
-                <i className="mobile-tab-dot" aria-label={`${unread} sin leer`} />
-              )}
-            </span>
-            <span>{item.label}</span>
-          </Link>
-        ))}
+        {navItems
+          .filter((item) => item.to !== "/notifications" && item.to !== "/settings")
+          .map((item) => (
+            <Link key={item.to} to={item.to} preload="intent" activeProps={{ className: "active" }}>
+              <span className="mobile-tab-icon">
+                <item.icon size={20} />
+              </span>
+              <span>{item.label}</span>
+            </Link>
+          ))}
       </nav>
       {menu && (
         <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
@@ -325,6 +324,16 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       </aside>
       <div className="main-container">
         <header className="topbar">
+          <Link
+            to="/settings"
+            className="icon-button mobile-topbar-settings"
+            aria-label="Ajustes"
+          >
+            <Settings size={19} />
+          </Link>
+          <Link to="/home" className="wordmark mobile-topbar-logo">
+            HELVETICA<span>®</span>
+          </Link>
           <div className="breadcrumb">
             <button
               aria-label="Abrir navegación"

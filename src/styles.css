@@ -4792,7 +4792,9 @@ input[type="checkbox"] {
 
 /* Mobile editorial floating-island shell & tactile polish */
 .mobile-sheet-handle,
-.mobile-quick-strip {
+.mobile-quick-strip,
+.mobile-topbar-settings,
+.mobile-topbar-logo {
   display: none;
 }
 
@@ -4839,6 +4841,9 @@ input[type="checkbox"] {
   }
 
   .halftone-theme .topbar {
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
     min-height: calc(56px + env(safe-area-inset-top));
     padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
     border-bottom: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent);
@@ -4846,13 +4851,26 @@ input[type="checkbox"] {
     backdrop-filter: blur(14px);
   }
 
-  .halftone-theme .mobile-menu {
+  .halftone-theme .mobile-topbar-settings {
+    display: inline-flex;
+    justify-self: start;
+  }
+
+  .halftone-theme .mobile-topbar-logo {
+    display: inline-flex;
+    justify-self: center;
+    font-size: 16px;
+    letter-spacing: -0.9px;
+  }
+
+  .halftone-theme .breadcrumb,
+  .halftone-theme .topbar-right > :not(.bell-link) {
     display: none;
   }
 
-  .halftone-theme .breadcrumb b {
-    font-size: 13px;
-    letter-spacing: -0.02em;
+  .halftone-theme .topbar-right {
+    justify-self: end;
+    gap: 0;
   }
 
   /* Floating pill dock with all sections */
