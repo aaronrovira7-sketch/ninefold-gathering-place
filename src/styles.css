@@ -5495,6 +5495,42 @@ input[type="checkbox"] {
   vertical-align: middle;
 }
 
+.post-author-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+.post-author-btn:hover {
+  text-decoration: underline;
+}
+
+.home-member-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-member-btn:hover {
+  background: color-mix(in oklch, var(--secondary) 70%, transparent);
+}
+
+.home-member-btn .status-dot {
+  margin-left: auto;
+}
+
 .dump-photo-card {
   position: relative;
   border-radius: 18px;

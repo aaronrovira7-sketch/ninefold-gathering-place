@@ -8,7 +8,6 @@ import {
   MoonStar,
   Rows3,
   MessagesSquare,
-  Users,
   Bell,
   Settings,
   Search,
@@ -39,7 +38,6 @@ export const navItems = [
   { to: "/home", label: "INICIO", icon: Home },
   { to: "/wall", label: "EL MURO", icon: Rows3 },
   { to: "/chats", label: "CHATS", icon: MessagesSquare },
-  { to: "/members", label: "MIEMBROS", icon: Users },
   { to: "/notifications", label: "NOTIFICACIONES", icon: Bell },
   { to: "/dump", label: "DUMP.", icon: Camera },
   { to: "/apuntes", label: "APUNTES", icon: BookOpen },
@@ -47,6 +45,12 @@ export const navItems = [
 ] as const;
 export function useNetwork() {
   return useSuspenseQuery(networkQuery()).data;
+}
+
+export function openMemberProfile(userId: string) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("helvetica:open-profile", { detail: userId }));
+  }
 }
 
 export function StreakBadge({ userId }: { userId?: string | null | undefined }) {
@@ -105,6 +109,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
+  const [profileModalId, setProfileModalId] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [clock, setClock] = useState("");
   const unread = n.notifications.filter((x) => !x.read).length;
@@ -228,10 +233,19 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       if (e.key === "Escape") {
         setMenu(false);
         setSearch(false);
+        setProfileModalId(null);
       }
     };
+    const onOpenProfile = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (id) setProfileModalId(id);
+    };
     window.addEventListener("keydown", fn);
-    return () => window.removeEventListener("keydown", fn);
+    window.addEventListener("helvetica:open-profile", onOpenProfile);
+    return () => {
+      window.removeEventListener("keydown", fn);
+      window.removeEventListener("helvetica:open-profile", onOpenProfile);
+    };
   }, []);
   async function logout() {
     await supabase.from("profiles").update({ last_seen: null }).eq("id", n.user.id);
@@ -474,6 +488,54 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           </section>
         </div>
       )}
+      {profileModalId &&
+        (() => {
+          const target = n.profiles.find((p) => p.id === profileModalId);
+          if (!target) return null;
+          const online =
+            Boolean(target.last_seen) &&
+            Date.now() - new Date(target.last_seen as string).getTime() < 130000;
+          const postCount = n.posts.filter(
+            (p) => p.author_id === target.id && !p.anonymous,
+          ).length;
+          return (
+            <div className="modal-backdrop" onClick={() => setProfileModalId(null)}>
+              <section
+                className="search-modal profile-modal"
+                role="dialog"
+                aria-label={`Perfil de ${target.username}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="modal-heading">
+                  <span className="section-code">EL CÍRCULO ÍNTIMO</span>
+                  <button
+                    className="icon-button"
+                    aria-label="Cerrar perfil"
+                    onClick={() => setProfileModalId(null)}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <Avatar profile={target} size="large" />
+                <h2>
+                  {target.display_name || target.username} <StreakBadge userId={target.id} />
+                </h2>
+                <p className="profile-handle">
+                  @{target.username} ·{" "}
+                  <span className={online ? "member-online" : "member-offline"}>
+                    {online ? "● EN LÍNEA" : "○ DESCONECTADO"}
+                  </span>
+                </p>
+                {target.status && <p className="profile-status">{target.status}</p>}
+                <p className="profile-bio">{target.bio || "Hay cosas que es mejor no decir."}</p>
+                <p className="tiny-label">
+                  {postCount} PUBLICACIONES · DESDE{" "}
+                  {new Date(target.created_at).toLocaleDateString("es-ES")}
+                </p>
+              </section>
+            </div>
+          );
+        })()}
     </div>
   );
 }

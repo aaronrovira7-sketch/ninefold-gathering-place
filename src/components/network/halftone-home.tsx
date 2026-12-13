@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { DumpPreview } from "./dump";
 import { ApuntesPreview } from "./apuntes";
-import { useNetwork, Avatar, StreakBadge, Empty } from "./shell";
+import { useNetwork, Avatar, StreakBadge, Empty, openMemberProfile } from "./shell";
 import { Composer, PostCard } from "./wall";
 import { VacationCountdown } from "./vacation-countdown";
 import { SongNotes } from "./song-notes";
@@ -141,13 +141,22 @@ function HomeSidebar({ network }: { network: NetworkSnapshot }) {
         </header>
         <div className="home-members-list">
           {network.profiles.map((profile) => {
+            const online =
+              Boolean(profile.last_seen) &&
+              Date.now() - new Date(profile.last_seen as string).getTime() < 130000;
             return (
-              <Link to="/members" key={profile.id}>
+              <button
+                type="button"
+                className="home-member-btn"
+                key={profile.id}
+                onClick={() => openMemberProfile(profile.id)}
+              >
                 <Avatar profile={profile} size="small" />
                 <strong>
                   {profile.username} <StreakBadge userId={profile.id} />
                 </strong>
-              </Link>
+                {online && <i className="status-dot" title="En línea" aria-label="En línea" />}
+              </button>
             );
           })}
         </div>
