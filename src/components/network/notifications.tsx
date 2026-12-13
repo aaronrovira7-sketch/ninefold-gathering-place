@@ -1,5 +1,12 @@
+import { useState } from "react";
 import { notificationText } from "@/lib/network-labels";
-import { Bell, CheckCheck, ArrowUpRight } from "lucide-react";
+import {
+  getNotificationPermission,
+  notificationDestination,
+  requestPwaNotificationPermission,
+  showPwaNotification,
+} from "@/lib/pwa-notifications";
+import { Bell, BellRing, CheckCheck, ArrowUpRight, Smartphone } from "lucide-react";
 import { useNetwork, SectionTitle, Empty } from "./shell";
 import { useAction } from "./wall";
 import { supabase } from "@/integrations/supabase/client";
@@ -57,12 +64,35 @@ function notificationContext(body: string, createdAt: string, network: Network) 
     return author ? `Encuesta creada por @${author.username}` : "";
   }
 
+  if (body === "Someone reacted to your post") {
+    return "Alguien interactuó con tu publicación en el muro";
+  }
+
   return "";
 }
 
 export function NotificacionesPage() {
   const n = useNetwork();
   const action = useAction();
+  const [permission, setPermission] = useState(getNotificationPermission);
+  const [pushFeedback, setPushFeedback] = useState("");
+
+  async function enableMobileNotifications() {
+    const next = await requestPwaNotificationPermission();
+    setPermission(next);
+    if (next === "granted") {
+      await showPwaNotification({
+        title: "HELVETICA",
+        body: "Avisos activados: recibirás interacciones del círculo en tu móvil.",
+        url: "/notifications",
+        tag: "helvetica-test-push",
+      });
+      setPushFeedback("Notificaciones activadas en este dispositivo.");
+    } else if (next === "denied") {
+      setPushFeedback("Permiso bloqueado. Actívalo en los ajustes del navegador o de la app.");
+    }
+  }
+
   return (
     <>
       <SectionTitle
@@ -81,15 +111,59 @@ export function NotificacionesPage() {
           <CheckCheck size={16} /> MARCAR TODO COMO LEÍDO
         </button>
       </SectionTitle>
+      <section className="panel pwa-notify-card" aria-label="Notificaciones en el móvil">
+        <div className="pwa-notify-copy">
+          <Smartphone size={20} />
+          <div>
+            <strong>Avisos en el móvil (Web App)</strong>
+            <span>
+              {permission === "granted"
+                ? "Activos cuando la app está abierta o en segundo plano."
+                : permission === "denied"
+                  ? "Bloqueados en el navegador. Habilítalos desde Ajustes."
+                  : permission === "unsupported"
+                    ? "En iPhone/iPad instala la web en pantalla de inicio para recibir avisos."
+                    : "Recibe un aviso en tu teléfono cuando alguien reaccione, comente o te escriba."}
+            </span>
+          </div>
+        </div>
+        <div className="pwa-notify-actions">
+          {permission === "granted" ? (
+            <button
+              type="button"
+              className="secondary-button compact"
+              onClick={() =>
+                void showPwaNotification({
+                  title: "HELVETICA",
+                  body: "Prueba de aviso en tu móvil.",
+                  url: "/notifications",
+                  tag: "helvetica-test-push",
+                })
+              }
+            >
+              <BellRing size={15} /> PROBAR AVISO
+            </button>
+          ) : (
+            permission !== "unsupported" && (
+              <button
+                type="button"
+                className="primary-button compact"
+                onClick={() => void enableMobileNotifications()}
+              >
+                <BellRing size={15} /> ACTIVAR EN EL MÓVIL
+              </button>
+            )
+          )}
+        </div>
+        {pushFeedback && (
+          <p className="pwa-notify-feedback" role="status">
+            {pushFeedback}
+          </p>
+        )}
+      </section>
       {n.notifications.map((x) => {
         const context = notificationContext(x.body, x.created_at, n);
-        const destination = x.body.startsWith("Nuevo apunte:")
-          ? "/apuntes"
-          : x.body.includes("message")
-            ? "/chats"
-            : x.body.includes("poll")
-              ? "/polls"
-              : "/wall";
+        const destination = notificationDestination(x.body);
         return (
           <article className={`notification panel ${!x.read ? "unread" : ""}`} key={x.id}>
             <Bell size={18} />

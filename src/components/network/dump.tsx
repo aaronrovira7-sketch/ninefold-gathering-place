@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Camera, Flame, Trophy, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Camera, Flame, Trophy, Clock3, X, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
 import { useNetwork, SectionTitle, Avatar } from "./shell";
-function Photo({ path }: { path: string }) {
+function Photo({ path, onClick }: { path: string; onClick?: (url: string) => void }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
     let active = true;
@@ -20,7 +20,13 @@ function Photo({ path }: { path: string }) {
     };
   }, [path]);
   return url ? (
-    <img src={url} alt="Fotografía diaria de DUMP." loading="lazy" />
+    <img
+      src={url}
+      alt="Fotografía diaria de DUMP."
+      loading="lazy"
+      onClick={onClick ? () => onClick(url) : undefined}
+      className={onClick ? "dump-photo-zoomable" : undefined}
+    />
   ) : (
     <div className="dump-photo-loading">CARGANDO FOTO…</div>
   );
@@ -57,9 +63,15 @@ export function DumpPage() {
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [lightbox, setLightbox] = useState<{
+    url: string;
+    username: string;
+    time: string;
+  } | null>(null);
   const { data } = useSuspenseQuery(dumpQuery(month));
   const mine = data.ranking.find((r) => r.id === n.user.id);
   const posted = data.photos.some((p) => p.user_id === n.user.id && p.day === today);
+  const todayPhotos = data.photos.filter((p) => p.day === today);
   const past = month < today.slice(0, 7);
   const count = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
   const offset = (new Date(`${month}-01T12:00:00`).getDay() + 6) % 7;
@@ -116,31 +128,49 @@ export function DumpPage() {
       <SectionTitle title="DUMP." description="Tu día, sin filtro. Una fotografía. Un círculo." />
       <div className="dump-top">
         <section className="dump-upload panel">
-          <span className="eyebrow">{today} / HORA DE MADRID</span>
+          <div className="dump-upload-topline">
+            <span className="eyebrow">{today} / HORA DE MADRID</span>
+            <span className="dump-circle-pill">
+              <Sparkles size={12} /> {todayPhotos.length}/{n.profiles.length} HOY
+            </span>
+          </div>
           <h2>{posted ? "HOY YA ESTÁS." : "QUE NO SE PIERDA EL DÍA."}</h2>
           <p>Una foto de clase o de tu vida fuera. Cierre a las 00:00 de Madrid.</p>
-          <label className="primary-button dump-file">
-            <Camera size={18} />
-            {busy ? "PUBLICANDO…" : posted ? "FOTO DE HOY PUBLICADA" : "SUBIR FOTO DEL DÍA"}
-            <input
-              aria-label="Subir foto del día"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={busy || posted || past}
-              onChange={(e) => upload(e.target.files?.[0])}
-            />
-          </label>
-          <label className="secondary-button dump-file">
-            HACER UNA FOTO
-            <input
-              aria-label="Hacer una foto"
-              type="file"
-              accept="image/*"
-              capture="environment"
-              disabled={busy || posted || past}
-              onChange={(e) => upload(e.target.files?.[0])}
-            />
-          </label>
+          {todayPhotos.length > 0 && (
+            <div className="dump-today-avatars" aria-label="Miembros que ya subieron foto hoy">
+              {todayPhotos.map((p) => {
+                const member = n.profiles.find((x) => x.id === p.user_id);
+                return <Avatar key={p.id} profile={member} size="small" />;
+              })}
+              <span>
+                <Clock3 size={12} /> {posted ? "Tu racha de hoy está asegurada" : "Sube la tuya antes de medianoche"}
+              </span>
+            </div>
+          )}
+          <div className="dump-upload-actions">
+            <label className="primary-button dump-file">
+              <Camera size={18} />
+              {busy ? "PUBLICANDO…" : posted ? "FOTO DE HOY PUBLICADA" : "SUBIR FOTO DEL DÍA"}
+              <input
+                aria-label="Subir foto del día"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={busy || posted || past}
+                onChange={(e) => upload(e.target.files?.[0])}
+              />
+            </label>
+            <label className="secondary-button dump-file">
+              HACER UNA FOTO
+              <input
+                aria-label="Hacer una foto"
+                type="file"
+                accept="image/*"
+                capture="environment"
+                disabled={busy || posted || past}
+                onChange={(e) => upload(e.target.files?.[0])}
+              />
+            </label>
+          </div>
           {notice && <p role="status">{notice}</p>}
         </section>
         <div className="dump-stats">
@@ -205,26 +235,38 @@ export function DumpPage() {
           <div className="dump-gallery">
             {data.photos
               .filter((p) => !selected || p.day === selected)
-              .map((p) => (
-                <figure key={p.id} className="panel">
-                  <Photo path={p.image_path} />
-                  <figcaption>
-                    <Avatar profile={n.profiles.find((x) => x.id === p.user_id)} size="small" />
-                    <div>
-                      <b>@{n.profiles.find((x) => x.id === p.user_id)?.username}</b>
-                      <span>
-                        {new Date(p.created_at).toLocaleString("es-ES", {
-                          timeZone: "Europe/Madrid",
-                          day: "numeric",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </div>
-                  </figcaption>
-                </figure>
-              ))}
+              .map((p) => {
+                const author = n.profiles.find((x) => x.id === p.user_id);
+                const formattedTime = new Date(p.created_at).toLocaleString("es-ES", {
+                  timeZone: "Europe/Madrid",
+                  day: "numeric",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
+                return (
+                  <figure key={p.id} className="panel dump-photo-card">
+                    {p.day === today && <span className="dump-today-badge">HOY</span>}
+                    <Photo
+                      path={p.image_path}
+                      onClick={(url) =>
+                        setLightbox({
+                          url,
+                          username: author?.username ?? "miembro",
+                          time: formattedTime,
+                        })
+                      }
+                    />
+                    <figcaption>
+                      <Avatar profile={author} size="small" />
+                      <div>
+                        <b>@{author?.username}</b>
+                        <span>{formattedTime}</span>
+                      </div>
+                    </figcaption>
+                  </figure>
+                );
+              })}
           </div>
           {!data.photos.filter((p) => !selected || p.day === selected).length && (
             <div className="empty-state panel">
@@ -275,6 +317,33 @@ export function DumpPage() {
           </p>
         </aside>
       </div>
+      {lightbox && (
+        <div
+          className="modal-backdrop dump-lightbox-backdrop"
+          onClick={() => setLightbox(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Foto de @${lightbox.username}`}
+        >
+          <div className="dump-lightbox" onClick={(e) => e.stopPropagation()}>
+            <header>
+              <div>
+                <b>@{lightbox.username}</b>
+                <span>{lightbox.time}</span>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Cerrar foto"
+                onClick={() => setLightbox(null)}
+              >
+                <X size={20} />
+              </button>
+            </header>
+            <img src={lightbox.url} alt={`DUMP. de @${lightbox.username}`} />
+          </div>
+        </div>
+      )}
     </>
   );
 }

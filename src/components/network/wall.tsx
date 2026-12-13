@@ -36,6 +36,7 @@ type TapBurst = {
 };
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, type Post } from "@/lib/network";
+import { notifyMember } from "@/lib/pwa-notifications";
 import { Avatar, useNetwork, Empty, SectionTitle } from "./shell";
 export function useAction() {
   const qc = useQueryClient();
@@ -214,21 +215,37 @@ export function PostCard({ post }: { post: Post }) {
   }, {});
   const reactionEntries = Object.entries(reactionCounts).sort((a, b) => b[1] - a[1]);
 
+  const me = n.profiles.find((p) => p.id === n.user.id);
+
   function applyReaction(emoji: string) {
     setPickerOpen(false);
-    action.mutate(() => {
-      if (myReaction && (myReaction.emoji || "❤️") === emoji) {
-        return supabase.from("reactions").delete().eq("post_id", post.id).eq("user_id", n.user.id);
-      }
-      if (myReaction) {
-        return supabase
-          .from("reactions")
-          .update({ emoji })
-          .eq("post_id", post.id)
-          .eq("user_id", n.user.id);
-      }
-      return supabase.from("reactions").insert({ post_id: post.id, user_id: n.user.id, emoji });
-    });
+    const removing = Boolean(myReaction && (myReaction.emoji || "❤️") === emoji);
+    action.mutate(
+      () => {
+        if (removing) {
+          return supabase.from("reactions").delete().eq("post_id", post.id).eq("user_id", n.user.id);
+        }
+        if (myReaction) {
+          return supabase
+            .from("reactions")
+            .update({ emoji })
+            .eq("post_id", post.id)
+            .eq("user_id", n.user.id);
+        }
+        return supabase.from("reactions").insert({ post_id: post.id, user_id: n.user.id, emoji });
+      },
+      {
+        onSuccess: () => {
+          if (!removing) {
+            void notifyMember({
+              userId: post.author_id,
+              actorId: n.user.id,
+              body: `@${me?.username ?? "alguien"} reaccionó con ${emoji} a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
+            });
+          }
+        },
+      },
+    );
   }
 
   function triggerTapTap(clientX: number, clientY: number) {
@@ -246,12 +263,24 @@ export function PostCard({ post }: { post: Post }) {
       setBursts((prev) => prev.filter((b) => b.id !== id));
     }, 850);
 
-    action.mutate(() =>
-      removing
-        ? supabase.from("reactions").delete().eq("post_id", post.id).eq("user_id", n.user.id)
-        : supabase
-            .from("reactions")
-            .insert({ post_id: post.id, user_id: n.user.id, emoji: "❤️" }),
+    action.mutate(
+      () =>
+        removing
+          ? supabase.from("reactions").delete().eq("post_id", post.id).eq("user_id", n.user.id)
+          : supabase
+              .from("reactions")
+              .insert({ post_id: post.id, user_id: n.user.id, emoji: "❤️" }),
+      {
+        onSuccess: () => {
+          if (!removing) {
+            void notifyMember({
+              userId: post.author_id,
+              actorId: n.user.id,
+              body: `@${me?.username ?? "alguien"} le dio taptap ❤️ a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
+            });
+          }
+        },
+      },
     );
   }
 
@@ -495,24 +524,41 @@ export function PostCard({ post }: { post: Post }) {
             className="comment-form"
             onSubmit={(e) => {
               e.preventDefault();
-              if (comment.trim())
-                action.mutate(
-                  () =>
-                    supabase
-                      .from("comments")
-                      .insert({
-                        post_id: post.id,
-                        user_id: n.user.id,
-                        body: comment.trim(),
-                        parent_id: replyTo,
-                      }),
-                  {
-                    onSuccess: () => {
-                      setComment("");
-                      setReplyTo(null);
-                    },
+              const text = comment.trim();
+              if (!text) return;
+              const parentComment = replyTo
+                ? comments.find((c) => c.id === replyTo)
+                : undefined;
+              const snippet = text.length > 52 ? `${text.slice(0, 52)}…` : text;
+              action.mutate(
+                () =>
+                  supabase
+                    .from("comments")
+                    .insert({
+                      post_id: post.id,
+                      user_id: n.user.id,
+                      body: text,
+                      parent_id: replyTo,
+                    }),
+                {
+                  onSuccess: () => {
+                    void notifyMember({
+                      userId: post.author_id,
+                      actorId: n.user.id,
+                      body: `@${me?.username ?? "alguien"} comentó en ${post.anonymous ? "tu confesión" : "tu publicación"}: «${snippet}»`,
+                    });
+                    if (parentComment && parentComment.user_id !== post.author_id) {
+                      void notifyMember({
+                        userId: parentComment.user_id,
+                        actorId: n.user.id,
+                        body: `@${me?.username ?? "alguien"} respondió a tu comentario: «${snippet}»`,
+                      });
+                    }
+                    setComment("");
+                    setReplyTo(null);
                   },
-                );
+                },
+              );
             }}
           >
             <input

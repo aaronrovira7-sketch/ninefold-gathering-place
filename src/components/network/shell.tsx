@@ -24,6 +24,11 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery } from "@/lib/network-data";
+import {
+  formatPushBody,
+  notificationDestination,
+  showPwaNotification,
+} from "@/lib/pwa-notifications";
 import type { Profile } from "@/lib/network";
 function isChristmasSeason(date = new Date()) {
   return date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
@@ -161,7 +166,25 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           table: "notifications",
           filter: `user_id=eq.${n.user.id}`,
         },
-        refresh,
+        (payload) => {
+          refresh();
+          const rawBody =
+            payload.new && typeof payload.new === "object" && "body" in payload.new
+              ? String(payload.new["body"])
+              : "";
+          if (rawBody) {
+            const notifId =
+              payload.new && typeof payload.new === "object" && "id" in payload.new
+                ? payload.new["id"]
+                : undefined;
+            void showPwaNotification({
+              title: "HELVETICA",
+              body: formatPushBody(rawBody),
+              url: notificationDestination(rawBody),
+              ...(notifId ? { tag: `notif-${String(notifId)}` } : {}),
+            });
+          }
+        },
       )
       .subscribe();
     return () => {
