@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Home,
@@ -71,7 +71,13 @@ export function Avatar({
   return (
     <span className={`avatar avatar-${size}`}>
       {url ? (
-        <img src={url} width={48} height={48} alt={profile?.username ?? "Miembro"} />
+        <img
+          src={url}
+          width={48}
+          height={48}
+          decoding="async"
+          alt={profile?.username ?? "Miembro"}
+        />
       ) : (
         (profile?.username.slice(0, 1).toUpperCase() ?? "?")
       )}
@@ -83,7 +89,6 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const me = n.profiles.find((p) => p.id === n.user.id);
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const router = useRouter();
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState("");
@@ -226,31 +231,18 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       className={`network-app halftone-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "halftone-light" : "halftone-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""} ${navidad ? "navidad-theme" : ""}`}
     >
       {navidad && <div className="navidad-snow" aria-hidden="true" />}
-      <nav className="mobile-tabs" aria-label="Navegación inferior">
-        {navItems
-          .filter((x) => ["/home", "/wall", "/dump", "/chats"].includes(x.to))
-          .sort(
-            (a, b) =>
-              ["/home", "/wall", "/dump", "/chats"].indexOf(a.to) -
-              ["/home", "/wall", "/dump", "/chats"].indexOf(b.to),
-          )
-          .map((item) => (
-            <Link key={item.to} to={item.to} activeProps={{ className: "active" }}>
-              <item.icon size={21} />
-              <span>{item.label}</span>
-            </Link>
-          ))}
-        <button
-          onClick={() => setMenu(true)}
-          aria-label="Más secciones"
-          className={!["/home", "/wall", "/dump", "/chats"].includes(router.state.location.pathname) ? "active" : ""}
-        >
-          <span className="mobile-tab-icon">
-            <Menu size={21} />
-            {unread > 0 && <i className="mobile-tab-dot" aria-hidden="true" />}
-          </span>
-          <span>MÁS</span>
-        </button>
+      <nav className="mobile-tabs" aria-label="Navegación móvil">
+        {navItems.map((item) => (
+          <Link key={item.to} to={item.to} preload="intent" activeProps={{ className: "active" }}>
+            <span className="mobile-tab-icon">
+              <item.icon size={20} />
+              {item.to === "/notifications" && unread > 0 && (
+                <i className="mobile-tab-dot" aria-label={`${unread} sin leer`} />
+              )}
+            </span>
+            <span>{item.label}</span>
+          </Link>
+        ))}
       </nav>
       {menu && (
         <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenu(false)} />

@@ -17,6 +17,10 @@ import {
   X,
   SmilePlus,
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { CATEGORIES, type Post } from "@/lib/network";
+import { notifyMember } from "@/lib/pwa-notifications";
+import { Avatar, useNetwork, Empty, SectionTitle } from "./shell";
 
 const POST_REACTIONS = [
   { emoji: "❤️", label: "Me encanta" },
@@ -34,10 +38,6 @@ type TapBurst = {
   emoji: string;
   removing: boolean;
 };
-import { supabase } from "@/integrations/supabase/client";
-import { CATEGORIES, type Post } from "@/lib/network";
-import { notifyMember } from "@/lib/pwa-notifications";
-import { Avatar, useNetwork, Empty, SectionTitle } from "./shell";
 export function useAction() {
   const qc = useQueryClient();
   return useMutation({
@@ -67,6 +67,7 @@ export function PrivateImage({ path }: { path: string }) {
       className="post-image"
       src={url}
       alt="Compartido dentro de HELVETICA"
+      decoding="async"
       width={700}
       height={450}
       loading="lazy"
@@ -188,6 +189,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
 }
 export function PostCard({ post }: { post: Post }) {
   const n = useNetwork();
+  const qc = useQueryClient();
   const profile = n.profiles.find((p) => p.id === post.author_id);
   const [share, setShare] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -217,9 +219,25 @@ export function PostCard({ post }: { post: Post }) {
 
   const me = n.profiles.find((p) => p.id === n.user.id);
 
+  function optimisticReaction(emoji: string, removing: boolean) {
+    qc.setQueryData(["network"], (prev: typeof n | undefined) => {
+      if (!prev) return prev;
+      const filtered = prev.reactions.filter(
+        (r) => !(r.post_id === post.id && r.user_id === n.user.id),
+      );
+      return {
+        ...prev,
+        reactions: removing
+          ? filtered
+          : [...filtered, { post_id: post.id, user_id: n.user.id, emoji }],
+      };
+    });
+  }
+
   function applyReaction(emoji: string) {
     setPickerOpen(false);
     const removing = Boolean(myReaction && (myReaction.emoji || "❤️") === emoji);
+    optimisticReaction(emoji, removing);
     action.mutate(
       () => {
         if (removing) {
@@ -258,11 +276,12 @@ export function PostCard({ post }: { post: Post }) {
 
     setBursts((prev) => [...prev, { id, x, y, emoji: burstEmoji, removing }]);
     setTapped(true);
-    window.setTimeout(() => setTapped(false), 260);
+    window.setTimeout(() => setTapped(false), 200);
     window.setTimeout(() => {
       setBursts((prev) => prev.filter((b) => b.id !== id));
     }, 850);
 
+    optimisticReaction("❤️", removing);
     action.mutate(
       () =>
         removing

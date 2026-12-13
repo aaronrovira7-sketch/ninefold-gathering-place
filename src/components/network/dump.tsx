@@ -24,6 +24,7 @@ function Photo({ path, onClick }: { path: string; onClick?: (url: string) => voi
       src={url}
       alt="Fotografía diaria de DUMP."
       loading="lazy"
+      decoding="async"
       onClick={onClick ? () => onClick(url) : undefined}
       className={onClick ? "dump-photo-zoomable" : undefined}
     />
