@@ -400,6 +400,13 @@ export function SongNotes() {
         )}
       </header>
 
+      <div className="song-waveform" aria-hidden="true">
+        {[35, 65, 90, 48, 82, 55, 96, 40, 74, 88, 52, 78, 44, 92, 60, 84, 38, 70, 50, 86, 45, 72, 58, 34].map(
+          (h, i) => (
+            <span key={i} style={{ height: `${h}%` }} />
+          ),
+        )}
+      </div>
       <ul className="song-notes-strip" aria-label="Canciones del círculo">
         {mine ? (
           <SongNoteCard
