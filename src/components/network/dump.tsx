@@ -59,8 +59,8 @@ export function DumpPreview() {
 export function DumpPage() {
   const n = useNetwork();
   const qc = useQueryClient();
-  const today = madridDay();
-  const [month, setMonth] = useState(today.slice(0, 7));
+  const [today, setToday] = useState(() => madridDay());
+  const [month, setMonth] = useState(() => madridDay().slice(0, 7));
   const [selected, setSelected] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -69,15 +69,46 @@ export function DumpPage() {
     username: string;
     time: string;
   } | null>(null);
+
+  useEffect(() => {
+    const syncDay = () => {
+      const currentDay = madridDay();
+      setToday((prev) => {
+        if (prev !== currentDay) {
+          setMonth(currentDay.slice(0, 7));
+          setSelected("");
+          void qc.invalidateQueries({ queryKey: ["dump"] });
+        }
+        return currentDay;
+      });
+    };
+    const timer = window.setInterval(syncDay, 30000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") syncDay();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [qc]);
+
   const { data } = useSuspenseQuery(dumpQuery(month));
   const mine = data.ranking.find((r) => r.id === n.user.id);
   const posted = data.photos.some((p) => p.user_id === n.user.id && p.day === today);
   const todayPhotos = data.photos.filter((p) => p.day === today);
   const past = month < today.slice(0, 7);
+  const wrongDaySelected = Boolean(selected && selected !== today);
+  const uploadBlocked = busy || posted || past || wrongDaySelected;
   const count = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate();
   const offset = (new Date(`${month}-01T12:00:00`).getDay() + 6) % 7;
   async function upload(file: File | undefined) {
     if (!file) return;
+    const currentDay = madridDay();
+    if (month !== currentDay.slice(0, 7) || (selected && selected !== currentDay)) {
+      setNotice(`Solo puedes tomar y subir foto el día de hoy (${currentDay}).`);
+      return;
+    }
     const issue = uploadIssue(file.type, file.size);
     if (issue) {
       setNotice(issue);
@@ -149,29 +180,30 @@ export function DumpPage() {
             </div>
           )}
           <div className="dump-upload-actions">
-            <label className="primary-button dump-file">
+            <label className={`primary-button dump-file ${uploadBlocked ? "is-disabled" : ""}`}>
               <Camera size={18} />
-              {busy ? "PUBLICANDO…" : posted ? "FOTO DE HOY PUBLICADA" : "SUBIR FOTO DEL DÍA"}
+              {busy
+                ? "PUBLICANDO…"
+                : posted
+                  ? "FOTO DE HOY PUBLICADA"
+                  : past || wrongDaySelected
+                    ? "SOLO DISPONIBLE HOY"
+                    : "TOMAR FOTO DEL DÍA"}
               <input
-                aria-label="Subir foto del día"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={busy || posted || past}
-                onChange={(e) => upload(e.target.files?.[0])}
-              />
-            </label>
-            <label className="secondary-button dump-file">
-              HACER UNA FOTO
-              <input
-                aria-label="Hacer una foto"
+                aria-label="Tomar foto del día"
                 type="file"
                 accept="image/*"
                 capture="environment"
-                disabled={busy || posted || past}
+                disabled={uploadBlocked}
                 onChange={(e) => upload(e.target.files?.[0])}
               />
             </label>
           </div>
+          {wrongDaySelected && (
+            <p role="status">
+              Estás viendo el {selected}. Solo se pueden tomar fotos en el día actual ({today}).
+            </p>
+          )}
           {notice && <p role="status">{notice}</p>}
         </section>
         <div className="dump-stats">
@@ -298,12 +330,19 @@ export function DumpPage() {
             </div>
           )}
           {data.ranking.map((r) => (
-            <div className="dump-rank-row" key={r.id}>
+            <div className={`dump-rank-row ${r.current > 0 ? "has-streak" : ""}`} key={r.id}>
               <span>{String(r.rank).padStart(2, "0")}</span>
               <div>
-                <b>@{r.username}</b>
+                <b>
+                  @{r.username}{" "}
+                  {r.current > 0 && (
+                    <span className="dump-streak-fire" title={`${r.current} días de racha`}>
+                      {r.current >= 7 ? "🔥🔥" : "🔥"} {r.current}
+                    </span>
+                  )}
+                </b>
                 <small>
-                  {r.total} fotos · {r.current} racha actual
+                  {r.total} fotos · {r.current > 0 ? `racha activa` : "sin racha hoy"}
                 </small>
               </div>
               <strong>

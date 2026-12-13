@@ -5411,6 +5411,26 @@ input[type="checkbox"] {
   gap: 10px;
 }
 
+.dump-file.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dump-streak-fire {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in oklch, var(--halftone-orange) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--halftone-orange) 18%, var(--secondary));
+  color: var(--halftone-orange);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
 .dump-photo-card {
   position: relative;
   border-radius: 18px;
