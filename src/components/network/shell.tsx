@@ -102,6 +102,16 @@ export function Avatar({
     </span>
   );
 }
+const SNOWFLAKES = Array.from({ length: 28 }, (_, i) => ({
+  id: i,
+  x: `${((i * 37) % 98) + 1}%`,
+  size: `${3 + (i % 5) * 1.4}px`,
+  dur: `${7 + (i % 7) * 1.8}s`,
+  delay: `${-((i * 1.3) % 10)}s`,
+  drift: `${(i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 12)}px`,
+  opacity: 0.38 + (i % 5) * 0.14,
+}));
+
 export function Shell({ children, title }: { children: ReactNode; title: string }) {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
@@ -267,7 +277,26 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     <div
       className={`network-app halftone-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "halftone-light" : "halftone-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""} ${navidad ? "navidad-theme" : ""}`}
     >
-      {navidad && <div className="navidad-snow" aria-hidden="true" />}
+      {navidad && (
+        <div className="navidad-snow" aria-hidden="true">
+          {SNOWFLAKES.map((flake) => (
+            <span
+              key={flake.id}
+              className="snowflake"
+              style={
+                {
+                  "--x": flake.x,
+                  "--size": flake.size,
+                  "--dur": flake.dur,
+                  "--delay": flake.delay,
+                  "--drift": flake.drift,
+                  "--opacity": flake.opacity,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+      )}
       <nav className="mobile-tabs" aria-label="Navegación móvil">
         {navItems
           .filter((item) => item.to !== "/notifications" && item.to !== "/settings")
