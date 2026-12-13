@@ -25,7 +25,11 @@ import { useAction, uploadImage, PrivateImage } from "./wall";
 export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
   const n = useNetwork();
   const qc = useQueryClient();
-  const [active, setActive] = useState("");
+  const defaultGroup =
+    n.conversations.find((c) => c.kind === "group") ??
+    n.conversations.find((c) => c.kind !== "room") ??
+    n.conversations[0];
+  const [active, setActive] = useState(() => (rooms ? "" : (defaultGroup?.id ?? "")));
   const [create, setCreate] = useState(false);
   const [manage, setManage] = useState(false);
   const [description, setDescription] = useState("");
@@ -77,6 +81,11 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
     },
   });
   useEffect(() => {
+    if (!rooms && !active && defaultGroup?.id) {
+      setActive(defaultGroup.id);
+    }
+  }, [rooms, active, defaultGroup?.id]);
+  useEffect(() => {
     if (!active || !joined) return;
     let debounce: ReturnType<typeof setTimeout> | undefined;
     const c = supabase
@@ -124,6 +133,11 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
       supabase.removeChannel(c);
     };
   }, [active, joined, qc, n.user.id]);
+  useEffect(() => {
+    if (!rooms && !active && defaultGroup?.id) {
+      setActive(defaultGroup.id);
+    }
+  }, [rooms, active, defaultGroup?.id]);
   useEffect(() => {
     if (!active || !joined) return;
     let timer: ReturnType<typeof setTimeout> | undefined;

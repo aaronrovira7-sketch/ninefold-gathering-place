@@ -37,7 +37,7 @@ function isChristmasSeason(date = new Date()) {
 export const navItems = [
   { to: "/home", label: "INICIO", icon: Home },
   { to: "/wall", label: "EL MURO", icon: Rows3 },
-  { to: "/chats", label: "CHATS", icon: MessagesSquare },
+  { to: "/chats", label: "DM", icon: MessagesSquare },
   { to: "/notifications", label: "NOTIFICACIONES", icon: Bell },
   { to: "/dump", label: "DUMP.", icon: Camera },
   { to: "/apuntes", label: "APUNTES", icon: BookOpen },

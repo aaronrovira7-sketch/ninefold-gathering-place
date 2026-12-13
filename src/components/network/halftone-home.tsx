@@ -169,7 +169,7 @@ const mobileQuickActions = [
   { to: "/wall", label: "Nueva señal", icon: Zap, tone: "orange" },
   { to: "/dump", label: "Subir DUMP.", icon: Camera, tone: "pink" },
   { to: "/apuntes", label: "Apuntes", icon: BookOpen, tone: "cyan" },
-  { to: "/chats", label: "Chats", icon: MessagesSquare, tone: "purple" },
+  { to: "/chats", label: "DM", icon: MessagesSquare, tone: "purple" },
   { to: "/members", label: "El círculo", icon: Users, tone: "orange" },
 ] as const;
 
