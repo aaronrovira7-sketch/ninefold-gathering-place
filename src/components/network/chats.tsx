@@ -41,6 +41,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
   const [reply, setReply] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLElement>(null);
   const [typing, setTyping] = useState("");
   const typingRef = useRef<RealtimeChannel | null>(null);
   const lastTyped = useRef(0);
@@ -308,11 +309,20 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                           } catch {
                             // Ignore
                           }
+                          window.setTimeout(
+                            () =>
+                              threadRef.current?.scrollIntoView({
+                                behavior: "smooth",
+                                block: "start",
+                              }),
+                            60,
+                          );
                           return;
                         }
                         setBusy(true);
                         try {
                           const convId = crypto.randomUUID();
+                          const nowIso = new Date().toISOString();
                           const { error: convErr } = await supabase.from("conversations").insert({
                             id: convId,
                             name: `@${p.username}`,
@@ -327,8 +337,38 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                               { conversation_id: convId, user_id: p.id },
                             ]);
                           if (memErr) throw memErr;
-                          await qc.invalidateQueries({ queryKey: ["network"] });
+                          qc.setQueryData(["network"], (prev: typeof n | undefined) => {
+                            if (!prev) return prev;
+                            return {
+                              ...prev,
+                              conversations: [
+                                {
+                                  id: convId,
+                                  name: `@${p.username}`,
+                                  kind: "direct",
+                                  owner_id: n.user.id,
+                                  description: null,
+                                  created_at: nowIso,
+                                },
+                                ...prev.conversations,
+                              ],
+                              membership: [
+                                ...prev.membership,
+                                { conversation_id: convId, user_id: n.user.id, joined_at: nowIso },
+                                { conversation_id: convId, user_id: p.id, joined_at: nowIso },
+                              ],
+                            };
+                          });
                           setActive(convId);
+                          window.setTimeout(
+                            () =>
+                              threadRef.current?.scrollIntoView({
+                                behavior: "smooth",
+                                block: "start",
+                              }),
+                            60,
+                          );
+                          void qc.invalidateQueries({ queryKey: ["network"] });
                         } catch (err) {
                           setError(err instanceof Error ? err.message : "No se pudo abrir el chat.");
                         } finally {
@@ -383,7 +423,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
             </div>
           )}
         </aside>
-        <section className="chat-thread">
+        <section className="chat-thread" ref={threadRef}>
           {current ? (
             <>
               <header className="chat-header">
