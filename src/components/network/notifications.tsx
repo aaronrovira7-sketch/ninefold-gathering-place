@@ -15,7 +15,7 @@ import { Link } from "@tanstack/react-router";
 type Network = ReturnType<typeof useNetwork>;
 
 function sameMoment(first: string, second: string) {
-  return Date.parse(first) === Date.parse(second);
+  return Math.abs(Date.parse(first) - Date.parse(second)) < 5000;
 }
 
 function uniqueEventAt<T extends { created_at: string }>(events: T[], createdAt: string) {
@@ -65,7 +65,20 @@ function notificationContext(body: string, createdAt: string, network: Network) 
   }
 
   if (body === "Someone reacted to your post") {
-    return "Alguien interactuó con tu publicación en el muro";
+    const myPostIds = new Set(
+      network.posts.filter((p) => p.author_id === network.user.id).map((p) => p.id),
+    );
+    const matchingReactions = network.reactions.filter(
+      (r) => myPostIds.has(r.post_id) && r.user_id !== network.user.id,
+    );
+    const latest = matchingReactions[matchingReactions.length - 1];
+    if (latest) {
+      const actor = network.profiles.find((profile) => profile.id === latest.user_id);
+      if (actor) {
+        return `@${actor.username} reaccionó a tu publicación`;
+      }
+    }
+    return "Interacción en tu publicación del muro";
   }
 
   return "";
