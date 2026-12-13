@@ -376,13 +376,48 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       </aside>
       <div className="main-container">
         <header className="topbar">
-          <Link
-            to="/settings"
-            className="icon-button mobile-topbar-settings"
-            aria-label="Ajustes"
-          >
-            <Settings size={19} />
-          </Link>
+          <div className="mobile-topbar-left">
+            <Link
+              to="/settings"
+              className="icon-button mobile-topbar-settings"
+              aria-label="Ajustes"
+            >
+              <Settings size={18} />
+            </Link>
+            <button
+              className="icon-button navidad-toggle"
+              aria-label={navidad ? "Quitar modo navideño" : "Activar modo navideño"}
+              aria-pressed={navidad}
+              title={navidad ? "Quitar modo navideño" : "Modo navideño"}
+              onClick={toggleNavidad}
+            >
+              <Snowflake size={17} />
+            </button>
+            <button
+              className="icon-button"
+              aria-label="Cambiar modo claro y oscuro"
+              onClick={async () => {
+                const nextTheme = prefRecord["theme"] === "light" ? "dark" : "light";
+                qc.setQueryData(["network"], (prev: typeof n | undefined) => {
+                  if (!prev) return prev;
+                  return {
+                    ...prev,
+                    profiles: prev.profiles.map((p) =>
+                      p.id === n.user.id
+                        ? { ...p, preferences: { ...prefRecord, theme: nextTheme } }
+                        : p,
+                    ),
+                  };
+                });
+                await supabase
+                  .from("profiles")
+                  .update({ preferences: { ...prefRecord, theme: nextTheme } })
+                  .eq("id", n.user.id);
+              }}
+            >
+              {prefRecord["theme"] === "light" ? <MoonStar size={17} /> : <Sun size={17} />}
+            </button>
+          </div>
           <Link to="/home" className="wordmark mobile-topbar-logo">
             HELVETICA<span>®</span>
           </Link>
