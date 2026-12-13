@@ -4900,14 +4900,7 @@ input[type="checkbox"] {
   }
 }
 
-/* Calm, low-noise editorial polish */
-.halftone-theme .panel {
-  border-color: color-mix(in oklch, var(--foreground) 11%, transparent);
-}
-
-.halftone-home {
-  gap: 18px;
-}
+@media (max-width: 767px) {
   .network-app {
     overflow-x: clip;
   }
@@ -5712,14 +5705,7 @@ input[type="checkbox"] {
   font-size: 12px;
 }
 
-/* Calm, low-noise editorial polish */
-.halftone-theme .panel {
-  border-color: color-mix(in oklch, var(--foreground) 11%, transparent);
-}
-
-.halftone-home {
-  gap: 18px;
-}
+@media (max-width: 767px) {
   .dump-upload-actions {
     flex-direction: column;
   }
