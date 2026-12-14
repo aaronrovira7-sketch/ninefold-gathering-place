@@ -41,7 +41,12 @@ async function exchangeCode(
     }),
   });
   if (!response.ok) {
-    throw new Error("Spotify rechazó el intercambio del código de autorización.");
+    const body = (await response.json().catch(() => null)) as {
+      error?: string;
+      error_description?: string;
+    } | null;
+    const reason = body?.error_description ?? body?.error ?? `HTTP ${response.status}`;
+    throw new Error(`Spotify rechazó la autorización: ${reason}`);
   }
   return (await response.json()) as SpotifyTokenResponse;
 }
@@ -49,8 +54,9 @@ async function exchangeCode(
 interface SpotifyMeResponse {
   id: string;
   display_name: string | null;
-  country: string | null;
-  images: { url: string; width: number | null; height: number | null }[];
+  // Spotify dejó de enviar `country` a las apps en modo desarrollo.
+  country?: string | null;
+  images?: { url: string; width: number | null; height: number | null }[];
 }
 
 export const exchangeSpotifyCodeFn = createServerFn({ method: "POST" })
@@ -67,13 +73,17 @@ export const exchangeSpotifyCodeFn = createServerFn({ method: "POST" })
     const meResponse = await fetch(SPOTIFY_ME_URL, {
       headers: { Authorization: `Bearer ${token.access_token}` },
     });
-    if (!meResponse.ok) throw new Error("No se pudo obtener el perfil de Spotify.");
+    if (meResponse.status === 403) {
+      throw new Error(
+        "Spotify ha bloqueado esta cuenta: hay que añadirla en User Management de la app de Spotify (máximo 5) y el dueño de la app necesita Premium.",
+      );
+    }
+    if (!meResponse.ok) {
+      throw new Error(`No se pudo obtener el perfil de Spotify (HTTP ${meResponse.status}).`);
+    }
     const me = (await meResponse.json()) as SpotifyMeResponse;
     const avatarUrl =
-      me.images.length > 0
-        ? me.images.reduce((best, image) => ((image.width ?? 0) > (best.width ?? 0) ? image : best))
-            .url
-        : null;
+      [...(me.images ?? [])].sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url ?? null;
 
     // Spotify may not return a new refresh token if the account was already authorized:
     // keep the previously stored one in that case.
@@ -94,7 +104,7 @@ export const exchangeSpotifyCodeFn = createServerFn({ method: "POST" })
         spotify_user_id: me.id,
         display_name: me.display_name,
         avatar_url: avatarUrl,
-        country: me.country,
+        country: me.country ?? null,
         refresh_token: refreshToken,
         updated_at: new Date().toISOString(),
       },
@@ -103,6 +113,12 @@ export const exchangeSpotifyCodeFn = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true } as const;
   });
+
+// El Client ID es público (viaja en la URL de autorización). Servirlo desde aquí
+// permite configurar una sola variable en vez de dos.
+export const spotifyClientIdFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => ({ clientId: process.env["SPOTIFY_CLIENT_ID"] ?? "" }));
 
 export const spotifyStatusFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

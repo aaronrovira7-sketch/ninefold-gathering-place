@@ -61,10 +61,13 @@ export function buildSpotifyAuthorizeUrl(options: {
   return `${SPOTIFY_AUTHORIZE_URL}?${params.toString()}`;
 }
 
-export async function startSpotifyConnect(): Promise<void> {
-  const clientId = (import.meta.env["VITE_SPOTIFY_CLIENT_ID"] as string | undefined) ?? "";
+export async function startSpotifyConnect(clientId: string): Promise<void> {
   if (!clientId) {
-    throw new Error("Spotify no está configurado (falta VITE_SPOTIFY_CLIENT_ID).");
+    throw new Error("Spotify no está configurado (falta SPOTIFY_CLIENT_ID).");
+  }
+  // Spotify no se deja cargar dentro de un iframe (p. ej. la vista previa de Lovable).
+  if (window.self !== window.top) {
+    throw new Error("Abre la web en su propia pestaña para conectar Spotify.");
   }
   const { verifier, challenge } = await createPkcePair();
   const state = randomState();

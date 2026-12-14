@@ -14,7 +14,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { passwordIssue } from "@/lib/network";
 import { startSpotifyConnect } from "@/lib/spotify";
-import { spotifyDisconnectFn, spotifyStatusFn } from "@/lib/spotify.functions";
+import { spotifyClientIdFn, spotifyDisconnectFn, spotifyStatusFn } from "@/lib/spotify.functions";
 import { useNetwork, SectionTitle, Avatar } from "./shell";
 import { uploadImage } from "./wall";
 import { appIsInstalled, installPromptAvailable, requestAppInstall } from "@/lib/install-app";
@@ -392,7 +392,11 @@ export function SettingsPage() {
 function SpotifyCard({ onError }: { onError: (message: string) => void }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
-  const { data: spotify } = useQuery({
+  const {
+    data: spotify,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["spotify-account"],
     queryFn: () => spotifyStatusFn(),
   });
@@ -401,7 +405,8 @@ function SpotifyCard({ onError }: { onError: (message: string) => void }) {
     setBusy(true);
     onError("");
     try {
-      await startSpotifyConnect();
+      const { clientId } = await spotifyClientIdFn();
+      await startSpotifyConnect(clientId);
     } catch (err) {
       onError(err instanceof Error ? err.message : "No se pudo iniciar la conexión con Spotify.");
       setBusy(false);
@@ -427,7 +432,11 @@ function SpotifyCard({ onError }: { onError: (message: string) => void }) {
       <p className="settings-description">
         Conecta tu cuenta de Spotify para vincular tu perfil musical con la red.
       </p>
-      {spotify === undefined ? (
+      {isError ? (
+        <button type="button" className="text-button" onClick={() => refetch()}>
+          No se pudo cargar Spotify. Reintentar
+        </button>
+      ) : spotify === undefined ? (
         <p className="settings-description">Cargando estado de Spotify…</p>
       ) : spotify.connected ? (
         <>
