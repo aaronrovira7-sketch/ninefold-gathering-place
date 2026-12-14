@@ -399,10 +399,12 @@ function SpotifyCard({ onError }: { onError: (message: string) => void }) {
   const {
     data: spotify,
     isError,
+    error: statusError,
     refetch,
   } = useQuery({
     queryKey: ["spotify-account"],
     queryFn: () => spotifyStatusFn(),
+    retry: false,
   });
 
   async function connect() {
@@ -449,9 +451,14 @@ function SpotifyCard({ onError }: { onError: (message: string) => void }) {
         Conecta tu cuenta de Spotify para vincular tu perfil musical con la red.
       </p>
       {isError ? (
-        <button type="button" className="text-button" onClick={() => refetch()}>
-          No se pudo cargar Spotify. Reintentar
-        </button>
+        <>
+          <p className="settings-description" role="alert">
+            No se pudo cargar Spotify: {statusError?.message}
+          </p>
+          <button type="button" className="text-button" onClick={() => refetch()}>
+            Reintentar
+          </button>
+        </>
       ) : spotify === undefined ? (
         <p className="settings-description">Cargando estado de Spotify…</p>
       ) : spotify.connected ? (

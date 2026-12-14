@@ -9247,3 +9247,165 @@ input[type="checkbox"] {
   margin: 0;
   padding: 16px;
 }
+
+/* ===== Interfaz de red social ===== */
+.network-app.halftone-theme {
+  --halftone-field: linear-gradient(transparent, transparent);
+}
+.network-app .main-content {
+  max-width: 1080px;
+  width: 100%;
+  margin-inline: auto;
+}
+.network-app .panel,
+.network-app .post-card,
+.network-app .composer {
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.network-app .primary-button,
+.network-app .secondary-button {
+  border-radius: 999px;
+}
+.network-app .avatar,
+.network-app .avatar img {
+  border-radius: 50%;
+}
+.social-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+.social-feed,
+.social-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.social-feed > *,
+.social-rail > * {
+  margin: 0;
+  min-width: 0;
+}
+.social-stories {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  list-style: none;
+  padding: 14px 16px;
+}
+.social-stories li {
+  flex: none;
+}
+.social-stories button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 66px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.social-stories button > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social-ring {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+}
+.social-ring[data-online] {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(#e5484d, #f5c451, #30a46c, #e5484d) border-box;
+}
+.social-ring .avatar {
+  width: 48px;
+  height: 48px;
+}
+.social-rail .spotify-now ul {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 1100px) {
+  .social-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 1101px) {
+  .network-app.halftone-theme .sidebar {
+    width: 232px;
+    align-items: stretch;
+    padding: 20px 14px;
+  }
+  .network-app.halftone-theme .sidebar-logo {
+    display: block;
+    width: auto;
+    font-size: 20px;
+  }
+  .network-app.halftone-theme .sidebar-logo span {
+    display: inline;
+  }
+  .network-app.halftone-theme .nav-link {
+    display: flex;
+    justify-content: flex-start;
+    gap: 14px;
+    width: 100%;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 14px;
+  }
+  .network-app.halftone-theme .nav-link > span:not(.nav-number) {
+    display: inline;
+  }
+  .network-app.halftone-theme .main-container {
+    margin-left: 232px;
+  }
+}
+.social-rail .vacation-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.social-rail .vacation-message h2 {
+  font-size: 24px;
+  line-height: 1.15;
+}
+.social-rail .vacation-clock {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.social-rail .vacation-days .vacation-number {
+  font-size: 48px;
+}
+.social-rail .spotify-now {
+  padding: 16px;
+}
+.social-rail .spotify-now header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.social-rail .spotify-now h2 {
+  font-size: 20px;
+}
+.social-rail .spotify-now ul,
+.social-rail .spotify-now-empty {
+  padding: 12px 0 0;
+}
+.social-rail .dump-promo h2 {
+  font-size: 56px;
+}
