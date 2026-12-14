@@ -14,6 +14,7 @@ import { useNetwork, Avatar, StreakBadge, Empty, openMemberProfile } from "./she
 import { Composer, PostCard } from "./wall";
 import { VacationCountdown } from "./vacation-countdown";
 import { SongNotes } from "./song-notes";
+import { SpotifyNow } from "./spotify-now";
 
 type NetworkSnapshot = ReturnType<typeof useNetwork>;
 
@@ -66,6 +67,7 @@ function HomeFeed({
 
   return (
     <div className="home-main-stack">
+      <SpotifyNow />
       <SongNotes />
       <section className="home-transmissions" aria-labelledby="home-transmissions-title">
         <header className="home-module-heading">
@@ -195,6 +197,7 @@ export function HalftoneHome() {
 
   return (
     <div className="halftone-home">
+      <SpotifyNow />
       <SongNotes />
       <DumpStreakBanner />
       <MobileQuickStrip />

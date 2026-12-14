@@ -14,6 +14,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { passwordIssue } from "@/lib/network";
 import { startSpotifyConnect } from "@/lib/spotify";
+import { asPreferences, SPOTIFY_LIVE_KEY, SPOTIFY_NOW_KEY } from "@/lib/spotify-now";
 import { spotifyClientIdFn, spotifyDisconnectFn, spotifyStatusFn } from "@/lib/spotify.functions";
 import { useNetwork, SectionTitle, Avatar } from "./shell";
 import { uploadImage } from "./wall";
@@ -391,6 +392,9 @@ export function SettingsPage() {
 
 function SpotifyCard({ onError }: { onError: (message: string) => void }) {
   const qc = useQueryClient();
+  const n = useNetwork();
+  const preferences = asPreferences(n.profiles.find((p) => p.id === n.user.id)?.preferences);
+  const live = preferences[SPOTIFY_LIVE_KEY] === true;
   const [busy, setBusy] = useState(false);
   const {
     data: spotify,
@@ -413,10 +417,22 @@ function SpotifyCard({ onError }: { onError: (message: string) => void }) {
     }
   }
 
+  async function setLive(value: boolean) {
+    const next: typeof preferences = { ...preferences, [SPOTIFY_LIVE_KEY]: value };
+    if (!value) delete next[SPOTIFY_NOW_KEY];
+    const { error } = await supabase
+      .from("profiles")
+      .update({ preferences: next })
+      .eq("id", n.user.id);
+    if (error) throw new Error(error.message);
+    await qc.invalidateQueries({ queryKey: ["network"] });
+  }
+
   async function disconnect() {
     setBusy(true);
     onError("");
     try {
+      await setLive(false);
       await spotifyDisconnectFn();
       await qc.invalidateQueries({ queryKey: ["spotify-account"] });
     } catch (err) {
@@ -457,6 +473,17 @@ function SpotifyCard({ onError }: { onError: (message: string) => void }) {
               <span>Conectado{spotify.country ? ` · ${spotify.country}` : ""}</span>
             </div>
           </div>
+          <label>
+            <input
+              type="checkbox"
+              checked={live}
+              onChange={(event) => {
+                onError("");
+                setLive(event.target.checked).catch((err: Error) => onError(err.message));
+              }}
+            />{" "}
+            Mostrar al círculo lo que estoy escuchando
+          </label>
           <button type="button" className="text-button danger" disabled={busy} onClick={disconnect}>
             <LogOut size={14} /> DESCONECTAR SPOTIFY
           </button>

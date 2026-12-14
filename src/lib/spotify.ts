@@ -1,6 +1,10 @@
 const SPOTIFY_AUTHORIZE_URL = "https://accounts.spotify.com/authorize";
 
-export const SPOTIFY_SCOPES = ["user-read-private", "user-read-email"] as const;
+export const SPOTIFY_SCOPES = [
+  "user-read-private",
+  "user-read-email",
+  "user-read-currently-playing",
+] as const;
 
 export const SPOTIFY_VERIFIER_KEY = "spotify-pkce-verifier";
 export const SPOTIFY_STATE_KEY = "spotify-pkce-state";

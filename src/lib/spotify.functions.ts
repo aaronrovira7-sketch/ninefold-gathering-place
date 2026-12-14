@@ -1,9 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  asPreferences,
+  SPOTIFY_LIVE_KEY,
+  SPOTIFY_NOW_KEY,
+  toNowPlaying,
+  type NowPlaying,
+} from "./spotify-now";
 
 const SPOTIFY_TOKEN_URL = "https://accounts.spotify.com/api/token";
 const SPOTIFY_ME_URL = "https://api.spotify.com/v1/me";
+const SPOTIFY_PLAYING_URL = "https://api.spotify.com/v1/me/player/currently-playing";
+
+// Evita renovar el token en cada consulta. Vive lo que viva la instancia del servidor.
+const accessTokens = new Map<string, { token: string; expiresAt: number }>();
 
 const spotifyProfileSchema = z.object({
   connected: z.boolean(),
@@ -111,6 +122,7 @@ export const exchangeSpotifyCodeFn = createServerFn({ method: "POST" })
       { onConflict: "user_id" },
     );
     if (error) throw new Error(error.message);
+    accessTokens.delete(context.userId);
     return { ok: true } as const;
   });
 
@@ -146,5 +158,81 @@ export const spotifyDisconnectFn = createServerFn({ method: "POST" })
       .delete()
       .eq("user_id", context.userId);
     if (error) throw new Error(error.message);
+    accessTokens.delete(context.userId);
     return { ok: true } as const;
+  });
+
+export const spotifyNowFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+
+    let access = accessTokens.get(userId);
+    if (!access || access.expiresAt < Date.now()) {
+      const { data: account, error } = await supabase
+        .from("spotify_accounts")
+        .select("refresh_token")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!account) return { retryAfter: 600 };
+
+      const response = await fetch(SPOTIFY_TOKEN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          grant_type: "refresh_token",
+          refresh_token: account.refresh_token,
+          client_id: process.env["SPOTIFY_CLIENT_ID"] ?? "",
+        }),
+      });
+      if (!response.ok) throw new Error("La sesión de Spotify ha caducado. Vuelve a conectar.");
+      const token = (await response.json()) as SpotifyTokenResponse;
+      access = {
+        token: token.access_token,
+        expiresAt: Date.now() + (token.expires_in - 60) * 1000,
+      };
+      accessTokens.set(userId, access);
+
+      // Con PKCE Spotify puede rotar el refresh token: si no se guarda, la conexión muere.
+      if (token.refresh_token) {
+        const { error: saveError } = await supabase
+          .from("spotify_accounts")
+          .update({ refresh_token: token.refresh_token, updated_at: new Date().toISOString() })
+          .eq("user_id", userId);
+        if (saveError) throw new Error(saveError.message);
+      }
+    }
+
+    const response = await fetch(SPOTIFY_PLAYING_URL, {
+      headers: { Authorization: `Bearer ${access.token}` },
+    });
+    if (response.status === 429) {
+      return { retryAfter: Number(response.headers.get("retry-after")) || 300 };
+    }
+    if (response.status === 401) accessTokens.delete(userId);
+    // 204 significa que no suena nada.
+    if (!response.ok) throw new Error(`Spotify respondió HTTP ${response.status}`);
+    const song: NowPlaying | null =
+      response.status === 204 ? null : toNowPlaying(await response.json());
+
+    // Se relee justo antes de escribir para no pisar otras preferencias.
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("preferences")
+      .eq("id", userId)
+      .single();
+    if (error) throw new Error(error.message);
+    const preferences = asPreferences(profile.preferences);
+    if (preferences[SPOTIFY_LIVE_KEY] !== true) return { retryAfter: 0 };
+    if (!song && !preferences[SPOTIFY_NOW_KEY]) return { retryAfter: 0 };
+    const next = { ...preferences };
+    if (song) next[SPOTIFY_NOW_KEY] = song;
+    else delete next[SPOTIFY_NOW_KEY];
+    const { error: saveError } = await supabase
+      .from("profiles")
+      .update({ preferences: next })
+      .eq("id", userId);
+    if (saveError) throw new Error(saveError.message);
+    return { retryAfter: 0 };
   });

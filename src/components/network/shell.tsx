@@ -23,6 +23,7 @@ import {
   Flame,
   ClipboardList,
 } from "lucide-react";
+import { useSpotifyPublisher } from "./spotify-now";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
 import {
@@ -148,6 +149,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       .update({ preferences: { ...prefRecord, navidad: nextNavidad } })
       .eq("id", n.user.id);
   }
+  useSpotifyPublisher(prefRecord["spotify_live"] === true);
   const showPresence = Boolean(
     preferences &&
     typeof preferences === "object" &&
@@ -205,6 +207,11 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "conversations" },
         (p) => applyToNetwork("conversations", p.new as NetworkRow),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "profiles" },
+        (p) => applyToNetwork("profiles", p.new as NetworkRow),
       )
       .on(
         "postgres_changes",
