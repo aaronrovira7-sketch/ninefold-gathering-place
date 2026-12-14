@@ -383,14 +383,16 @@ export function SettingsPage() {
               <LogOut size={14} /> CERRAR TODAS LAS SESIONES
             </button>
           </section>
-          <SpotifyCard onError={setError} />
+          <SpotifyCard />
         </div>
       </div>
     </>
   );
 }
 
-function SpotifyCard({ onError }: { onError: (message: string) => void }) {
+function SpotifyCard() {
+  // El error se pinta en la propia tarjeta: arriba de la página no se veía.
+  const [cardError, onError] = useState("");
   const qc = useQueryClient();
   const n = useNetwork();
   const preferences = asPreferences(n.profiles.find((p) => p.id === n.user.id)?.preferences);
@@ -504,6 +506,11 @@ function SpotifyCard({ onError }: { onError: (message: string) => void }) {
         >
           <Music2 size={15} /> CONECTAR CON SPOTIFY
         </button>
+      )}
+      {cardError && (
+        <p className="form-error" role="alert">
+          {cardError}
+        </p>
       )}
     </section>
   );
