@@ -128,7 +128,6 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
     } catch {
       // Ignore storage errors
     }
-    let debounce: ReturnType<typeof setTimeout> | undefined;
     const c = supabase
       .channel(`chat-${active}-${crypto.randomUUID()}`)
       .on(
@@ -139,12 +138,13 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
           table: "messages",
           filter: `conversation_id=eq.${active}`,
         },
-        () => {
-          clearTimeout(debounce);
-          debounce = setTimeout(() => {
-            qc.invalidateQueries({ queryKey: ["messages", active] });
-            qc.invalidateQueries({ queryKey: ["message-extra", active] });
-          }, 100);
+        (payload) => {
+          const row = payload.new as (typeof messages.data)[number];
+          qc.setQueryData(["messages", active], (previous: typeof messages.data) => {
+            if (previous === undefined) return previous;
+            if (previous.some((message) => message.id === row.id)) return previous;
+            return [...previous, row];
+          });
         },
       )
       .on(
@@ -155,9 +155,11 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
           table: "messages",
           filter: `conversation_id=eq.${active}`,
         },
-        () => {
-          qc.invalidateQueries({ queryKey: ["messages", active] });
-          qc.invalidateQueries({ queryKey: ["message-extra", active] });
+        (payload) => {
+          const row = payload.new as (typeof messages.data)[number];
+          qc.setQueryData(["messages", active], (previous: typeof messages.data) =>
+            previous?.map((message) => (message.id === row.id ? row : message)),
+          );
         },
       )
       .on(
@@ -173,7 +175,6 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
       .eq("conversation_id", active)
       .then(() => {});
     return () => {
-      clearTimeout(debounce);
       supabase.removeChannel(c);
     };
   }, [active, joined, qc, n.user.id]);

@@ -23,7 +23,7 @@ import {
   Flame,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { networkQuery } from "@/lib/network-data";
+import { networkQuery, type NetworkData } from "@/lib/network-data";
 import {
   formatPushBody,
   notificationDestination,
@@ -164,28 +164,60 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
-    let debounce: ReturnType<typeof setTimeout> | undefined;
-    const refresh = () => {
-      clearTimeout(debounce);
-      debounce = setTimeout(() => qc.invalidateQueries({ queryKey: ["network"] }), 200);
-    };
+    type NetworkRow = Record<string, unknown> & { id: string };
+    const mergeList = <T extends { id: string }>(list: T[], row: T, limit: number) =>
+      [row, ...list.filter((item) => item.id !== row.id)].slice(0, limit);
+    const applyToNetwork = (table: keyof NetworkData, row: NetworkRow) =>
+      qc.setQueryData(["network"], (previous: NetworkData | undefined) => {
+        if (!previous) return previous;
+        const list = previous[table] as unknown;
+        if (!Array.isArray(list)) return previous;
+        return {
+          ...previous,
+          [table]: mergeList(list as Array<{ id: string }>, row as unknown as { id: string }, 500),
+        };
+      });
     const channel = supabase
       .channel(`network-${n.user.id}-${crypto.randomUUID()}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, refresh)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "comments" }, refresh)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "reactions" }, refresh)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "posts" }, refresh)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "polls" }, refresh)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "polls" }, refresh)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "posts" },
+        (p) => applyToNetwork("posts", p.new as NetworkRow),
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "comments" },
+        (p) => applyToNetwork("comments", p.new as NetworkRow),
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "reactions" },
+        (p) => applyToNetwork("reactions", p.new as NetworkRow),
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "polls" },
+        (p) => applyToNetwork("polls", p.new as NetworkRow),
+      )
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "conversations" },
-        refresh,
+        (p) => applyToNetwork("conversations", p.new as NetworkRow),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "posts" },
+        (p) => applyToNetwork("posts", p.new as NetworkRow),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "polls" },
+        (p) => applyToNetwork("polls", p.new as NetworkRow),
       )
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "conversations" },
-        refresh,
+        (p) => applyToNetwork("conversations", p.new as NetworkRow),
       )
       .on(
         "postgres_changes",
@@ -195,9 +227,13 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           table: "conversation_members",
           filter: `user_id=eq.${n.user.id}`,
         },
-        refresh,
+        (p) => applyToNetwork("membership", p.new as NetworkRow),
       )
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "poll_votes" }, refresh)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "poll_votes" },
+        (p) => applyToNetwork("votes", p.new as NetworkRow),
+      )
       .on(
         "postgres_changes",
         {
@@ -207,8 +243,8 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           filter: `user_id=eq.${n.user.id}`,
         },
         (payload) => {
-          const incoming = payload.new as (typeof n.notifications)[number];
-          qc.setQueryData(["network"], (previous: typeof n | undefined) =>
+          const incoming = payload.new as NetworkData["notifications"][number];
+          qc.setQueryData(["network"], (previous: NetworkData | undefined) =>
             previous
               ? {
                   ...previous,
@@ -239,7 +275,6 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       )
       .subscribe();
     return () => {
-      clearTimeout(debounce);
       supabase.removeChannel(channel);
     };
   }, [qc, n.user.id]);
