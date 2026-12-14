@@ -421,7 +421,7 @@ function SpotifyCard({ onError }: { onError: (message: string) => void }) {
   }
 
   return (
-    <section className="panel settings-card">
+    <section className="panel settings-card spotify-card">
       <h2>06 / SPOTIFY</h2>
       <Music2 size={28} />
       <p className="settings-description">
@@ -431,9 +431,23 @@ function SpotifyCard({ onError }: { onError: (message: string) => void }) {
         <p className="settings-description">Cargando estado de Spotify…</p>
       ) : spotify.connected ? (
         <>
-          <p className="success-message" role="status">
-            <Check size={15} /> Conectado como {spotify.display_name || spotify.spotify_user_id}
-          </p>
+          <div className="spotify-profile-row" role="status">
+            {spotify.avatar_url ? (
+              <img
+                src={spotify.avatar_url}
+                alt={spotify.display_name || "Spotify"}
+                className="spotify-profile-avatar"
+              />
+            ) : (
+              <span className="spotify-profile-avatar" aria-hidden="true">
+                <Check size={18} />
+              </span>
+            )}
+            <div className="spotify-profile-meta">
+              <strong>{spotify.display_name || spotify.spotify_user_id}</strong>
+              <span>Conectado{spotify.country ? ` · ${spotify.country}` : ""}</span>
+            </div>
+          </div>
           <button type="button" className="text-button danger" disabled={busy} onClick={disconnect}>
             <LogOut size={14} /> DESCONECTAR SPOTIFY
           </button>

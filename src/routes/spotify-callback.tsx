@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, CheckCircle2, Music2, XCircle } from "lucide-react";
 import { pageHead } from "@/lib/network";
 import { exchangeSpotifyCodeFn } from "@/lib/spotify.functions";
 import { clearPkceSession, loadPkceSession } from "@/lib/spotify";
@@ -63,24 +64,32 @@ function SpotifyCallback() {
   }, []);
 
   return (
-    <section className="panel settings-card" style={{ maxWidth: 480, margin: "80px auto" }}>
-      <h2>
-        {status === "success"
-          ? "SPOTIFY CONECTADO"
-          : status === "error"
-            ? "ERROR DE SPOTIFY"
-            : "SPOTIFY"}
-      </h2>
-      <p className="settings-description" role="status">
-        {message}
-      </p>
-      <button
-        type="button"
-        className="secondary-button compact"
-        onClick={() => window.location.assign("/settings")}
-      >
-        VOLVER A AJUSTES
-      </button>
-    </section>
+    <main className="spotify-callback-wrap">
+      <section className="panel settings-card spotify-callback-card">
+        <Music2 size={28} />
+        <h2>
+          {status === "success"
+            ? "SPOTIFY CONECTADO"
+            : status === "error"
+              ? "ERROR DE SPOTIFY"
+              : "SPOTIFY"}
+        </h2>
+        <p className="settings-description" role="status">
+          {status === "success" ? (
+            <CheckCircle2 size={15} />
+          ) : status === "error" ? (
+            <XCircle size={15} />
+          ) : null}
+          {message}
+        </p>
+        <button
+          type="button"
+          className="secondary-button compact"
+          onClick={() => window.location.assign("/settings")}
+        >
+          <ArrowLeft size={14} /> VOLVER A AJUSTES
+        </button>
+      </section>
+    </main>
   );
 }
