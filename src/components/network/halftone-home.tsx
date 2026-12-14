@@ -62,6 +62,24 @@ export function HalftoneHome() {
 
   return (
     <div className="halftone-home social-home">
+      <aside className="social-profile panel" aria-label="Tu perfil">
+        <div className="social-profile-cover" aria-hidden="true" />
+        <Avatar profile={me} size="large" />
+        <h2>{me?.display_name || me?.username}</h2>
+        <p>@{me?.username}</p>
+        {me?.status && <p className="social-profile-status">{me.status}</p>}
+        <dl>
+          <div>
+            <dt>Publicaciones</dt>
+            <dd>{posts.filter((post) => post.author_id === network.user.id).length}</dd>
+          </div>
+          <div>
+            <dt>Racha DUMP.</dt>
+            <dd>{network.streaks[network.user.id] ?? 0}</dd>
+          </div>
+        </dl>
+        <Link to="/settings">Editar perfil</Link>
+      </aside>
       <div className="social-feed">
         <Stories network={network} />
         <DumpStreakBanner />

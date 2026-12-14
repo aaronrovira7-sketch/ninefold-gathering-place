@@ -9409,3 +9409,238 @@ input[type="checkbox"] {
 .social-rail .dump-promo h2 {
   font-size: 56px;
 }
+
+/* ===== Escritorio premium ===== */
+.social-profile {
+  display: none;
+}
+@media (min-width: 1101px) {
+  .network-app.halftone-theme {
+    --gold: oklch(0.82 0.1 85);
+    --premium-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  }
+  .network-app.halftone-theme:not(.halftone-light):not(.contrast-theme) {
+    --background: oklch(0.14 0.012 280);
+    --card: oklch(0.19 0.014 280);
+    --secondary: oklch(0.25 0.018 280);
+    --input: oklch(0.23 0.016 280);
+    --foreground: oklch(0.95 0.012 85);
+    --muted-foreground: oklch(0.72 0.02 85);
+    --primary: var(--gold);
+    --primary-foreground: oklch(0.18 0.02 85);
+    --ring: var(--gold);
+    --border: oklch(0.82 0.1 85 / 0.16);
+  }
+  .network-app.halftone-theme.navidad-theme:not(.halftone-light):not(.contrast-theme) {
+    --background: oklch(0.15 0.028 165);
+    --card: oklch(0.2 0.032 165);
+    --secondary: oklch(0.26 0.04 165);
+    --input: oklch(0.24 0.035 165);
+    --halftone-orange: var(--gold);
+    --halftone-cyan: var(--gold);
+    --halftone-pink: oklch(0.66 0.17 22);
+  }
+  .network-app.halftone-theme.halftone-light {
+    --primary: oklch(0.47 0.09 75);
+    --gold: oklch(0.66 0.11 80);
+  }
+  .network-app.halftone-theme .main-container {
+    margin-left: 0;
+    background:
+      radial-gradient(
+        900px 500px at 50% -100px,
+        color-mix(in oklch, var(--gold) 13%, transparent),
+        transparent
+      ),
+      var(--background);
+    background-attachment: fixed;
+  }
+
+  /* Menú flotante inferior */
+  .network-app.halftone-theme .sidebar {
+    position: fixed;
+    inset: auto auto 18px 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    flex-direction: row;
+    align-items: center;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    height: auto;
+    min-height: 0;
+    padding: 8px;
+    overflow: visible;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--card) 82%, transparent);
+    backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+  }
+  .network-app.halftone-theme .sidebar > :not(nav) {
+    display: none;
+  }
+  .network-app.halftone-theme .sidebar nav {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    margin: 0;
+  }
+  .network-app.halftone-theme .nav-link {
+    position: relative;
+    justify-content: center;
+    width: auto;
+    height: 44px;
+    margin: 0;
+    padding: 0 14px;
+    gap: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .network-app.halftone-theme .nav-link.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-radius: 999px;
+  }
+  .network-app.halftone-theme .topbar {
+    padding-inline: 40px;
+    background: color-mix(in oklch, var(--background) 78%, transparent);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .network-app.halftone-theme .breadcrumb {
+    font-family: var(--premium-serif);
+    font-size: 24px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .network-app.halftone-theme .breadcrumb > * {
+    display: none;
+  }
+  .network-app.halftone-theme .breadcrumb::before {
+    content: "Helvetica";
+    color: var(--gold);
+    font-style: italic;
+  }
+  .network-app.halftone-theme .main-content {
+    max-width: 1360px;
+    padding: 36px 32px 120px;
+  }
+  .network-app.halftone-theme .main-footer {
+    padding-bottom: 100px;
+  }
+  .network-app h1,
+  .network-app h2 {
+    font-family: var(--premium-serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .network-app .panel,
+  .network-app .post-card,
+  .network-app .composer {
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.22);
+  }
+  .network-app.navidad-theme .post-card::before,
+  .network-app.navidad-theme .composer::before,
+  .network-app.navidad-theme .song-notes::before,
+  .network-app.navidad-theme .vacation-card::before,
+  .network-app.navidad-theme .home-apuntes::before,
+  .network-app.navidad-theme .dump-promo::before {
+    top: -1px;
+    left: 32px;
+    right: 32px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  /* Tres columnas */
+  .social-home {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .social-stories {
+    justify-content: space-between;
+  }
+}
+@media (min-width: 1280px) {
+  .social-home {
+    grid-template-columns: 250px minmax(0, 1fr) 320px;
+  }
+  .social-profile {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    position: sticky;
+    top: 100px;
+    padding: 0 20px 22px;
+    overflow: hidden;
+    text-align: center;
+  }
+  .social-profile-cover {
+    width: calc(100% + 40px);
+    height: 92px;
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--gold) 70%, var(--card)),
+      var(--card) 75%
+    );
+  }
+  .social-profile .avatar {
+    width: 84px;
+    height: 84px;
+    margin-top: -46px;
+    border: 3px solid var(--card);
+    outline: 1px solid var(--gold);
+  }
+  .social-profile h2 {
+    margin: 8px 0 0;
+    font-size: 24px;
+  }
+  .social-profile p {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 13px;
+  }
+  .social-profile dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    margin: 14px 0;
+    padding: 14px 0;
+    border-block: 1px solid var(--border);
+  }
+  .social-profile dl div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .social-profile dt {
+    color: var(--muted-foreground);
+    font-size: 11px;
+  }
+  .social-profile dd {
+    margin: 0;
+    color: var(--gold);
+    font-family: var(--premium-serif);
+    font-size: 28px;
+  }
+  .social-profile a {
+    color: inherit;
+    font-size: 13px;
+  }
+}
+@media (min-width: 1101px) {
+  .network-app.halftone-theme .sidebar .nav-link > svg {
+    position: static;
+    flex: none;
+    margin: 0;
+    color: inherit;
+    opacity: 1;
+    transform: none;
+  }
+  .network-app.navidad-theme .vacation-card,
+  .network-app.navidad-theme .dump-promo {
+    border-top: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.22);
+  }
+}
