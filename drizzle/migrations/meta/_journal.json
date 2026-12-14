@@ -64,6 +64,13 @@
       "when": 1797327000000,
       "tag": "0008_spotify_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797327001000,
+      "tag": "0009_absences",
+      "breakpoints": true
     }
   ]
 }

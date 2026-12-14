@@ -1,5 +1,7 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
-import { CalendarDays, Clock3, Eye, ShieldCheck, Users } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CalendarDays, Clock3, ShieldCheck, Trash2, Users } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { SectionTitle, useNetwork } from "./shell";
 
 const SUBJECTS = [
@@ -66,6 +68,18 @@ const controlStyle: CSSProperties = {
   fontSize: 14,
 };
 
+const listStyle: CSSProperties = { listStyle: "none", margin: 0, padding: 0 };
+
+const rowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: 12,
+  padding: "10px 0",
+  borderTop: "1px solid var(--border)",
+  fontSize: 13,
+};
+
 function localDateValue() {
   const date = new Date();
   const year = date.getFullYear();
@@ -84,16 +98,69 @@ function normalizeMember(value: string) {
 
 export function AusenciasPage() {
   const network = useNetwork();
-  const profile = network.profiles.find((item) => item.id === network.user.id);
+  const qc = useQueryClient();
+  const isModerator = network.roles.some(
+    (role) => role.user_id === network.user.id && role.role === "moderator",
+  );
+  const [memberId, setMemberId] = useState(network.user.id);
+  const profile = network.profiles.find((item) => item.id === memberId);
   const username = profile?.username ?? "";
-  const displayName = profile?.display_name || profile?.username || "Tu perfil";
+  const nameOf = (id: string) => {
+    const found = network.profiles.find((item) => item.id === id);
+    return found?.display_name || found?.username || "Alguien";
+  };
   const ipeIsConvalidated = IPE_EXEMPT_USERNAMES.has(normalizeMember(username));
   const [subject, setSubject] = useState<string>(SUBJECTS[0].name);
   const [date, setDate] = useState(localDateValue);
 
-  function keepPreviewOnly(event: FormEvent<HTMLFormElement>) {
+  const subjectBlocked = subject === "IPE" && ipeIsConvalidated;
+
+  const absences = useQuery({
+    queryKey: ["absences"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("absences")
+        .select("*")
+        .order("day", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    refetchInterval: 30_000,
+  });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["absences"] });
+
+  const add = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("absences")
+        .insert({ member_id: memberId, subject, day: date });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("absences").delete().eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: refresh,
+  });
+
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!subjectBlocked && date) add.mutate();
   }
+
+  const rows = absences.data ?? [];
+  const totals = network.profiles
+    .map((item) => ({
+      id: item.id,
+      total: rows.filter((row) => row.member_id === item.id).length,
+    }))
+    .sort((a, b) => b.total - a.total);
+  const levelFor = (total: number) =>
+    [...THRESHOLDS].reverse().find((threshold) => total >= threshold.total)?.level;
 
   return (
     <div className="ausencias-page" style={{ minWidth: 0 }}>
@@ -101,29 +168,6 @@ export function AusenciasPage() {
         title="AUSENCIAS."
         description="SEGUNDA EVALUACIÓN · Cada falta cuenta como una hora."
       />
-
-      <div
-        className="panel"
-        role="note"
-        style={{
-          ...panelStyle,
-          display: "flex",
-          alignItems: "flex-start",
-          gap: 13,
-          marginBottom: 22,
-          borderColor: "color-mix(in oklch, var(--primary) 34%, var(--border))",
-          background: "color-mix(in oklch, var(--primary) 5%, var(--card))",
-        }}
-      >
-        <Eye size={19} aria-hidden="true" style={{ flex: "0 0 auto", color: "var(--primary)" }} />
-        <div style={{ display: "grid", gap: 4 }}>
-          <strong style={{ fontSize: 13 }}>Vista previa del registro</strong>
-          <span style={{ color: "var(--muted-foreground)", fontSize: 12, lineHeight: 1.55 }}>
-            El formulario aún no guarda ni comparte faltas. Cuando se active, una ausencia será
-            visible para Helvetica.
-          </span>
-        </div>
-      </div>
 
       <section aria-labelledby="ausencias-umbrales-title" style={{ marginBottom: 26 }}>
         <div
@@ -295,7 +339,7 @@ export function AusenciasPage() {
       <section aria-labelledby="ausencias-form-title">
         <form
           className="panel"
-          onSubmit={keepPreviewOnly}
+          onSubmit={submit}
           style={{ ...panelStyle, borderTop: "3px solid var(--primary)" }}
         >
           <header
@@ -322,7 +366,7 @@ export function AusenciasPage() {
                 Apuntar una ausencia
               </h2>
               <p style={{ margin: "6px 0 0", color: "var(--muted-foreground)", fontSize: 12 }}>
-                Para {displayName}
+                La verá todo el círculo, con tu nombre.
               </p>
             </div>
             <CalendarDays size={21} aria-hidden="true" style={{ color: "var(--primary)" }} />
@@ -335,6 +379,20 @@ export function AusenciasPage() {
               gap: 14,
             }}
           >
+            <label style={labelStyle}>
+              QUIÉN HA FALTADO
+              <select
+                value={memberId}
+                onChange={(event) => setMemberId(event.target.value)}
+                style={controlStyle}
+              >
+                {network.profiles.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {nameOf(item.id)}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label style={labelStyle}>
               ASIGNATURA
               <select
@@ -350,7 +408,7 @@ export function AusenciasPage() {
                     disabled={item.name === "IPE" && ipeIsConvalidated}
                   >
                     {item.name}
-                    {item.name === "IPE" && ipeIsConvalidated ? " · convalidada para ti" : ""}
+                    {item.name === "IPE" && ipeIsConvalidated ? " · convalidada" : ""}
                   </option>
                 ))}
               </select>
@@ -360,6 +418,8 @@ export function AusenciasPage() {
               <input
                 type="date"
                 value={date}
+                max={localDateValue()}
+                required
                 onChange={(event) => setDate(event.target.value)}
                 style={controlStyle}
                 aria-label="Fecha de la ausencia"
@@ -400,7 +460,7 @@ export function AusenciasPage() {
               }}
             >
               <ShieldCheck size={15} aria-hidden="true" style={{ color: "var(--primary)" }} />
-              Tu IPE está convalidada y no se puede seleccionar.
+              Tiene IPE convalidada: ahí no se le pueden apuntar faltas.
             </p>
           )}
 
@@ -416,30 +476,83 @@ export function AusenciasPage() {
               borderTop: "1px solid var(--border)",
             }}
           >
-            <span
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 7,
-                color: "var(--muted-foreground)",
-                fontSize: 11,
-              }}
-            >
-              <Eye size={15} aria-hidden="true" />
-              Este formulario es visual; todavía no registra datos.
+            <span role="status" style={{ fontSize: 11 }}>
+              {add.isError
+                ? `No se pudo guardar: ${add.error.message}`
+                : add.isSuccess
+                  ? "Apuntada."
+                  : ""}
             </span>
             <button
               className="primary-button compact"
-              type="button"
-              disabled
-              aria-disabled="true"
-              style={{ opacity: 0.55, cursor: "not-allowed" }}
+              type="submit"
+              disabled={add.isPending || subjectBlocked}
             >
-              APUNTAR AUSENCIA
+              {add.isPending ? "APUNTANDO…" : "APUNTAR AUSENCIA"}
             </button>
           </footer>
         </form>
       </section>
+
+      <section aria-labelledby="ausencias-marcador-title" style={{ marginTop: 26 }}>
+        <div className="panel" style={panelStyle}>
+          <h2 id="ausencias-marcador-title" style={{ margin: "0 0 12px", fontSize: 20 }}>
+            Marcador
+          </h2>
+          {absences.isError ? (
+            <p role="alert">No se pudo cargar el registro: {absences.error.message}</p>
+          ) : absences.isPending ? (
+            <p>Cargando…</p>
+          ) : (
+            <ul style={listStyle}>
+              {totals.map(({ id, total }) => (
+                <li key={id} style={rowStyle}>
+                  <span>{nameOf(id)}</span>
+                  <span>
+                    {total} h{levelFor(total) ? ` · Puteada ${levelFor(total)!.toLowerCase()}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {rows.length > 0 && (
+        <section aria-labelledby="ausencias-historial-title" style={{ marginTop: 26 }}>
+          <div className="panel" style={panelStyle}>
+            <h2 id="ausencias-historial-title" style={{ margin: "0 0 12px", fontSize: 20 }}>
+              Historial
+            </h2>
+            {remove.isError && <p role="alert">No se pudo quitar: {remove.error.message}</p>}
+            <ul style={listStyle}>
+              {rows.map((row) => (
+                <li key={row.id} style={rowStyle}>
+                  <span>
+                    <strong>{nameOf(row.member_id)}</strong> · {row.subject} ·{" "}
+                    {row.day.split("-").reverse().join("/")}
+                    <small style={{ display: "block", color: "var(--muted-foreground)" }}>
+                      Apuntada por {nameOf(row.reported_by)}
+                    </small>
+                  </span>
+                  {isModerator && (
+                    <button
+                      type="button"
+                      className="text-button danger"
+                      disabled={remove.isPending}
+                      onClick={() => {
+                        if (window.confirm("¿Quitar esta falta?")) remove.mutate(row.id);
+                      }}
+                    >
+                      <Trash2 size={14} /> QUITAR
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

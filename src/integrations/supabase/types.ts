@@ -8,6 +8,33 @@ export type Database = {
   };
   public: {
     Tables: {
+      absences: {
+        Row: {
+          created_at: string;
+          day: string;
+          id: string;
+          member_id: string;
+          reported_by: string;
+          subject: string;
+        };
+        Insert: {
+          created_at?: string;
+          day: string;
+          id?: string;
+          member_id: string;
+          reported_by?: string;
+          subject: string;
+        };
+        Update: {
+          created_at?: string;
+          day?: string;
+          id?: string;
+          member_id?: string;
+          reported_by?: string;
+          subject?: string;
+        };
+        Relationships: [];
+      };
       apunte_recipients: {
         Row: {
           apunte_id: string;
