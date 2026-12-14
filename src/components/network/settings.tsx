@@ -1,16 +1,23 @@
 import { useEffect, useState, useRef } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowUpRight, ShieldCheck, Lock, LogOut, ImagePlus, Check, Smartphone } from "lucide-react";
+import {
+  ArrowUpRight,
+  ShieldCheck,
+  Lock,
+  LogOut,
+  ImagePlus,
+  Check,
+  Smartphone,
+  Music2,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { passwordIssue } from "@/lib/network";
+import { startSpotifyConnect } from "@/lib/spotify";
+import { spotifyDisconnectFn, spotifyStatusFn } from "@/lib/spotify.functions";
 import { useNetwork, SectionTitle, Avatar } from "./shell";
 import { uploadImage } from "./wall";
-import {
-  appIsInstalled,
-  installPromptAvailable,
-  requestAppInstall,
-} from "@/lib/install-app";
+import { appIsInstalled, installPromptAvailable, requestAppInstall } from "@/lib/install-app";
 export function SettingsPage() {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
@@ -315,9 +322,12 @@ export function SettingsPage() {
                 disabled={!installReady}
                 onClick={async () => {
                   const result = await requestAppInstall();
-                  if (result === "accepted") setMessage("HELVETICA se está instalando en tu dispositivo.");
+                  if (result === "accepted")
+                    setMessage("HELVETICA se está instalando en tu dispositivo.");
                   if (result === "unavailable")
-                    setMessage("En iPhone: Compartir → Añadir a pantalla de inicio. En Android: menú del navegador → Instalar aplicación.");
+                    setMessage(
+                      "En iPhone: Compartir → Añadir a pantalla de inicio. En Android: menú del navegador → Instalar aplicación.",
+                    );
                 }}
               >
                 <Smartphone size={15} />
@@ -372,8 +382,72 @@ export function SettingsPage() {
               <LogOut size={14} /> CERRAR TODAS LAS SESIONES
             </button>
           </section>
+          <SpotifyCard onError={setError} />
         </div>
       </div>
     </>
+  );
+}
+
+function SpotifyCard({ onError }: { onError: (message: string) => void }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const { data: spotify } = useQuery({
+    queryKey: ["spotify-account"],
+    queryFn: () => spotifyStatusFn(),
+  });
+
+  async function connect() {
+    setBusy(true);
+    onError("");
+    try {
+      await startSpotifyConnect();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "No se pudo iniciar la conexión con Spotify.");
+      setBusy(false);
+    }
+  }
+
+  async function disconnect() {
+    setBusy(true);
+    onError("");
+    try {
+      await spotifyDisconnectFn();
+      await qc.invalidateQueries({ queryKey: ["spotify-account"] });
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "No se pudo desconectar Spotify.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <section className="panel settings-card">
+      <h2>06 / SPOTIFY</h2>
+      <Music2 size={28} />
+      <p className="settings-description">
+        Conecta tu cuenta de Spotify para vincular tu perfil musical con la red.
+      </p>
+      {spotify === undefined ? (
+        <p className="settings-description">Cargando estado de Spotify…</p>
+      ) : spotify.connected ? (
+        <>
+          <p className="success-message" role="status">
+            <Check size={15} /> Conectado como {spotify.display_name || spotify.spotify_user_id}
+          </p>
+          <button type="button" className="text-button danger" disabled={busy} onClick={disconnect}>
+            <LogOut size={14} /> DESCONECTAR SPOTIFY
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="secondary-button compact"
+          disabled={busy}
+          onClick={connect}
+        >
+          <Music2 size={15} /> CONECTAR CON SPOTIFY
+        </button>
+      )}
+    </section>
   );
 }

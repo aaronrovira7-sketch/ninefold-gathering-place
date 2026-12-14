@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as SpotifyCallbackRouteImport } from './routes/spotify-callback'
 import { Route as AuthenticatedAfterHoursRouteImport } from './routes/_authenticated/after-hours'
 import { Route as AuthenticatedApuntesRouteImport } from './routes/_authenticated/apuntes'
 import { Route as AuthenticatedAusenciasRouteImport } from './routes/_authenticated/ausencias'
@@ -37,6 +38,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpotifyCallbackRoute = SpotifyCallbackRouteImport.update({
+  id: '/spotify-callback',
+  path: '/spotify-callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAfterHoursRoute = AuthenticatedAfterHoursRouteImport.update({
@@ -105,6 +111,7 @@ const AuthenticatedWallRoute = AuthenticatedWallRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/spotify-callback': typeof SpotifyCallbackRoute
   '/after-hours': typeof AuthenticatedAfterHoursRoute
   '/apuntes': typeof AuthenticatedApuntesRoute
   '/ausencias': typeof AuthenticatedAusenciasRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/spotify-callback': typeof SpotifyCallbackRoute
   '/after-hours': typeof AuthenticatedAfterHoursRoute
   '/apuntes': typeof AuthenticatedApuntesRoute
   '/ausencias': typeof AuthenticatedAusenciasRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/spotify-callback': typeof SpotifyCallbackRoute
   '/_authenticated/after-hours': typeof AuthenticatedAfterHoursRoute
   '/_authenticated/apuntes': typeof AuthenticatedApuntesRoute
   '/_authenticated/ausencias': typeof AuthenticatedAusenciasRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/spotify-callback'
     | '/after-hours'
     | '/apuntes'
     | '/ausencias'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/spotify-callback'
     | '/after-hours'
     | '/apuntes'
     | '/ausencias'
@@ -190,6 +201,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/spotify-callback'
     | '/_authenticated/after-hours'
     | '/_authenticated/apuntes'
     | '/_authenticated/ausencias'
@@ -208,6 +220,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  SpotifyCallbackRoute: typeof SpotifyCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/spotify-callback': {
+      id: '/spotify-callback'
+      path: '/spotify-callback'
+      fullPath: '/spotify-callback'
+      preLoaderRoute: typeof SpotifyCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/after-hours': {
@@ -357,6 +377,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  SpotifyCallbackRoute: SpotifyCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
