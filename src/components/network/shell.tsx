@@ -21,6 +21,7 @@ import {
   Snowflake,
   BookOpen,
   Flame,
+  ClipboardList,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
@@ -41,6 +42,7 @@ export const navItems = [
   { to: "/notifications", label: "NOTIFICACIONES", icon: Bell },
   { to: "/dump", label: "DUMP.", icon: Camera },
   { to: "/apuntes", label: "APUNTES", icon: BookOpen },
+  { to: "/ausencias", label: "AUSENCIAS", icon: ClipboardList },
   { to: "/settings", label: "AJUSTES", icon: Settings },
 ] as const;
 export function useNetwork() {
