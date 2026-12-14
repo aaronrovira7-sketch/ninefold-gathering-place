@@ -239,14 +239,23 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
     try {
       const image_path = file ? await uploadImage(file, active, n.user.id) : null;
       const cleanBody = text.trim();
-      const { error } = await supabase.from("messages").insert({
-        conversation_id: active,
-        user_id: n.user.id,
-        body: cleanBody,
-        image_path,
-        reply_to: reply,
-      });
+      const { data: sent, error } = await supabase
+        .from("messages")
+        .insert({
+          conversation_id: active,
+          user_id: n.user.id,
+          body: cleanBody,
+          image_path,
+          reply_to: reply,
+        })
+        .select("*")
+        .single();
       if (error) throw error;
+      qc.setQueryData(["messages", active], (previous: typeof messages.data) =>
+        [...(previous ?? []).filter((message) => message.id !== sent.id), sent].sort(
+          (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at),
+        ),
+      );
       setText("");
       setFile(null);
       setReply(null);
@@ -264,8 +273,6 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
         osc.stop(audio.currentTime + 0.12);
         osc.onended = () => audio.close();
       }
-      await qc.invalidateQueries({ queryKey: ["messages", active] });
-      await qc.invalidateQueries({ queryKey: ["message-extra", active] });
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo enviar.");
     } finally {
