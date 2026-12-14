@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Music2 } from "lucide-react";
 import { spotifyNowFn } from "@/lib/spotify.functions";
 import { NOW_POLL_MS, readNowPlaying } from "@/lib/spotify-now";
@@ -50,7 +51,6 @@ export function SpotifyNow() {
     const song = readNowPlaying(profile.preferences, Math.max(now, Date.now()));
     return song ? [{ profile, song }] : [];
   });
-  if (!listening.length) return null;
 
   return (
     <section className="panel spotify-now" aria-labelledby="spotify-now-title">
@@ -59,23 +59,30 @@ export function SpotifyNow() {
           <span>SPOTIFY · EN DIRECTO</span>
           <h2 id="spotify-now-title">Escuchando ahora</h2>
         </div>
+        <Link to="/settings" className="song-add-link">
+          CONECTAR SPOTIFY
+        </Link>
       </header>
-      <ul>
-        {listening.map(({ profile, song }) => (
-          <li key={profile.id}>
-            <a href={song.url} target="_blank" rel="noreferrer">
-              {song.artwork ? <img src={song.artwork} alt="" /> : <Music2 size={28} />}
-              <span>
-                <strong>{song.title}</strong>
-                <span>{song.artist}</span>
-                <small>
-                  {profile.id === network.user.id ? "Tú" : profile.username} · Abrir en Spotify
-                </small>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      {listening.length ? (
+        <ul>
+          {listening.map(({ profile, song }) => (
+            <li key={profile.id}>
+              <a href={song.url} target="_blank" rel="noreferrer">
+                {song.artwork ? <img src={song.artwork} alt="" /> : <Music2 size={28} />}
+                <span>
+                  <strong>{song.title}</strong>
+                  <span>{song.artist}</span>
+                  <small>
+                    {profile.id === network.user.id ? "Tú" : profile.username} · Abrir en Spotify
+                  </small>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="spotify-now-empty">Ahora mismo no suena nada.</p>
+      )}
     </section>
   );
 }

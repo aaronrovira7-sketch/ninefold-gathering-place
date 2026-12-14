@@ -9242,3 +9242,8 @@ input[type="checkbox"] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.spotify-now-empty {
+  margin: 0;
+  padding: 16px;
+}
