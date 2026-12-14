@@ -20,21 +20,19 @@ export function Access({ intro = false }: { intro?: boolean }) {
     setError("");
     try {
       const tokens = await access({ data: { username, password } });
+      setOpening(true);
       const { error: sessionError } = await supabase.auth.setSession(tokens);
       if (sessionError) throw sessionError;
-      setOpening(true);
-      await new Promise((resolve) => window.setTimeout(resolve, 980));
       await navigate({ to: "/home" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo acceder a la red.");
     } finally {
       setBusy(false);
+      setOpening(false);
     }
   }
   return (
-    <main
-      className={`access-page ${intro ? "intro-sequence" : ""} ${opening ? "vault-opening" : ""}`}
-    >
+    <main className={`access-page ${intro ? "intro-sequence" : ""}`}>
       {intro && (
         <div className="initializing-line" aria-hidden="true">
           <span>INICIANDO SISTEMA</span>
@@ -121,18 +119,16 @@ export function Access({ intro = false }: { intro?: boolean }) {
                 </>
               ) : (
                 <>
-                  {opening ? "YA ESTÁS" : "CONOCES"}
+                  CONOCES
                   <br />
-                  {opening ? "DENTRO." : "LA ENTRADA."}
+                  LA ENTRADA.
                 </>
               )}
             </h2>
             <p>
               {intro
                 ? "Un mundo privado, sin público ni extraños. Solo lo que queda entre nosotros."
-                : opening
-                  ? `Bienvenido/a, ${username.trim()}. La red ya es tuya.`
-                  : "Tu identidad es tu invitación. Lo de dentro, solo para ti."}
+                : "Tu identidad es tu invitación. Lo de dentro, solo para ti."}
             </p>
             {intro ? (
               <>
@@ -143,11 +139,6 @@ export function Access({ intro = false }: { intro?: boolean }) {
                   SALTAR INTRO <ArrowRight size={14} />
                 </Link>
               </>
-            ) : opening ? (
-              <div className="vault-welcome" role="status">
-                <span className="status-dot" />
-                HELVETICA / SESIÓN ABIERTA
-              </div>
             ) : (
               <form onSubmit={submit}>
                 <label htmlFor="username">TU IDENTIDAD</label>
@@ -186,7 +177,11 @@ export function Access({ intro = false }: { intro?: boolean }) {
                   </div>
                 )}
                 <button className="primary-button" disabled={busy || !hydrated}>
-                  {busy ? "VERIFICANDO IDENTIDAD…" : "ACCEDER A LA RED"}
+                  {busy
+                    ? opening
+                      ? "ABRIENDO LA RED…"
+                      : "VERIFICANDO IDENTIDAD…"
+                    : "ACCEDER A LA RED"}
                   <ArrowUpRight size={19} />
                 </button>
               </form>
