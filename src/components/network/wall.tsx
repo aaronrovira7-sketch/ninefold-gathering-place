@@ -1,6 +1,6 @@
 import { networkLabel } from "@/lib/network-labels";
 import { useState, useRef, useEffect } from "react";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch, Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
@@ -67,19 +67,19 @@ export function useAction() {
   });
 }
 export function PrivateImage({ path }: { path: string }) {
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    let active = true;
-    supabase.storage
-      .from("network-media")
-      .createSignedUrl(path, 3600)
-      .then(({ data }) => {
-        if (active) setUrl(data?.signedUrl ?? "");
-      });
-    return () => {
-      active = false;
-    };
-  }, [path]);
+  const { data: url = "" } = useQuery({
+    queryKey: ["signed-private-image", path],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("network-media")
+        .createSignedUrl(path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    staleTime: 50 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
   return url ? (
     <img
       className="post-image"
@@ -256,12 +256,22 @@ export function PostCard({ post }: { post: Post }) {
 
   const reactionMutation = useMutation({
     mutationKey: ["reaction", post.id],
-    mutationFn: async ({ emoji, removing }: { emoji: string; removing: boolean; notifyBody?: string }) => {
+    mutationFn: async ({
+      emoji,
+      removing,
+    }: {
+      emoji: string;
+      removing: boolean;
+      notifyBody?: string;
+    }) => {
       const result = removing
         ? await supabase.from("reactions").delete().eq("post_id", post.id).eq("user_id", n.user.id)
         : await supabase
             .from("reactions")
-            .upsert({ post_id: post.id, user_id: n.user.id, emoji }, { onConflict: "post_id,user_id" });
+            .upsert(
+              { post_id: post.id, user_id: n.user.id, emoji },
+              { onConflict: "post_id,user_id" },
+            );
       if (result.error) throw new Error(result.error.message);
     },
     onMutate: async ({ emoji, removing }) => {
@@ -453,7 +463,10 @@ export function PostCard({ post }: { post: Post }) {
                   title={item.label}
                   onClick={() => applyReaction(item.key)}
                 >
-                  <item.Icon size={18} fill={myReaction?.emoji === item.key ? "currentColor" : "none"} />
+                  <item.Icon
+                    size={18}
+                    fill={myReaction?.emoji === item.key ? "currentColor" : "none"}
+                  />
                 </button>
               ))}
             </div>
@@ -580,7 +593,10 @@ export function PostCard({ post }: { post: Post }) {
                 n.profiles.find((p) => p.id === comments.find((c) => c.id === replyTo)?.user_id)
                   ?.username
               }
-              <button aria-label="Cancelar respuesta al comentario" onClick={() => setReplyTo(null)}>
+              <button
+                aria-label="Cancelar respuesta al comentario"
+                onClick={() => setReplyTo(null)}
+              >
                 <X size={12} />
               </button>
             </div>
@@ -591,20 +607,16 @@ export function PostCard({ post }: { post: Post }) {
               e.preventDefault();
               const text = comment.trim();
               if (!text) return;
-              const parentComment = replyTo
-                ? comments.find((c) => c.id === replyTo)
-                : undefined;
+              const parentComment = replyTo ? comments.find((c) => c.id === replyTo) : undefined;
               const snippet = text.length > 52 ? `${text.slice(0, 52)}…` : text;
               action.mutate(
                 () =>
-                  supabase
-                    .from("comments")
-                    .insert({
-                      post_id: post.id,
-                      user_id: n.user.id,
-                      body: text,
-                      parent_id: replyTo,
-                    }),
+                  supabase.from("comments").insert({
+                    post_id: post.id,
+                    user_id: n.user.id,
+                    body: text,
+                    parent_id: replyTo,
+                  }),
                 {
                   onSuccess: () => {
                     void notifyMember({
@@ -763,8 +775,9 @@ export function Wall({ confession = false }: { confession?: boolean }) {
               <span>SIN EXCEPCIONES.</span>
             </h3>
             <p>
-              This is our space. Respect the people in it. Lo que pasa en HELVETICA stays in
-Este es nuestro espacio. Respeta a quienes están aquí. Lo que pasa en HELVETICA se queda en HELVETICA.
+              This is our space. Respect the people in it. Lo que pasa en HELVETICA stays in Este es
+              nuestro espacio. Respeta a quienes están aquí. Lo que pasa en HELVETICA se queda en
+              HELVETICA.
             </p>
             <LockMark />
           </div>

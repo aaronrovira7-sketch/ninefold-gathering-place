@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { notificationText } from "@/lib/network-labels";
+import { messageActivityQuery } from "@/lib/network-data";
 import {
   getNotificationPermission,
   notificationDestination,
@@ -23,11 +25,16 @@ function uniqueEventAt<T extends { created_at: string }>(events: T[], createdAt:
   return matches.length === 1 ? matches[0] : undefined;
 }
 
-function notificationContext(body: string, createdAt: string, network: Network) {
+function notificationContext(
+  body: string,
+  createdAt: string,
+  network: Network,
+  recentMessages: Array<{ user_id: string; conversation_id: string; created_at: string }>,
+) {
   const message =
     body === "New private message"
       ? uniqueEventAt(
-          network.messages.filter((item) => item.user_id !== network.user.id),
+          recentMessages.filter((item) => item.user_id !== network.user.id),
           createdAt,
         )
       : undefined;
@@ -86,6 +93,7 @@ function notificationContext(body: string, createdAt: string, network: Network) 
 
 export function NotificacionesPage() {
   const n = useNetwork();
+  const recentMessages = useQuery(messageActivityQuery());
   const action = useAction();
   const [permission, setPermission] = useState(getNotificationPermission);
   const [pushFeedback, setPushFeedback] = useState("");
@@ -175,7 +183,7 @@ export function NotificacionesPage() {
         )}
       </section>
       {n.notifications.map((x) => {
-        const context = notificationContext(x.body, x.created_at, n);
+        const context = notificationContext(x.body, x.created_at, n, recentMessages.data ?? []);
         const destination = notificationDestination(x.body);
         return (
           <article className={`notification panel ${!x.read ? "unread" : ""}`} key={x.id}>

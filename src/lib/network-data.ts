@@ -2,10 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { madridDay } from "./dump";
 
-function computeCurrentStreaks(
-  dumps: Array<{ user_id: string; day: string }>,
-  today: string,
-) {
+function computeCurrentStreaks(dumps: Array<{ user_id: string; day: string }>, today: string) {
   const yesterdayDate = new Date(`${today}T12:00:00Z`);
   yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
   const yesterday = yesterdayDate.toISOString().slice(0, 10);
@@ -34,6 +31,24 @@ function computeCurrentStreaks(
   }
   return streaks;
 }
+export function messageActivityQuery() {
+  return queryOptions({
+    queryKey: ["message-activity"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("messages")
+        .select("id,conversation_id,user_id,created_at")
+        .eq("deleted", false)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 15000,
+    refetchOnWindowFocus: false,
+  });
+}
+
 export function networkQuery() {
   return queryOptions({
     queryKey: ["network"],
@@ -64,18 +79,15 @@ export function networkQuery() {
           .select("*")
           .order("created_at", { ascending: false })
           .limit(100),
-        supabase
-          .from("messages")
-          .select("*")
-          .eq("deleted", false)
-          .order("created_at", { ascending: false })
-          .limit(500),
         supabase.from("polls").select("*").order("created_at", { ascending: false }),
         supabase.from("poll_options").select("*"),
         supabase.from("poll_votes").select("*"),
         supabase.from("post_owners").select("*"),
         supabase.from("user_roles").select("*"),
-        supabase.from("dumps").select("user_id,day").gte("day", `${madridDay().slice(0, 7)}-01`),
+        supabase
+          .from("dumps")
+          .select("user_id,day")
+          .gte("day", `${madridDay().slice(0, 7)}-01`),
       ]);
       for (const r of results) if (r.error) throw new Error(r.error.message);
       const today = madridDay();
@@ -89,19 +101,18 @@ export function networkQuery() {
         conversations: results[5].data ?? [],
         membership: results[6].data ?? [],
         notifications: results[7].data ?? [],
-        messages: results[8].data ?? [],
-        polls: results[9].data ?? [],
-        options: results[10].data ?? [],
-        votes: results[11].data ?? [],
-        owners: results[12].data ?? [],
-        roles: results[13].data ?? [],
+        polls: results[8].data ?? [],
+        options: results[9].data ?? [],
+        votes: results[10].data ?? [],
+        owners: results[11].data ?? [],
+        roles: results[12].data ?? [],
         streaks: computeCurrentStreaks(
-          (results[14].data ?? []) as Array<{ user_id: string; day: string }>,
+          (results[13].data ?? []) as Array<{ user_id: string; day: string }>,
           today,
         ),
       };
     },
-    staleTime: 30000,
+    staleTime: 60000,
     gcTime: 300000,
   });
 }

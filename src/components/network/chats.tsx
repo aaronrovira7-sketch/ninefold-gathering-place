@@ -22,6 +22,15 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useNetwork, Avatar, StreakBadge, Empty, SectionTitle, openMemberProfile } from "./shell";
 import { useAction, uploadImage, PrivateImage } from "./wall";
+import { messageActivityQuery } from "@/lib/network-data";
+import { directConversationTitle, findDirectConversation } from "@/lib/direct-chat";
+
+type MessageActivity = {
+  id: string;
+  conversation_id: string;
+  user_id: string;
+  created_at: string;
+};
 export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
   const n = useNetwork();
   const qc = useQueryClient();
@@ -50,7 +59,15 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
     .filter((c) => (rooms ? c.kind === "room" : c.kind !== "room"))
     .filter((c) => c.name.toLowerCase().includes(q.toLowerCase()));
   const current = n.conversations.find((c) => c.id === active);
+  const currentTitle = directConversationTitle(
+    current,
+    n.membership,
+    n.profiles,
+    n.user.id,
+    current?.name ?? "",
+  );
   const joined = n.membership.some((m) => m.conversation_id === active && m.user_id === n.user.id);
+  const activity = useQuery({ ...messageActivityQuery(), enabled: !rooms });
   const messages = useQuery({
     queryKey: ["messages", active],
     enabled: !!active && joined,
@@ -61,22 +78,49 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
         .eq("conversation_id", active)
         .eq("deleted", false)
         .order("created_at", { ascending: false })
-        .limit(300);
+        .limit(100);
       if (error) throw error;
       return (data ?? []).reverse();
     },
+    staleTime: 15000,
+    refetchOnWindowFocus: false,
   });
   const extras = useQuery({
     queryKey: ["message-extra", active],
-    enabled: !!active && joined,
+    enabled: !!active && joined && messages.data !== undefined,
     queryFn: async () => {
+      const messageIds = (messages.data ?? []).map((message) => message.id);
+      if (!messageIds.length) return { reactions: [], saved: [] };
       const [r, s] = await Promise.all([
-        supabase.from("message_reactions").select("*"),
-        supabase.from("saved_messages").select("*"),
+        supabase.from("message_reactions").select("*").in("message_id", messageIds),
+        supabase.from("saved_messages").select("*").in("message_id", messageIds),
       ]);
+      if (r.error) throw r.error;
+      if (s.error) throw s.error;
       return { reactions: r.data ?? [], saved: s.data ?? [] };
     },
+    staleTime: 15000,
+    refetchOnWindowFocus: false,
   });
+  useEffect(() => {
+    if (rooms) return;
+    const channel = supabase
+      .channel(`dm-activity-${n.user.id}-${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages" },
+        (payload) => {
+          const row = payload.new as MessageActivity;
+          qc.setQueryData<MessageActivity[]>(["message-activity"], (previous) =>
+            [row, ...(previous ?? []).filter((message) => message.id !== row.id)].slice(0, 200),
+          );
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [n.user.id, qc, rooms]);
   useEffect(() => {
     if (!active || !joined) return;
     try {
@@ -97,10 +141,10 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
         },
         () => {
           clearTimeout(debounce);
-          debounce = setTimeout(
-            () => qc.invalidateQueries({ queryKey: ["messages", active] }),
-            100,
-          );
+          debounce = setTimeout(() => {
+            qc.invalidateQueries({ queryKey: ["messages", active] });
+            qc.invalidateQueries({ queryKey: ["message-extra", active] });
+          }, 100);
         },
       )
       .on(
@@ -111,7 +155,10 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
           table: "messages",
           filter: `conversation_id=eq.${active}`,
         },
-        () => qc.invalidateQueries({ queryKey: ["messages", active] }),
+        () => {
+          qc.invalidateQueries({ queryKey: ["messages", active] });
+          qc.invalidateQueries({ queryKey: ["message-extra", active] });
+        },
       )
       .on(
         "postgres_changes",
@@ -156,7 +203,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
     };
   }, [active, joined, n.user.id]);
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "auto" });
   }, [messages.data]);
   async function newConversation(e: React.FormEvent) {
     e.preventDefault();
@@ -218,7 +265,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
         osc.onended = () => audio.close();
       }
       await qc.invalidateQueries({ queryKey: ["messages", active] });
-      await qc.invalidateQueries({ queryKey: ["network"] });
+      await qc.invalidateQueries({ queryKey: ["message-extra", active] });
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo enviar.");
     } finally {
@@ -267,15 +314,12 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                     (p.display_name ?? "").toLowerCase().includes(q.toLowerCase())),
               )
               .map((p) => {
-                const directConv = n.conversations.find((c) => {
-                  if (c.kind === "room") return false;
-                  const members = n.membership.filter((m) => m.conversation_id === c.id);
-                  return (
-                    members.some((m) => m.user_id === n.user.id) &&
-                    members.some((m) => m.user_id === p.id) &&
-                    members.length <= 2
-                  );
-                });
+                const directConv = findDirectConversation(
+                  n.conversations,
+                  n.membership,
+                  n.user.id,
+                  p.id,
+                );
                 const online =
                   Boolean(p.last_seen) &&
                   Date.now() - new Date(p.last_seen as string).getTime() < 130000;
@@ -290,7 +334,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                   }
                 }
                 const unreadCount = directConv
-                  ? n.messages.filter(
+                  ? (activity.data ?? []).filter(
                       (m) =>
                         m.conversation_id === directConv.id &&
                         m.user_id === p.id &&
@@ -305,6 +349,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                     <button
                       type="button"
                       className="member-chat-open"
+                      disabled={busy}
                       onClick={async () => {
                         setError("");
                         if (directConv) {
@@ -329,44 +374,16 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                         }
                         setBusy(true);
                         try {
-                          const convId = crypto.randomUUID();
-                          const nowIso = new Date().toISOString();
-                          const { error: convErr } = await supabase.from("conversations").insert({
-                            id: convId,
-                            name: `@${p.username}`,
-                            kind: "direct",
-                            owner_id: n.user.id,
-                          });
-                          if (convErr) throw convErr;
-                          const { error: memErr } = await supabase
-                            .from("conversation_members")
-                            .insert([
-                              { conversation_id: convId, user_id: n.user.id },
-                              { conversation_id: convId, user_id: p.id },
-                            ]);
-                          if (memErr) throw memErr;
-                          qc.setQueryData(["network"], (prev: typeof n | undefined) => {
-                            if (!prev) return prev;
-                            return {
-                              ...prev,
-                              conversations: [
-                                {
-                                  id: convId,
-                                  name: `@${p.username}`,
-                                  kind: "direct",
-                                  owner_id: n.user.id,
-                                  description: null,
-                                  created_at: nowIso,
-                                },
-                                ...prev.conversations,
-                              ],
-                              membership: [
-                                ...prev.membership,
-                                { conversation_id: convId, user_id: n.user.id, joined_at: nowIso },
-                                { conversation_id: convId, user_id: p.id, joined_at: nowIso },
-                              ],
-                            };
-                          });
+                          const { data: convId, error: openError } = await supabase.rpc(
+                            "open_conversation",
+                            {
+                              title: `@${p.username}`,
+                              member_ids: [p.id],
+                              room: false,
+                            },
+                          );
+                          if (openError) throw openError;
+                          await qc.invalidateQueries({ queryKey: ["network"] });
                           setActive(convId);
                           window.setTimeout(
                             () =>
@@ -376,9 +393,10 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                               }),
                             60,
                           );
-                          void qc.invalidateQueries({ queryKey: ["network"] });
                         } catch (err) {
-                          setError(err instanceof Error ? err.message : "No se pudo abrir el chat.");
+                          setError(
+                            err instanceof Error ? err.message : "No se pudo abrir el chat.",
+                          );
                         } finally {
                           setBusy(false);
                         }
@@ -407,22 +425,22 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
               })}
           {rooms &&
             conversations.map((c) => (
-            <button
-              key={c.id}
-              className={`conversation-item ${active === c.id ? "active" : ""}`}
-              onClick={() => {
-                setActive(c.id);
-                setError("");
-              }}
-            >
-              {c.kind === "room" ? <Moon size={22} /> : <MessagesSquare size={22} />}
-              <span>
-                <b>{c.name}</b>
-                <small>{networkLabel(c.kind)} / PRIVADO</small>
-              </span>
-              <ArrowUpRight size={14} />
-            </button>
-          ))}
+              <button
+                key={c.id}
+                className={`conversation-item ${active === c.id ? "active" : ""}`}
+                onClick={() => {
+                  setActive(c.id);
+                  setError("");
+                }}
+              >
+                {c.kind === "room" ? <Moon size={22} /> : <MessagesSquare size={22} />}
+                <span>
+                  <b>{c.name}</b>
+                  <small>{networkLabel(c.kind)} / PRIVADO</small>
+                </span>
+                <ArrowUpRight size={14} />
+              </button>
+            ))}
           {rooms && !conversations.length && (
             <div className="conversation-empty">
               Todavía no hay salas.
@@ -436,7 +454,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
             <>
               <header className="chat-header">
                 <div>
-                  <h2>{current.name}</h2>
+                  <h2>{currentTitle}</h2>
                   <p>
                     {n.membership
                       .filter((m) => m.conversation_id === active)
@@ -599,7 +617,10 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                                   }
                                 />
                               </button>
-                              <button aria-label="Responder al mensaje" onClick={() => setReply(m.id)}>
+                              <button
+                                aria-label="Responder al mensaje"
+                                onClick={() => setReply(m.id)}
+                              >
                                 <Reply size={12} />
                               </button>
                               {m.user_id === n.user.id && (
@@ -638,7 +659,8 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                 <form className="message-form" onSubmit={send}>
                   {reply && (
                     <div className="reply-label">
-                      Respondiendo a: {messages.data?.find((m) => m.id === reply)?.body.slice(0, 80)}
+                      Respondiendo a:{" "}
+                      {messages.data?.find((m) => m.id === reply)?.body.slice(0, 80)}
                       <button
                         type="button"
                         aria-label="Cancelar respuesta"

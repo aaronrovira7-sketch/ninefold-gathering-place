@@ -50,6 +50,13 @@
       "when": 1797120974612,
       "tag": "0006_create_private_apuntes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797240512028,
+      "tag": "0007_reliable_direct_messages",
+      "breakpoints": true
     }
   ]
 }

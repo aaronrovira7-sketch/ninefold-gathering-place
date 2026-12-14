@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Home,
   Camera,
@@ -72,20 +72,20 @@ export function Avatar({
   profile?: Profile | undefined;
   size?: string;
 }) {
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    let active = true;
-    if (profile?.avatar_path)
-      supabase.storage
+  const { data: url = "" } = useQuery({
+    queryKey: ["signed-avatar", profile?.avatar_path],
+    enabled: Boolean(profile?.avatar_path),
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
         .from("network-media")
-        .createSignedUrl(profile.avatar_path, 3600)
-        .then(({ data }) => {
-          if (active) setUrl(data?.signedUrl ?? "");
-        });
-    return () => {
-      active = false;
-    };
-  }, [profile?.avatar_path]);
+        .createSignedUrl(profile!.avatar_path!, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    staleTime: 50 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
   return (
     <span className={`avatar avatar-${size}`}>
       {url ? (
@@ -174,12 +174,9 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, refresh)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "comments" }, refresh)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "reactions" }, refresh)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, refresh)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages" }, refresh)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "posts" }, refresh)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "polls" }, refresh)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "polls" }, refresh)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles" }, refresh)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "conversations" },
@@ -210,7 +207,18 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           filter: `user_id=eq.${n.user.id}`,
         },
         (payload) => {
-          refresh();
+          const incoming = payload.new as (typeof n.notifications)[number];
+          qc.setQueryData(["network"], (previous: typeof n | undefined) =>
+            previous
+              ? {
+                  ...previous,
+                  notifications: [
+                    incoming,
+                    ...previous.notifications.filter((item) => item.id !== incoming.id),
+                  ].slice(0, 100),
+                }
+              : previous,
+          );
           const rawBody =
             payload.new && typeof payload.new === "object" && "body" in payload.new
               ? String(payload.new["body"])
@@ -239,10 +247,10 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     if (!showPresence) return;
     const beat = () =>
       supabase.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", n.user.id);
-    beat().then(() => qc.invalidateQueries({ queryKey: ["network"] }));
+    void beat();
     const timer = setInterval(beat, 60000);
     return () => clearInterval(timer);
-  }, [showPresence, n.user.id, qc]);
+  }, [showPresence, n.user.id]);
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -570,9 +578,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           const online =
             Boolean(target.last_seen) &&
             Date.now() - new Date(target.last_seen as string).getTime() < 130000;
-          const postCount = n.posts.filter(
-            (p) => p.author_id === target.id && !p.anonymous,
-          ).length;
+          const postCount = n.posts.filter((p) => p.author_id === target.id && !p.anonymous).length;
           return (
             <div className="modal-backdrop" onClick={() => setProfileModalId(null)}>
               <section
