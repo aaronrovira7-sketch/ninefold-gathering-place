@@ -82,7 +82,7 @@ function notificationContext(
     if (latest) {
       const actor = network.profiles.find((profile) => profile.id === latest.user_id);
       if (actor) {
-        return `@${actor.username} reaccionó a tu publicación`;
+        return `@${actor.username} te dio H en una publicación`;
       }
     }
     return "Interacción en tu publicación del muro";

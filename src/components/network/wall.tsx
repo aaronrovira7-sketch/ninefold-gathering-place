@@ -4,7 +4,6 @@ import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch, Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
-  Heart,
   MessageCircle,
   Bookmark,
   ImagePlus,
@@ -14,47 +13,16 @@ import {
   Search,
   EyeOff,
   X,
-  SmilePlus,
-  ThumbsUp,
-  Laugh,
-  Sparkles,
-  Frown,
-  Flame,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { type Post } from "@/lib/network";
 import { notifyMember } from "@/lib/pwa-notifications";
 import { Avatar, StreakBadge, useNetwork, Empty, SectionTitle, openMemberProfile } from "./shell";
 
-const POST_REACTIONS = [
-  { key: "❤️", label: "Me encanta", Icon: Heart },
-  { key: "👍", label: "Me gusta", Icon: ThumbsUp },
-  { key: "😂", label: "Me divierte", Icon: Laugh },
-  { key: "😮", label: "Me asombra", Icon: Sparkles },
-  { key: "😢", label: "Me entristece", Icon: Frown },
-  { key: "🔥", label: "Fuego", Icon: Flame },
-] as const;
-
-function ReactionIcon({
-  reactionKey,
-  size = 15,
-  filled = false,
-}: {
-  reactionKey?: string | undefined;
-  size?: number;
-  filled?: boolean;
-}) {
-  const match = POST_REACTIONS.find((r) => r.key === reactionKey) ?? POST_REACTIONS[0];
-  const Icon = match.Icon;
-  return <Icon size={size} fill={filled ? "currentColor" : "none"} />;
-}
-
 type TapBurst = {
   id: number;
   x: number;
   y: number;
-  emoji: string;
-  removing: boolean;
 };
 export function useAction() {
   const qc = useQueryClient();
@@ -203,78 +171,40 @@ export function PostCard({ post }: { post: Post }) {
   const [expanded, setExpanded] = useState(false);
   const [comment, setComment] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [tapped, setTapped] = useState(false);
   const [bursts, setBursts] = useState<TapBurst[]>([]);
-  const [extraCounts, setExtraCounts] = useState<Record<string, number>>(() => {
-    if (typeof window === "undefined") return {};
-    try {
-      const raw = window.localStorage.getItem(`helvetica-reactions-${post.id}`);
-      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
-    } catch {
-      return {};
-    }
-  });
   const lastTapRef = useRef(0);
   const lastTouchTimeRef = useRef(0);
   const cardRef = useRef<HTMLElement>(null);
-  const pickerRef = useRef<HTMLDivElement>(null);
   const action = useAction();
 
-  useEffect(() => {
-    if (!pickerOpen) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
-        setPickerOpen(false);
-      }
-    };
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => window.removeEventListener("pointerdown", onPointerDown);
-  }, [pickerOpen]);
-
   const postReactions = n.reactions.filter((r) => r.post_id === post.id);
-  const myReaction = postReactions.find((r) => r.user_id === n.user.id);
-  const liked = Boolean(myReaction) || Object.values(extraCounts).some((c) => c > 0);
+  const liked = postReactions.some((r) => r.user_id === n.user.id);
+  const givers = postReactions.map((r) =>
+    r.user_id === n.user.id
+      ? "Tú"
+      : `@${n.profiles.find((p) => p.id === r.user_id)?.username ?? "alguien"}`,
+  );
   const saved = n.saved.some((s) => s.post_id === post.id);
   const comments = n.comments.filter((c) => c.post_id === post.id);
   const owned = n.owners.some((o) => o.post_id === post.id && o.user_id === n.user.id);
-
-  const reactionCounts = postReactions.reduce<Record<string, number>>((acc, r) => {
-    const key = r.emoji || "❤️";
-    acc[key] = (acc[key] ?? 0) + 1;
-    return acc;
-  }, {});
-  for (const [emoji, extra] of Object.entries(extraCounts)) {
-    if (extra > 0) {
-      reactionCounts[emoji] = (reactionCounts[emoji] ?? 0) + extra;
-    }
-  }
-  const reactionEntries = Object.entries(reactionCounts).sort((a, b) => b[1] - a[1]);
-  const reactions = reactionEntries.reduce((sum, [, count]) => sum + count, 0);
 
   const me = n.profiles.find((p) => p.id === n.user.id);
 
   const reactionMutation = useMutation({
     mutationKey: ["reaction", post.id],
-    mutationFn: async ({
-      emoji,
-      removing,
-    }: {
-      emoji: string;
-      removing: boolean;
-      notifyBody?: string;
-    }) => {
+    mutationFn: async ({ removing }: { removing: boolean; notifyBody?: string }) => {
       const result = removing
         ? await supabase.from("reactions").delete().eq("post_id", post.id).eq("user_id", n.user.id)
         : await supabase
             .from("reactions")
             .upsert(
-              { post_id: post.id, user_id: n.user.id, emoji },
-              { onConflict: "post_id,user_id" },
+              { post_id: post.id, user_id: n.user.id, emoji: "H" },
+              { onConflict: "post_id,user_id", ignoreDuplicates: true },
             );
       if (result.error) throw new Error(result.error.message);
     },
-    onMutate: async ({ emoji, removing }) => {
+    onMutate: async ({ removing }) => {
       await qc.cancelQueries({ queryKey: ["network"] });
       const previous = qc.getQueryData<typeof n>(["network"]);
       qc.setQueryData(["network"], (prev: typeof n | undefined) => {
@@ -286,7 +216,7 @@ export function PostCard({ post }: { post: Post }) {
           ...prev,
           reactions: removing
             ? filtered
-            : [...filtered, { post_id: post.id, user_id: n.user.id, emoji }],
+            : [...filtered, { post_id: post.id, user_id: n.user.id, emoji: "H" }],
         };
       });
       return { previous };
@@ -310,25 +240,10 @@ export function PostCard({ post }: { post: Post }) {
     },
   });
 
-  function bumpExtra(emoji: string) {
-    setExtraCounts((prev) => {
-      const next = { ...prev, [emoji]: (prev[emoji] ?? 0) + 1 };
-      try {
-        window.localStorage.setItem(`helvetica-reactions-${post.id}`, JSON.stringify(next));
-      } catch {
-        // Ignore storage quota errors
-      }
-      return next;
-    });
-  }
-
-  function applyReaction(emoji: string) {
-    setPickerOpen(false);
-    bumpExtra(emoji);
+  function giveH(removing: boolean) {
     reactionMutation.mutate({
-      emoji,
-      removing: false,
-      notifyBody: `@${me?.username ?? "alguien"} reaccionó con ${emoji} a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
+      removing,
+      notifyBody: `@${me?.username ?? "alguien"} le dio H a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
     });
   }
 
@@ -338,32 +253,28 @@ export function PostCard({ post }: { post: Post }) {
     const y = rect ? clientY - rect.top : 100;
     const id = Date.now() + Math.random();
 
-    setBursts((prev) => [...prev, { id, x, y, emoji: "❤️", removing: false }]);
+    setBursts((prev) => [...prev, { id, x, y }]);
     setTapped(true);
     window.setTimeout(() => setTapped(false), 180);
     window.setTimeout(() => {
       setBursts((prev) => prev.filter((b) => b.id !== id));
     }, 850);
 
-    bumpExtra("❤️");
-    reactionMutation.mutate({
-      emoji: "❤️",
-      removing: false,
-      notifyBody: `@${me?.username ?? "alguien"} le dio taptap ❤️ a ${post.anonymous ? "tu confesión" : "tu publicación"}`,
-    });
+    // El doble toque solo da H; para quitarla está el botón.
+    if (!liked) giveH(false);
   }
 
   function isInteractiveTarget(target: EventTarget | null) {
     return (
       target instanceof Element &&
-      Boolean(target.closest("button, a, input, textarea, select, label, .reaction-picker"))
+      Boolean(target.closest("button, a, input, textarea, select, label"))
     );
   }
 
   return (
     <article
       ref={cardRef}
-      className={`post-card panel ${tapped ? "is-tapped" : ""} ${pickerOpen ? "has-picker" : ""}`}
+      className={`post-card panel ${tapped ? "is-tapped" : ""}`}
       onDoubleClick={(e) => {
         if (Date.now() - lastTouchTimeRef.current < 700) return;
         if (isInteractiveTarget(e.target)) return;
@@ -384,12 +295,11 @@ export function PostCard({ post }: { post: Post }) {
       {bursts.map((burst) => (
         <span
           key={burst.id}
-          className={`tap-burst ${burst.removing ? "is-removing" : ""}`}
+          className="tap-burst"
           style={{ left: burst.x, top: burst.y }}
           aria-hidden="true"
         >
-          <ReactionIcon reactionKey={burst.emoji} size={32} filled />
-          <small>{burst.removing ? "-1" : "+1"}</small>
+          <b className="h-mark h-burst">H</b>
         </span>
       ))}
       <header>
@@ -434,61 +344,23 @@ export function PostCard({ post }: { post: Post }) {
       </header>
       <p className="post-body">{post.body}</p>
       {post.image_path && <PrivateImage path={post.image_path} />}
-      {reactionEntries.length > 0 && (
-        <div className="post-reaction-summary" aria-label="Reacciones del post">
-          {reactionEntries.map(([emoji, count]) => (
-            <button
-              key={emoji}
-              type="button"
-              className={`reaction-chip ${myReaction?.emoji === emoji || (!myReaction?.emoji && liked && emoji === "❤️") ? "active" : ""}`}
-              onClick={() => applyReaction(emoji)}
-            >
-              <ReactionIcon reactionKey={emoji} size={13} filled />
-              <b>{count}</b>
-            </button>
-          ))}
-        </div>
+      {givers.length > 0 && (
+        <p className="h-givers">
+          <b className="h-mark">H</b> de {givers.join(", ")}
+        </p>
       )}
       <div className="post-actions">
-        <div className="reaction-control" ref={pickerRef}>
-          {pickerOpen && (
-            <div className="reaction-picker" role="toolbar" aria-label="Elegir reacción">
-              {POST_REACTIONS.map((item, idx) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  style={{ animationDelay: `${idx * 24}ms` }}
-                  className={myReaction?.emoji === item.key ? "selected" : ""}
-                  aria-label={item.label}
-                  title={item.label}
-                  onClick={() => applyReaction(item.key)}
-                >
-                  <item.Icon
-                    size={18}
-                    fill={myReaction?.emoji === item.key ? "currentColor" : "none"}
-                  />
-                </button>
-              ))}
-            </div>
-          )}
-          <button
-            className={liked ? "selected" : ""}
-            aria-label="Reaccionar a la publicación"
-            onClick={() => applyReaction(myReaction?.emoji || "❤️")}
-          >
-            <ReactionIcon reactionKey={myReaction?.emoji} size={16} filled={liked} />
-            {reactions}
-          </button>
-          <button
-            type="button"
-            className={`reaction-more-btn ${pickerOpen ? "selected" : ""}`}
-            aria-label="Más reacciones"
-            aria-expanded={pickerOpen}
-            onClick={() => setPickerOpen((open) => !open)}
-          >
-            <SmilePlus size={15} />
-          </button>
-        </div>
+        <button
+          type="button"
+          className={liked ? "selected" : ""}
+          aria-label={liked ? "Quitar tu H" : "Dar H"}
+          aria-pressed={liked}
+          disabled={reactionMutation.isPending}
+          onClick={() => giveH(liked)}
+        >
+          <b className="h-mark">H</b>
+          {postReactions.length}
+        </button>
         <button aria-label="Mostrar comentarios" onClick={() => setExpanded(!expanded)}>
           <MessageCircle size={16} />
           {comments.length}

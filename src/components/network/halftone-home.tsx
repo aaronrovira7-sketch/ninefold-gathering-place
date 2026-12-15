@@ -4,9 +4,9 @@ import { DumpPreview, DumpStreakBanner } from "./dump";
 import { ApuntesPreview } from "./apuntes";
 import { useNetwork, Avatar, Empty, openMemberProfile } from "./shell";
 import { Composer, PostCard } from "./wall";
+import { MobileHome } from "./mobile-home";
 import { VacationCountdown } from "./vacation-countdown";
 import { SongNotes } from "./song-notes";
-import { SpotifyNow } from "./spotify-now";
 
 type NetworkSnapshot = ReturnType<typeof useNetwork>;
 
@@ -61,49 +61,51 @@ export function HalftoneHome() {
   const posts = network.posts.filter((post) => post.category !== "CONFESSIONS");
 
   return (
-    <div className="halftone-home social-home">
-      <aside className="social-profile panel" aria-label="Tu perfil">
-        <div className="social-profile-cover" aria-hidden="true" />
-        <Avatar profile={me} size="large" />
-        <h2>{me?.display_name || me?.username}</h2>
-        <p>@{me?.username}</p>
-        {me?.status && <p className="social-profile-status">{me.status}</p>}
-        <dl>
-          <div>
-            <dt>Publicaciones</dt>
-            <dd>{posts.filter((post) => post.author_id === network.user.id).length}</dd>
-          </div>
-          <div>
-            <dt>Racha DUMP.</dt>
-            <dd>{network.streaks[network.user.id] ?? 0}</dd>
-          </div>
-        </dl>
-        <Link to="/settings">Editar perfil</Link>
-      </aside>
-      <div className="social-feed">
-        <Stories network={network} />
-        <DumpStreakBanner />
-        <MobileQuickStrip />
-        <Composer />
-        <SongNotes />
-        {posts.slice(0, 10).map((post) => (
-          <PostCard key={post.id} post={post} />
-        ))}
-        {!posts.length && (
-          <Empty icon={Zap} title="Todavía no hay publicaciones" detail="Sube la primera." />
-        )}
-        {posts.length > 0 && (
-          <Link className="home-all-posts" to="/wall">
-            Ver todo el muro <ArrowRight size={16} />
-          </Link>
-        )}
+    <>
+      <MobileHome />
+      <div className="halftone-home social-home desktop-home">
+        <aside className="social-profile panel" aria-label="Tu perfil">
+          <div className="social-profile-cover" aria-hidden="true" />
+          <Avatar profile={me} size="large" />
+          <h2>{me?.display_name || me?.username}</h2>
+          <p>@{me?.username}</p>
+          {me?.status && <p className="social-profile-status">{me.status}</p>}
+          <dl>
+            <div>
+              <dt>Publicaciones</dt>
+              <dd>{posts.filter((post) => post.author_id === network.user.id).length}</dd>
+            </div>
+            <div>
+              <dt>Racha DUMP.</dt>
+              <dd>{network.streaks[network.user.id] ?? 0}</dd>
+            </div>
+          </dl>
+          <Link to="/settings">Editar perfil</Link>
+        </aside>
+        <div className="social-feed">
+          <Stories network={network} />
+          <DumpStreakBanner />
+          <MobileQuickStrip />
+          <Composer />
+          <SongNotes />
+          {posts.slice(0, 10).map((post) => (
+            <PostCard key={post.id} post={post} />
+          ))}
+          {!posts.length && (
+            <Empty icon={Zap} title="Todavía no hay publicaciones" detail="Sube la primera." />
+          )}
+          {posts.length > 0 && (
+            <Link className="home-all-posts" to="/wall">
+              Ver todo el muro <ArrowRight size={16} />
+            </Link>
+          )}
+        </div>
+        <aside className="social-rail" aria-label="En el círculo">
+          <VacationCountdown name={me?.username ?? "tú"} />
+          <DumpPreview />
+          <ApuntesPreview />
+        </aside>
       </div>
-      <aside className="social-rail" aria-label="En el círculo">
-        <SpotifyNow />
-        <VacationCountdown name={me?.username ?? "tú"} />
-        <DumpPreview />
-        <ApuntesPreview />
-      </aside>
-    </div>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Home,
@@ -19,11 +19,15 @@ import {
   Lock,
   ArrowRight,
   Snowflake,
+  TreePine,
+  ListMusic,
+  MoreHorizontal,
   BookOpen,
   Flame,
   ClipboardList,
 } from "lucide-react";
-import { useSpotifyPublisher } from "./spotify-now";
+import { streakTier } from "@/lib/streak";
+import { PLAYLIST_URL } from "@/lib/playlist";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
 import {
@@ -46,6 +50,30 @@ export const navItems = [
   { to: "/ausencias", label: "AUSENCIAS", icon: ClipboardList },
   { to: "/settings", label: "AJUSTES", icon: Settings },
 ] as const;
+/** Interruptor DUMP · CHATS: las dos pantallas funcionan como una sola sección. */
+export function DumpChatsSwitch() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  return (
+    <div className="dump-chats-switch" role="tablist" aria-label="DUMP y chats">
+      <Link
+        to="/dump"
+        role="tab"
+        aria-selected={pathname !== "/chats"}
+        className={pathname !== "/chats" ? "active" : ""}
+      >
+        <Camera size={15} /> DUMP.
+      </Link>
+      <Link
+        to="/chats"
+        role="tab"
+        aria-selected={pathname === "/chats"}
+        className={pathname === "/chats" ? "active" : ""}
+      >
+        <MessagesSquare size={15} /> CHATS
+      </Link>
+    </div>
+  );
+}
 export function useNetwork() {
   return useSuspenseQuery(networkQuery()).data;
 }
@@ -62,7 +90,11 @@ export function StreakBadge({ userId }: { userId?: string | null | undefined }) 
   const streak = n.streaks[userId] ?? 0;
   if (streak <= 0) return null;
   return (
-    <span className="streak-badge" title={`${streak} días de racha en DUMP.`}>
+    <span
+      className="streak-badge"
+      data-tier={streakTier(streak)}
+      title={`${streak} días de racha en DUMP.`}
+    >
       <Flame size={11} fill="currentColor" />
       {streak}
     </span>
@@ -126,6 +158,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const [q, setQ] = useState("");
   const [clock, setClock] = useState("");
   const unread = n.notifications.filter((x) => !x.read).length;
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const preferences = me?.preferences;
   const prefRecord =
     preferences && typeof preferences === "object" && !Array.isArray(preferences)
@@ -149,13 +182,34 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       .update({ preferences: { ...prefRecord, navidad: nextNavidad } })
       .eq("id", n.user.id);
   }
-  useSpotifyPublisher(prefRecord["spotify_live"] === true);
   const showPresence = Boolean(
     preferences &&
     typeof preferences === "object" &&
     !Array.isArray(preferences) &&
     preferences["presence"] !== false,
   );
+  const themeMode = (prefRecord["theme"] === "light" ? 0 : 1) + (navidad ? 2 : 0);
+  const THEME_MODES = [
+    { name: "Claro", theme: "light", navidad: false, Icon: Sun },
+    { name: "Oscuro", theme: "dark", navidad: false, Icon: MoonStar },
+    { name: "Navideño claro", theme: "light", navidad: true, Icon: TreePine },
+    { name: "Navideño oscuro", theme: "dark", navidad: true, Icon: Snowflake },
+  ] as const;
+  async function cycleTheme() {
+    const next = THEME_MODES[(themeMode + 1) % THEME_MODES.length]!;
+    const nextPrefs = { ...prefRecord, theme: next.theme, navidad: next.navidad };
+    qc.setQueryData(["network"], (prev: typeof n | undefined) =>
+      prev
+        ? {
+            ...prev,
+            profiles: prev.profiles.map((p) =>
+              p.id === n.user.id ? { ...p, preferences: nextPrefs } : p,
+            ),
+          }
+        : prev,
+    );
+    await supabase.from("profiles").update({ preferences: nextPrefs }).eq("id", n.user.id);
+  }
   useEffect(() => {
     const update = () =>
       setClock(
@@ -183,50 +237,32 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       });
     const channel = supabase
       .channel(`network-${n.user.id}-${crypto.randomUUID()}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "posts" },
-        (p) => applyToNetwork("posts", p.new as NetworkRow),
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "posts" }, (p) =>
+        applyToNetwork("posts", p.new as NetworkRow),
       )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "comments" },
-        (p) => applyToNetwork("comments", p.new as NetworkRow),
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "comments" }, (p) =>
+        applyToNetwork("comments", p.new as NetworkRow),
       )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "reactions" },
-        (p) => applyToNetwork("reactions", p.new as NetworkRow),
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "reactions" }, (p) =>
+        applyToNetwork("reactions", p.new as NetworkRow),
       )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "polls" },
-        (p) => applyToNetwork("polls", p.new as NetworkRow),
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "polls" }, (p) =>
+        applyToNetwork("polls", p.new as NetworkRow),
       )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "conversations" },
-        (p) => applyToNetwork("conversations", p.new as NetworkRow),
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "conversations" }, (p) =>
+        applyToNetwork("conversations", p.new as NetworkRow),
       )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "profiles" },
-        (p) => applyToNetwork("profiles", p.new as NetworkRow),
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles" }, (p) =>
+        applyToNetwork("profiles", p.new as NetworkRow),
       )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "posts" },
-        (p) => applyToNetwork("posts", p.new as NetworkRow),
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "posts" }, (p) =>
+        applyToNetwork("posts", p.new as NetworkRow),
       )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "polls" },
-        (p) => applyToNetwork("polls", p.new as NetworkRow),
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "polls" }, (p) =>
+        applyToNetwork("polls", p.new as NetworkRow),
       )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "conversations" },
-        (p) => applyToNetwork("conversations", p.new as NetworkRow),
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversations" }, (p) =>
+        applyToNetwork("conversations", p.new as NetworkRow),
       )
       .on(
         "postgres_changes",
@@ -238,10 +274,8 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
         },
         (p) => applyToNetwork("membership", p.new as NetworkRow),
       )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "poll_votes" },
-        (p) => applyToNetwork("votes", p.new as NetworkRow),
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "poll_votes" }, (p) =>
+        applyToNetwork("votes", p.new as NetworkRow),
       )
       .on(
         "postgres_changes",
@@ -350,16 +384,35 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
         </div>
       )}
       <nav className="mobile-tabs" aria-label="Navegación móvil">
-        {navItems
-          .filter((item) => item.to !== "/notifications" && item.to !== "/settings")
-          .map((item) => (
-            <Link key={item.to} to={item.to} preload="intent" activeProps={{ className: "active" }}>
-              <span className="mobile-tab-icon">
-                <item.icon size={20} />
-              </span>
-              <span>{item.label}</span>
-            </Link>
-          ))}
+        <Link to="/home" preload="intent" activeProps={{ className: "active" }}>
+          <span className="mobile-tab-icon">
+            <Home size={20} />
+          </span>
+          <span>INICIO</span>
+        </Link>
+        <Link to="/wall" preload="intent" activeProps={{ className: "active" }}>
+          <span className="mobile-tab-icon">
+            <Rows3 size={20} />
+          </span>
+          <span>MURO</span>
+        </Link>
+        <Link
+          to="/dump"
+          preload="intent"
+          className={pathname === "/chats" ? "active" : ""}
+          activeProps={{ className: "active" }}
+        >
+          <span className="mobile-tab-icon">
+            <Camera size={20} />
+          </span>
+          <span>DUMP · DM</span>
+        </Link>
+        <button type="button" onClick={() => setMenu(true)} aria-label="Más secciones">
+          <span className="mobile-tab-icon">
+            <MoreHorizontal size={20} />
+          </span>
+          <span>MÁS</span>
+        </button>
       </nav>
       {menu && (
         <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
@@ -436,39 +489,17 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
             >
               <Settings size={18} />
             </Link>
-            <button
-              className="icon-button navidad-toggle"
-              aria-label={navidad ? "Quitar modo navideño" : "Activar modo navideño"}
-              aria-pressed={navidad}
-              title={navidad ? "Quitar modo navideño" : "Modo navideño"}
-              onClick={toggleNavidad}
+            <a
+              className="icon-button mobile-topbar-playlist"
+              aria-label="Playlist de Helvetica en Spotify"
+              title={PLAYLIST_URL ? "Playlist de Helvetica" : "Falta el enlace de la playlist"}
+              aria-disabled={!PLAYLIST_URL}
+              {...(PLAYLIST_URL
+                ? { href: PLAYLIST_URL, target: "_blank", rel: "noreferrer" }
+                : { onClick: (event: React.MouseEvent) => event.preventDefault() })}
             >
-              <Snowflake size={17} />
-            </button>
-            <button
-              className="icon-button"
-              aria-label="Cambiar modo claro y oscuro"
-              onClick={async () => {
-                const nextTheme = prefRecord["theme"] === "light" ? "dark" : "light";
-                qc.setQueryData(["network"], (prev: typeof n | undefined) => {
-                  if (!prev) return prev;
-                  return {
-                    ...prev,
-                    profiles: prev.profiles.map((p) =>
-                      p.id === n.user.id
-                        ? { ...p, preferences: { ...prefRecord, theme: nextTheme } }
-                        : p,
-                    ),
-                  };
-                });
-                await supabase
-                  .from("profiles")
-                  .update({ preferences: { ...prefRecord, theme: nextTheme } })
-                  .eq("id", n.user.id);
-              }}
-            >
-              {prefRecord["theme"] === "light" ? <MoonStar size={17} /> : <Sun size={17} />}
-            </button>
+              <ListMusic size={18} />
+            </a>
           </div>
           <Link to="/home" className="wordmark mobile-topbar-logo">
             HELVETICA<span>®</span>
@@ -535,6 +566,17 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
               <Search size={16} />
               <span>Buscar en la red</span>
               <kbd>⌘ K</kbd>
+            </button>
+            <button
+              className="icon-button mobile-theme-cycle"
+              aria-label={`Tema: ${THEME_MODES[themeMode]!.name}. Pulsa para cambiar`}
+              title={THEME_MODES[themeMode]!.name}
+              onClick={cycleTheme}
+            >
+              {(() => {
+                const ThemeIcon = THEME_MODES[themeMode]!.Icon;
+                return <ThemeIcon size={18} />;
+              })()}
             </button>
             <Link to="/notifications" className="icon-button bell-link" aria-label="Notificaciones">
               <Bell size={18} />

@@ -13,14 +13,21 @@ import {
   X,
   Search,
   Reply,
-  Heart,
   Bookmark,
   Settings,
   Users,
 } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { useNetwork, Avatar, StreakBadge, Empty, SectionTitle, openMemberProfile } from "./shell";
+import {
+  useNetwork,
+  Avatar,
+  StreakBadge,
+  Empty,
+  SectionTitle,
+  DumpChatsSwitch,
+  openMemberProfile,
+} from "./shell";
 import { useAction, uploadImage, PrivateImage } from "./wall";
 import { messageActivityQuery } from "@/lib/network-data";
 import { directConversationTitle, findDirectConversation } from "@/lib/direct-chat";
@@ -282,6 +289,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
   }
   return (
     <>
+      {!rooms && <DumpChatsSwitch />}
       <SectionTitle
         title={rooms ? "TRASNOCHANDO." : "CHATS."}
         description={
@@ -567,9 +575,25 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                             )}
                             {m.body && <p>{m.body}</p>}
                             {m.image_path && <PrivateImage path={m.image_path} />}
+                            {extras.data?.reactions.some((r) => r.message_id === m.id) && (
+                              <p className="h-givers">
+                                <b className="h-mark">H</b> de{" "}
+                                {extras.data.reactions
+                                  .filter((r) => r.message_id === m.id)
+                                  .map(
+                                    (r) =>
+                                      `@${n.profiles.find((p) => p.id === r.user_id)?.username ?? "alguien"}`,
+                                  )
+                                  .join(", ")}
+                              </p>
+                            )}
                             <div className="message-actions">
                               <button
-                                aria-label="Reaccionar al mensaje"
+                                aria-label="Dar H al mensaje"
+                                title={extras.data?.reactions
+                                  .filter((r) => r.message_id === m.id)
+                                  .map((r) => n.profiles.find((p) => p.id === r.user_id)?.username)
+                                  .join(", ")}
                                 onClick={async () => {
                                   const liked = extras.data?.reactions.some(
                                     (r) => r.message_id === m.id && r.user_id === n.user.id,
@@ -591,7 +615,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
                                   });
                                 }}
                               >
-                                <Heart size={12} />
+                                <b className="h-mark">H</b>
                                 {extras.data?.reactions.filter((r) => r.message_id === m.id)
                                   .length || ""}
                               </button>

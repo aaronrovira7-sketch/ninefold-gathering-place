@@ -13,9 +13,6 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { passwordIssue } from "@/lib/network";
-import { startSpotifyConnect } from "@/lib/spotify";
-import { asPreferences, SPOTIFY_LIVE_KEY, SPOTIFY_NOW_KEY } from "@/lib/spotify-now";
-import { spotifyClientIdFn, spotifyDisconnectFn, spotifyStatusFn } from "@/lib/spotify.functions";
 import { useNetwork, SectionTitle, Avatar } from "./shell";
 import { uploadImage } from "./wall";
 import { appIsInstalled, installPromptAvailable, requestAppInstall } from "@/lib/install-app";
@@ -383,135 +380,8 @@ export function SettingsPage() {
               <LogOut size={14} /> CERRAR TODAS LAS SESIONES
             </button>
           </section>
-          <SpotifyCard />
         </div>
       </div>
     </>
-  );
-}
-
-function SpotifyCard() {
-  // El error se pinta en la propia tarjeta: arriba de la página no se veía.
-  const [cardError, onError] = useState("");
-  const qc = useQueryClient();
-  const n = useNetwork();
-  const preferences = asPreferences(n.profiles.find((p) => p.id === n.user.id)?.preferences);
-  const live = preferences[SPOTIFY_LIVE_KEY] === true;
-  const [busy, setBusy] = useState(false);
-  const {
-    data: spotify,
-    isError,
-    error: statusError,
-    refetch,
-  } = useQuery({
-    queryKey: ["spotify-account"],
-    queryFn: () => spotifyStatusFn(),
-    retry: false,
-  });
-
-  async function connect() {
-    setBusy(true);
-    onError("");
-    try {
-      const { clientId } = await spotifyClientIdFn();
-      await startSpotifyConnect(clientId);
-    } catch (err) {
-      onError(err instanceof Error ? err.message : "No se pudo iniciar la conexión con Spotify.");
-      setBusy(false);
-    }
-  }
-
-  async function setLive(value: boolean) {
-    const next: typeof preferences = { ...preferences, [SPOTIFY_LIVE_KEY]: value };
-    if (!value) delete next[SPOTIFY_NOW_KEY];
-    const { error } = await supabase
-      .from("profiles")
-      .update({ preferences: next })
-      .eq("id", n.user.id);
-    if (error) throw new Error(error.message);
-    await qc.invalidateQueries({ queryKey: ["network"] });
-  }
-
-  async function disconnect() {
-    setBusy(true);
-    onError("");
-    try {
-      await setLive(false);
-      await spotifyDisconnectFn();
-      await qc.invalidateQueries({ queryKey: ["spotify-account"] });
-    } catch (err) {
-      onError(err instanceof Error ? err.message : "No se pudo desconectar Spotify.");
-    }
-    setBusy(false);
-  }
-
-  return (
-    <section className="panel settings-card spotify-card">
-      <h2>06 / SPOTIFY</h2>
-      <Music2 size={28} />
-      <p className="settings-description">
-        Conecta tu cuenta de Spotify para vincular tu perfil musical con la red.
-      </p>
-      {isError ? (
-        <>
-          <p className="settings-description" role="alert">
-            No se pudo cargar Spotify: {statusError?.message}
-          </p>
-          <button type="button" className="text-button" onClick={() => refetch()}>
-            Reintentar
-          </button>
-        </>
-      ) : spotify === undefined ? (
-        <p className="settings-description">Cargando estado de Spotify…</p>
-      ) : spotify.connected ? (
-        <>
-          <div className="spotify-profile-row" role="status">
-            {spotify.avatar_url ? (
-              <img
-                src={spotify.avatar_url}
-                alt={spotify.display_name || "Spotify"}
-                className="spotify-profile-avatar"
-              />
-            ) : (
-              <span className="spotify-profile-avatar" aria-hidden="true">
-                <Check size={18} />
-              </span>
-            )}
-            <div className="spotify-profile-meta">
-              <strong>{spotify.display_name || spotify.spotify_user_id}</strong>
-              <span>Conectado{spotify.country ? ` · ${spotify.country}` : ""}</span>
-            </div>
-          </div>
-          <label>
-            <input
-              type="checkbox"
-              checked={live}
-              onChange={(event) => {
-                onError("");
-                setLive(event.target.checked).catch((err: Error) => onError(err.message));
-              }}
-            />{" "}
-            Mostrar al círculo lo que estoy escuchando
-          </label>
-          <button type="button" className="text-button danger" disabled={busy} onClick={disconnect}>
-            <LogOut size={14} /> DESCONECTAR SPOTIFY
-          </button>
-        </>
-      ) : (
-        <button
-          type="button"
-          className="secondary-button compact"
-          disabled={busy}
-          onClick={connect}
-        >
-          <Music2 size={15} /> CONECTAR CON SPOTIFY
-        </button>
-      )}
-      {cardError && (
-        <p className="form-error" role="alert">
-          {cardError}
-        </p>
-      )}
-    </section>
   );
 }

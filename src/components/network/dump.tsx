@@ -15,7 +15,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
 import { notifyMember } from "@/lib/pwa-notifications";
-import { useNetwork, SectionTitle, Avatar } from "./shell";
+import { useNetwork, SectionTitle, Avatar, DumpChatsSwitch } from "./shell";
 function Photo({ path, onClick }: { path: string; onClick?: (url: string) => void }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
@@ -208,6 +208,7 @@ export function DumpPage() {
   }, [n.user.id, qc]);
   return (
     <>
+      <DumpChatsSwitch />
       <SectionTitle title="DUMP." description="Tu día, sin filtro. Una fotografía. Un círculo." />
       <section className="dump-friends-section" aria-label="Rachas con amigos">
         <div className="dump-friends-header">
@@ -284,7 +285,8 @@ export function DumpPage() {
               <span className={`dump-medal rank-${r.rank}`}>{r.rank}</span>
               <span className="dump-podium-name">@{r.username}</span>
               <span className="dump-podium-days">
-                {r.current} {r.current === 1 ? "día" : "días"} <Flame size={12} fill="currentColor" />
+                {r.current} {r.current === 1 ? "día" : "días"}{" "}
+                <Flame size={12} fill="currentColor" />
               </span>
             </div>
           ))}
@@ -344,7 +346,8 @@ export function DumpPage() {
                 return <Avatar key={p.id} profile={member} size="small" />;
               })}
               <span>
-                <Clock3 size={12} /> {posted ? "Tu racha de hoy está asegurada" : "Sube la tuya antes de medianoche"}
+                <Clock3 size={12} />{" "}
+                {posted ? "Tu racha de hoy está asegurada" : "Sube la tuya antes de medianoche"}
               </span>
             </div>
           )}
@@ -506,7 +509,7 @@ export function DumpPage() {
                   @{r.username}{" "}
                   {r.current > 0 && (
                     <span className="dump-streak-fire" title={`${r.current} días de racha`}>
-                      {r.current >= 7 ? "🔥🔥" : "🔥"} {r.current}
+                      RACHA {r.current}
                     </span>
                   )}
                 </b>

@@ -265,6 +265,73 @@ export type Database = {
           },
         ]
       }
+      dump_reactions: {
+        Row: {
+          created_at: string
+          dump_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dump_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          dump_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dump_reactions_dump_id_fkey"
+            columns: ["dump_id"]
+            isOneToOne: false
+            referencedRelation: "dumps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dump_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      moods: {
+        Row: {
+          day: string
+          state: string
+          subject: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          state: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          day?: string
+          state?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moods_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dumps: {
         Row: {
           created_at: string

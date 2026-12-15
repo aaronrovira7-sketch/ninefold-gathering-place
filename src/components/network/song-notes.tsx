@@ -28,7 +28,7 @@ function ExplicitBadge({ explicit }: { explicit: boolean }) {
   );
 }
 
-function usePlayableUrl(note: SongNote) {
+export function usePlayableUrl(note: SongNote) {
   const fresh = useQuery({
     queryKey: ["deezer-preview", note.trackId],
     queryFn: () => freshDeezerPreviewFn({ data: { trackId: note.trackId } }),
@@ -39,14 +39,14 @@ function usePlayableUrl(note: SongNote) {
   return fresh.data ?? note.previewUrl;
 }
 
-type Player = {
+export type Player = {
   playingKey: string | null;
   progress: number;
   toggle: (key: string, previewUrl: string) => void;
   stop: () => void;
 };
 
-function usePreviewPlayer(): Player {
+export function usePreviewPlayer(): Player {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
@@ -110,7 +110,7 @@ function useNow(intervalMs = 30_000) {
   return now;
 }
 
-function Equalizer() {
+export function Equalizer() {
   return (
     <span className="song-eq" aria-hidden="true">
       <i />
@@ -195,7 +195,7 @@ function SongNoteCard({
   );
 }
 
-function SongComposer({
+export function SongComposer({
   player,
   currentNote,
   onClose,
@@ -401,11 +401,12 @@ export function SongNotes() {
       </header>
 
       <div className="song-waveform" aria-hidden="true">
-        {[35, 65, 90, 48, 82, 55, 96, 40, 74, 88, 52, 78, 44, 92, 60, 84, 38, 70, 50, 86, 45, 72, 58, 34].map(
-          (h, i) => (
-            <span key={i} style={{ height: `${h}%` }} />
-          ),
-        )}
+        {[
+          35, 65, 90, 48, 82, 55, 96, 40, 74, 88, 52, 78, 44, 92, 60, 84, 38, 70, 50, 86, 45, 72,
+          58, 34,
+        ].map((h, i) => (
+          <span key={i} style={{ height: `${h}%` }} />
+        ))}
       </div>
       <ul className="song-notes-strip" aria-label="Canciones del círculo">
         {mine ? (
