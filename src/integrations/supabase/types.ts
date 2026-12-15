@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           day: string
           id: string
+          kind: string
           member_id: string
           reported_by: string
           subject: string
@@ -28,6 +29,7 @@ export type Database = {
           created_at?: string
           day: string
           id?: string
+          kind?: string
           member_id: string
           reported_by?: string
           subject: string
@@ -36,6 +38,7 @@ export type Database = {
           created_at?: string
           day?: string
           id?: string
+          kind?: string
           member_id?: string
           reported_by?: string
           subject?: string
@@ -770,6 +773,45 @@ export type Database = {
           },
         ]
       }
+      spotify_plays: {
+        Row: {
+          artist: string
+          artwork: string | null
+          id: string
+          played_at: string
+          title: string
+          track_url: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          artist?: string
+          artwork?: string | null
+          id?: string
+          played_at?: string
+          title: string
+          track_url: string
+          user_id?: string
+        }
+        Update: {
+          artist?: string
+          artwork?: string | null
+          id?: string
+          played_at?: string
+          title?: string
+          track_url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spotify_plays_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -838,6 +880,7 @@ export type Database = {
         Args: { member_ids: string[]; room?: boolean; title: string }
         Returns: string
       }
+      spotify_week_chart: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       app_role: "moderator"
