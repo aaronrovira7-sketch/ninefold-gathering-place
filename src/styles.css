@@ -10237,3 +10237,20 @@ input[type="checkbox"] {
     color: var(--muted-foreground);
   }
 }
+
+/* Barra inferior móvil: 4 pestañas que reparten el ancho por igual */
+@media (max-width: 767px) {
+  .mobile-tabs {
+    justify-content: space-between;
+    gap: 2px;
+    overflow: visible;
+  }
+  .mobile-tabs a,
+  .mobile-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+}
