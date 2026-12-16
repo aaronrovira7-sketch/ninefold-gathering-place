@@ -12,6 +12,7 @@ import {
   Play,
   Plus,
   X,
+  Zap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay } from "@/lib/dump";
@@ -23,6 +24,7 @@ import { getVacationCountdown } from "@/lib/vacation-countdown";
 import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { PostCard, PrivateImage } from "./wall";
+import { SnapCamera } from "./snap-camera";
 import { SongComposer, usePlayableUrl, usePreviewPlayer } from "./song-notes";
 
 type Day = ReturnType<typeof madridDay>;
@@ -50,7 +52,67 @@ function useMoods(today: Day) {
 
 /* ───────────── Historias: DUMP + nota de canción + ánimo ───────────── */
 
+type Snap = {
+  id: string;
+  user_id: string;
+  image_path: string;
+  created_at: string;
+  expires_at: string;
+};
+
+/** Horas y minutos que le quedan a una instantánea. */
+function timeLeft(expiresAt: string) {
+  const ms = new Date(expiresAt).getTime() - Date.now();
+  if (ms <= 0) return "caducada";
+  const h = Math.floor(ms / 3_600_000);
+  const m = Math.floor((ms % 3_600_000) / 60_000);
+  return h > 0 ? `caduca en ${h} h ${m} min` : `caduca en ${m} min`;
+}
+
+function useSnaps() {
+  const network = useNetwork();
+  const qc = useQueryClient();
+  const query = useQuery({
+    queryKey: ["snaps"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("snaps")
+        .select("*")
+        .gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: true });
+      if (error) return [] as Snap[]; // sin migración, la app sigue funcionando
+      return data as Snap[];
+    },
+    refetchInterval: 60_000,
+  });
+  // Limpieza: borra las filas caducadas y los ficheros propios que ya no se ven
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase
+        .from("snaps")
+        .select("id,image_path")
+        .eq("user_id", network.user.id)
+        .lte("expires_at", new Date().toISOString());
+      if (data?.length) {
+        await supabase.storage.from("network-media").remove(data.map((s) => s.image_path));
+        await supabase
+          .from("snaps")
+          .delete()
+          .in(
+            "id",
+            data.map((s) => s.id),
+          );
+      }
+      await supabase.rpc("purge_expired_snaps");
+      void qc.invalidateQueries({ queryKey: ["snaps"] });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return query;
+}
+
 type Story = {
+  snaps: Snap[];
   profile: Profile;
   dump: { id: string; image_path: string; created_at: string } | null;
   note: ReturnType<typeof readSongNote>;
@@ -63,10 +125,12 @@ function useStories(today: Day) {
   const network = useNetwork();
   const { data: dumps } = useSuspenseQuery(dumpQuery(today.slice(0, 7)));
   const moods = useMoods(today);
+  const snaps = useSnaps();
   return useMemo(() => {
     const stories: Story[] = network.profiles.map((profile) => {
       const mood = moods.data?.find((m) => m.user_id === profile.id);
       return {
+        snaps: (snaps.data ?? []).filter((x) => x.user_id === profile.id),
         profile,
         dump: dumps.photos.find((p) => p.user_id === profile.id && p.day === today) ?? null,
         note: readSongNote(profile.preferences),
@@ -75,13 +139,22 @@ function useStories(today: Day) {
         streak: network.streaks[profile.id] ?? 0,
       };
     });
-    const rank = (s: Story) => (s.profile.id === network.user.id ? 0 : s.dump || s.note ? 1 : 2);
+    const rank = (s: Story) =>
+      s.profile.id === network.user.id ? 0 : s.snaps.length || s.dump || s.note ? 1 : 2;
     return stories.sort((a, b) => rank(a) - rank(b));
-  }, [network.profiles, network.streaks, network.user.id, dumps.photos, moods.data, today]);
+  }, [
+    network.profiles,
+    network.streaks,
+    network.user.id,
+    dumps.photos,
+    moods.data,
+    snaps.data,
+    today,
+  ]);
 }
 
 function StoryTile({ story, isMe, onOpen }: { story: Story; isMe: boolean; onOpen: () => void }) {
-  const has = Boolean(story.dump || story.note);
+  const has = Boolean(story.dump || story.note || story.snaps.length);
   return (
     <li>
       <button type="button" className="story-tile" onClick={onOpen}>
@@ -94,6 +167,11 @@ function StoryTile({ story, isMe, onOpen }: { story: Story; isMe: boolean; onOpe
           {story.dump && (
             <i className="story-dot" aria-label="Ha subido DUMP.">
               <Camera size={10} />
+            </i>
+          )}
+          {story.snaps.length > 0 && (
+            <i className="story-dot story-dot-snap" aria-label="Tiene instantáneas">
+              <Zap size={10} />
             </i>
           )}
           {story.note && (
@@ -132,6 +210,8 @@ function StoryViewer({
   const story = stories[index];
   const player = usePreviewPlayer();
   const [composing, setComposing] = useState(false);
+  const [camera, setCamera] = useState(false);
+  const [page, setPage] = useState(0);
   const isMe = story?.profile.id === network.user.id;
   const note = story?.note ?? null;
   const previewUrl = usePlayableUrl(
@@ -160,44 +240,78 @@ function StoryViewer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [noteId, previewUrl, key]);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowRight") onIndex(Math.min(stories.length - 1, index + 1));
-      if (event.key === "ArrowLeft") onIndex(Math.max(0, index - 1));
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [index, stories.length, onClose, onIndex]);
+  // Páginas de la historia: primero las instantáneas (de más antigua a más nueva) y luego el DUMP/ánimo
+  const snaps = story?.snaps ?? [];
+  const hasMain = Boolean(story && (story.dump || story.note || story.mood || snaps.length === 0));
+  const pageCount = snaps.length + (hasMain ? 1 : 0);
+  const safePage = Math.min(page, Math.max(0, pageCount - 1));
+  const snap = safePage < snaps.length ? snaps[safePage]! : null;
+  useEffect(() => setPage(0), [story?.profile.id]);
 
+  const target = snap
+    ? { table: "snap_reactions" as const, col: "snap_id" as const, id: snap.id }
+    : story?.dump
+      ? { table: "dump_reactions" as const, col: "dump_id" as const, id: story.dump.id }
+      : null;
   const reactions = useQuery({
-    queryKey: ["dump-h", story?.dump?.id],
-    enabled: Boolean(story?.dump?.id),
+    queryKey: ["story-h", target?.table, target?.id],
+    enabled: Boolean(target),
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("dump_reactions")
+        .from(target!.table)
         .select("*")
-        .eq("dump_id", story!.dump!.id);
+        .eq(target!.col as "user_id", target!.id);
       if (error) throw new Error(error.message);
-      return data;
+      return data as { user_id: string }[];
     },
   });
   const givers = reactions.data ?? [];
   const gave = givers.some((r) => r.user_id === network.user.id);
   const giveH = useMutation({
     mutationFn: async () => {
-      const dumpId = story!.dump!.id;
+      const t = target!;
       const { error } = gave
         ? await supabase
-            .from("dump_reactions")
+            .from(t.table)
             .delete()
-            .eq("dump_id", dumpId)
+            .eq(t.col as "user_id", t.id)
             .eq("user_id", network.user.id)
-        : await supabase.from("dump_reactions").insert({ dump_id: dumpId });
+        : await supabase.from(t.table).insert({ [t.col]: t.id } as never);
       if (error) throw new Error(error.message);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["dump-h", story?.dump?.id] }),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["story-h", target?.table, target?.id] }),
   });
+  const removeSnap = useMutation({
+    mutationFn: async () => {
+      if (!snap) return;
+      await supabase.storage.from("network-media").remove([snap.image_path]);
+      const { error } = await supabase.from("snaps").delete().eq("id", snap.id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      setPage(0);
+      void qc.invalidateQueries({ queryKey: ["snaps"] });
+    },
+  });
+  const goNext = () => {
+    if (safePage < pageCount - 1) setPage(safePage + 1);
+    else if (index < stories.length - 1) onIndex(index + 1);
+  };
+  const goPrev = () => {
+    if (safePage > 0) setPage(safePage - 1);
+    else if (index > 0) onIndex(index - 1);
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight") goNext();
+      if (event.key === "ArrowLeft") goPrev();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, stories.length, safePage, pageCount, onClose, onIndex]);
 
   const [drag, setDrag] = useState({ x: 0, y: 0, on: false });
   const touch = useRef({ x: 0, y: 0 });
@@ -231,8 +345,8 @@ function StoryViewer({
         }}
         onTouchEnd={() => {
           if (drag.y > 120) onClose();
-          else if (drag.x < -70) onIndex(Math.min(stories.length - 1, index + 1));
-          else if (drag.x > 70) onIndex(Math.max(0, index - 1));
+          else if (drag.x < -70) goNext();
+          else if (drag.x > 70) goPrev();
           setDrag({ x: 0, y: 0, on: false });
         }}
       >
@@ -248,8 +362,24 @@ function StoryViewer({
           </button>
         </header>
 
+        {pageCount > 1 && (
+          <div className="story-segments" aria-hidden="true">
+            {Array.from({ length: pageCount }, (_, i) => (
+              <i key={i} data-on={i <= safePage || undefined} />
+            ))}
+          </div>
+        )}
+
         <div className="story-body">
-          {story.dump ? (
+          {snap ? (
+            <>
+              <PrivateImage path={snap.image_path} />
+              <div className="story-mood story-snap-time">
+                <Zap size={14} />
+                <span>{timeLeft(snap.expires_at)}</span>
+              </div>
+            </>
+          ) : story.dump ? (
             <PrivateImage path={story.dump.image_path} />
           ) : (
             <div className="story-empty">
@@ -261,7 +391,7 @@ function StoryViewer({
               )}
             </div>
           )}
-          {mood && (
+          {mood && !snap && (
             <div className="story-mood">
               <mood.Icon size={16} />
               <span>
@@ -272,7 +402,7 @@ function StoryViewer({
           )}
         </div>
 
-        {note && (
+        {note && !snap && (
           <button
             type="button"
             className="story-song"
@@ -296,7 +426,7 @@ function StoryViewer({
         )}
 
         <footer>
-          {story.dump && (
+          {target && (
             <button
               type="button"
               className={`h-button ${gave ? "selected" : ""}`}
@@ -325,6 +455,23 @@ function StoryViewer({
           )}
           {isMe && (
             <div className="story-actions">
+              <button
+                type="button"
+                className="primary-button compact"
+                onClick={() => setCamera(true)}
+              >
+                <Zap size={14} /> INSTANTÁNEA
+              </button>
+              {snap && (
+                <button
+                  type="button"
+                  className="secondary-button compact"
+                  disabled={removeSnap.isPending}
+                  onClick={() => removeSnap.mutate()}
+                >
+                  BORRAR ESTA
+                </button>
+              )}
               {!story.dump && (
                 <Link to="/dump" className="primary-button compact">
                   <Camera size={14} /> SUBIR DUMP.
@@ -345,8 +492,8 @@ function StoryViewer({
           type="button"
           className="story-nav story-prev"
           aria-label="Anterior"
-          disabled={index === 0}
-          onClick={() => onIndex(index - 1)}
+          disabled={index === 0 && safePage === 0}
+          onClick={goPrev}
         >
           <ChevronLeft size={20} />
         </button>
@@ -354,12 +501,13 @@ function StoryViewer({
           type="button"
           className="story-nav story-next"
           aria-label="Siguiente"
-          disabled={index === stories.length - 1}
-          onClick={() => onIndex(index + 1)}
+          disabled={index === stories.length - 1 && safePage >= pageCount - 1}
+          onClick={goNext}
         >
           <ChevronRight size={20} />
         </button>
 
+        {camera && <SnapCamera onClose={() => setCamera(false)} />}
         {composing && (
           <div className="story-composer">
             <SongComposer player={player} currentNote={note} onClose={() => setComposing(false)} />

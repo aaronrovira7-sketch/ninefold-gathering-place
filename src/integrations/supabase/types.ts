@@ -265,6 +265,53 @@ export type Database = {
           },
         ]
       }
+      snap_reactions: {
+        Row: {
+          created_at: string
+          snap_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          snap_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          snap_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      snaps: {
+        Row: {
+          created_at: string
+          expires_at: string
+          filter: string
+          id: string
+          image_path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          filter?: string
+          id?: string
+          image_path: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          filter?: string
+          id?: string
+          image_path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       dump_reactions: {
         Row: {
           created_at: string
@@ -903,6 +950,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      purge_expired_snaps: { Args: Record<PropertyKey, never>; Returns: undefined }
       can_access_apunte: { Args: { _apunte_id: string }; Returns: boolean }
       can_download_apunte: { Args: { _apunte_id: string }; Returns: boolean }
       create_apunte: {
