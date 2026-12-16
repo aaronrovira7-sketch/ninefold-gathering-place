@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { streakTier } from "@/lib/streak";
 import { PLAYLIST_URL } from "@/lib/playlist";
+import { useMobileGestures } from "@/lib/motion";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
 import {
@@ -152,6 +153,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
+  const { pull, refreshing } = useMobileGestures();
   const [search, setSearch] = useState(false);
   const [profileModalId, setProfileModalId] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -497,7 +499,15 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
                 ? { href: PLAYLIST_URL, target: "_blank", rel: "noreferrer" }
                 : { onClick: (event: React.MouseEvent) => event.preventDefault() })}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.36-2.11-10.54-1.16a.75.75 0 1 1-.33-1.46c4.57-1.05 8.5-.6 11.66 1.34.35.21.46.67.24 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.36-1.32 9.78-.68 13.5 1.6.44.27.58.85.31 1.29zm.13-3.4C15.24 8.4 8.85 8.19 5.16 9.31a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.29-1.04 15.74 1.6a1.12 1.12 0 0 1-1.13 1.93z"/></svg>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="currentColor"
+              >
+                <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.52 17.34a.75.75 0 0 1-1.03.25c-2.82-1.72-6.36-2.11-10.54-1.16a.75.75 0 1 1-.33-1.46c4.57-1.05 8.5-.6 11.66 1.34.35.21.46.67.24 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.36-1.32 9.78-.68 13.5 1.6.44.27.58.85.31 1.29zm.13-3.4C15.24 8.4 8.85 8.19 5.16 9.31a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.29-1.04 15.74 1.6a1.12 1.12 0 0 1-1.13 1.93z" />
+              </svg>
             </a>
           </div>
           <Link to="/home" className="wordmark mobile-topbar-logo">
@@ -586,7 +596,21 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
             </Link>
           </div>
         </header>
-        <main className="main-content">{children}</main>
+        <div
+          className={`pull-indicator ${refreshing ? "spinning" : ""}`}
+          style={{
+            transform: `translate(-50%, ${pull - 48}px) rotate(${pull * 4}deg)`,
+            opacity: Math.min(1, pull / 60),
+          }}
+          aria-hidden="true"
+        >
+          <span>H</span>
+        </div>
+        <main className="main-content">
+          <div key={pathname} className="page-enter">
+            {children}
+          </div>
+        </main>
         <footer className="main-footer">
           <span>HELVETICA © 2026</span>
           <span className="footer-secure">

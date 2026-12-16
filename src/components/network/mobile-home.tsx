@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay } from "@/lib/dump";
+import { haptic } from "@/lib/motion";
 import { MOODS, SUBJECT_MAX, moodByKey } from "@/lib/moods";
 import { readSongNote } from "@/lib/song-notes";
 import { streakTier } from "@/lib/streak";
@@ -198,6 +199,8 @@ function StoryViewer({
     onSettled: () => qc.invalidateQueries({ queryKey: ["dump-h", story?.dump?.id] }),
   });
 
+  const [drag, setDrag] = useState({ x: 0, y: 0, on: false });
+  const touch = useRef({ x: 0, y: 0 });
   if (!story) return null;
   const mood = moodByKey(story.mood);
 
@@ -209,6 +212,29 @@ function StoryViewer({
         aria-modal="true"
         aria-label={`Historia de ${story.profile.username}`}
         onClick={(event) => event.stopPropagation()}
+        data-dragging={drag.on}
+        style={{
+          transform: drag.on ? `translate(${drag.x * 0.4}px, ${Math.max(0, drag.y)}px)` : undefined,
+          opacity: drag.on ? Math.max(0.4, 1 - Math.max(0, drag.y) / 400) : undefined,
+        }}
+        onTouchStart={(e) => {
+          touch.current = { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY };
+        }}
+        onTouchMove={(e) => {
+          const dx = e.touches[0]!.clientX - touch.current.x;
+          const dy = e.touches[0]!.clientY - touch.current.y;
+          const el = e.currentTarget;
+          if (dy > 10 && el.scrollTop <= 0 && Math.abs(dy) > Math.abs(dx))
+            setDrag({ x: 0, y: dy, on: true });
+          else if (Math.abs(dx) > 20 && Math.abs(dx) > Math.abs(dy))
+            setDrag({ x: dx, y: 0, on: true });
+        }}
+        onTouchEnd={() => {
+          if (drag.y > 120) onClose();
+          else if (drag.x < -70) onIndex(Math.min(stories.length - 1, index + 1));
+          else if (drag.x > 70) onIndex(Math.max(0, index - 1));
+          setDrag({ x: 0, y: 0, on: false });
+        }}
       >
         <header>
           <Avatar profile={story.profile} size="small" />
@@ -276,7 +302,10 @@ function StoryViewer({
               className={`h-button ${gave ? "selected" : ""}`}
               aria-pressed={gave}
               disabled={giveH.isPending}
-              onClick={() => giveH.mutate()}
+              onClick={() => {
+                haptic([8, 20, 14]);
+                giveH.mutate();
+              }}
             >
               <b className="h-mark">H</b>
               {givers.length}

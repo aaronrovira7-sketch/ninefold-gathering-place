@@ -10254,3 +10254,120 @@ input[type="checkbox"] {
     white-space: nowrap;
   }
 }
+
+/* ===== Movimiento y fluidez ===== */
+.page-enter {
+  animation: page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.network-app[data-swipe="left"] .page-enter {
+  animation-name: page-in-left;
+}
+.network-app[data-swipe="right"] .page-enter {
+  animation-name: page-in-right;
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+}
+@keyframes page-in-left {
+  from { opacity: 0; transform: translateX(36px); }
+}
+@keyframes page-in-right {
+  from { opacity: 0; transform: translateX(-36px); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35) rotate(-8deg); }
+  70% { transform: scale(0.92) rotate(3deg); }
+  100% { transform: scale(1); }
+}
+@keyframes spin-h { to { rotate: 360deg; } }
+
+.pull-indicator {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: 50%;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 28%;
+  background: var(--card);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  font: 700 20px/1 "Fraunces", Georgia, serif;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.pull-indicator.spinning span { animation: spin-h 0.7s linear infinite; }
+@media (min-width: 768px) {
+  .pull-indicator { display: none; }
+}
+
+@media (max-width: 767px) {
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  body { overscroll-behavior-y: contain; }
+
+  /* Respuesta táctil inmediata: sin retraso de doble toque y con "rebote" al pulsar */
+  a, button, [role="button"], .story-tile, .post-card { touch-action: manipulation; }
+  button, .story-tile, .mobile-tabs a, .mobile-home a {
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, opacity 0.2s;
+  }
+  button:active:not(:disabled), .story-tile:active, .mobile-home .tile:active, .mobile-home a:active {
+    transform: scale(0.93);
+  }
+
+  /* Entrada escalonada de las tarjetas del inicio y el muro */
+  .mobile-home > *, .main-content .post-card, .main-content .panel {
+    animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .mobile-home > *:nth-child(1) { animation-delay: 0ms; }
+  .mobile-home > *:nth-child(2) { animation-delay: 60ms; }
+  .mobile-home > *:nth-child(3) { animation-delay: 120ms; }
+  .mobile-home > *:nth-child(4) { animation-delay: 180ms; }
+  .mobile-home > *:nth-child(5) { animation-delay: 240ms; }
+  .main-content .post-card:nth-child(2) { animation-delay: 60ms; }
+  .main-content .post-card:nth-child(3) { animation-delay: 110ms; }
+  .main-content .post-card:nth-child(n + 4) { animation-delay: 150ms; }
+  .story-tile { animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .story-tile:nth-child(2) { animation-delay: 40ms; }
+  .story-tile:nth-child(3) { animation-delay: 80ms; }
+  .story-tile:nth-child(4) { animation-delay: 120ms; }
+  .story-tile:nth-child(n + 5) { animation-delay: 160ms; }
+
+  /* Rendimiento: lo que está fuera de pantalla no se pinta */
+  .main-content .post-card { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+  .post-image, .dump-grid img, .post-card img { content-visibility: auto; }
+
+  /* Barra inferior: se esconde al bajar y vuelve al subir; la pestaña activa "late" */
+  .mobile-tabs { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+  .network-app[data-dock="hidden"] .mobile-tabs { transform: translateY(calc(100% + 28px)); }
+  .mobile-tabs .active .mobile-tab-icon { animation: pop 0.45s ease; }
+
+  /* H: explosión al darla */
+  .h-button.selected .h-mark,
+  .post-actions .selected .h-mark { animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); color: var(--primary); }
+
+  /* Historia: sube con resorte y sigue al dedo al arrastrar */
+  .story-backdrop { animation: fade-in 0.2s ease both; }
+  .story-viewer { animation: sheet-up 0.38s cubic-bezier(0.22, 1.1, 0.36, 1) both; touch-action: pan-y; will-change: transform; }
+  .story-viewer[data-dragging="true"] { transition: none; animation: none; }
+  .story-viewer[data-dragging="false"] { transition: transform 0.25s ease, opacity 0.25s ease; }
+  .story-body img { animation: fade-in 0.3s ease both; }
+
+  /* Menos coste de pintado en móvil: los desenfoques son lo más caro */
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes sheet-up { from { opacity: 0; transform: translateY(60px) scale(0.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .mobile-home > *, .main-content .post-card, .story-tile, .story-viewer {
+    animation: none !important;
+  }
+  .mobile-tabs { transition: none; }
+}
