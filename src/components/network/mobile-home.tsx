@@ -364,10 +364,36 @@ function StoryViewer({
           </button>
         </header>
 
+        <div className="story-segments" role="tablist" aria-label="Historias del círculo">
+          {stories.map((st, i) => (
+            <button
+              key={st.profile.id}
+              type="button"
+              role="tab"
+              aria-label={`Historia de ${st.profile.username}`}
+              aria-selected={i === index}
+              data-on={i <= index || undefined}
+              data-current={i === index || undefined}
+              onClick={() => onIndex(i)}
+            >
+              <i />
+            </button>
+          ))}
+        </div>
         {pageCount > 1 && (
-          <div className="story-segments" aria-hidden="true">
+          <div className="story-pages" role="tablist" aria-label="Partes de esta historia">
             {Array.from({ length: pageCount }, (_, i) => (
-              <i key={i} data-on={i <= safePage || undefined} />
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-label={`Parte ${i + 1}`}
+                aria-selected={i === safePage}
+                data-on={i === safePage || undefined}
+                onClick={() => setPage(i)}
+              >
+                <i />
+              </button>
             ))}
           </div>
         )}
