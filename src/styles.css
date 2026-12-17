@@ -10523,3 +10523,20 @@ input[type="checkbox"] {
   .story-viewer .story-pages button[data-on] i { width: 34px; background: var(--primary); }
   .story-viewer > header { top: calc(env(safe-area-inset-top) + 34px); }
 }
+
+/* ===== Aviso de bienvenida ===== */
+.welcome-backdrop { align-items: center; padding: 20px; z-index: 300; animation: fade-in 0.25s ease both; }
+.welcome-popup {
+  position: relative; display: grid; justify-items: center; gap: 14px; width: min(100%, 380px); padding: 34px 24px 24px;
+  border: 1px solid var(--primary); border-radius: 24px; background: var(--card); color: var(--foreground); text-align: center;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5); animation: sheet-up 0.45s cubic-bezier(0.22, 1.1, 0.36, 1) both;
+}
+.welcome-badge {
+  position: absolute; top: -26px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 28%;
+  background: var(--primary); color: var(--primary-foreground); font: 700 28px/1 "Fraunces", Georgia, serif;
+}
+.welcome-popup h2 { margin: 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-foreground); }
+.welcome-popup p { margin: 0; font-size: 17px; line-height: 1.5; }
+.welcome-popup .primary-button { width: 100%; margin-top: 6px; }
+.welcome-popup .primary-button { justify-content: center; text-align: center; }
+.welcome-popup strong { text-transform: capitalize; }
