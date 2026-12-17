@@ -383,6 +383,25 @@ function StoryViewer({
             </>
           ) : story.dump ? (
             <PrivateImage path={story.dump.image_path} eager />
+          ) : note ? (
+            <div className="story-vinyl-stage" style={{ backgroundImage: `url(${note.artwork})` }}>
+              <button
+                type="button"
+                className="vinyl"
+                data-playing={playing || undefined}
+                aria-label={playing ? "Pausar canción" : "Reproducir canción"}
+                onClick={() => player.toggle(key, previewUrl)}
+              >
+                <span className="vinyl-disc">
+                  <img src={note.artwork} alt="" />
+                </span>
+                <span className="vinyl-shine" />
+              </button>
+              <p className="vinyl-title">
+                <strong>{note.title}</strong>
+                <small>{note.artist}</small>
+              </p>
+            </div>
           ) : (
             <div className="story-empty">
               <Avatar profile={story.profile} size="large" />
