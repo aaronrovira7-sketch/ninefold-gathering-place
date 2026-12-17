@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -12,6 +13,7 @@ import {
   Play,
   Plus,
   X,
+  Trash2,
   Zap,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -373,14 +375,14 @@ function StoryViewer({
         <div className="story-body">
           {snap ? (
             <>
-              <PrivateImage path={snap.image_path} />
+              <PrivateImage path={snap.image_path} eager />
               <div className="story-mood story-snap-time">
                 <Zap size={14} />
                 <span>{timeLeft(snap.expires_at)}</span>
               </div>
             </>
           ) : story.dump ? (
-            <PrivateImage path={story.dump.image_path} />
+            <PrivateImage path={story.dump.image_path} eager />
           ) : (
             <div className="story-empty">
               <Avatar profile={story.profile} size="large" />
@@ -469,7 +471,7 @@ function StoryViewer({
                   disabled={removeSnap.isPending}
                   onClick={() => removeSnap.mutate()}
                 >
-                  BORRAR ESTA
+                  <Trash2 size={14} /> BORRAR
                 </button>
               )}
               {!story.dump && (
@@ -482,7 +484,7 @@ function StoryViewer({
                 className="secondary-button compact"
                 onClick={() => setComposing(true)}
               >
-                <Music2 size={14} /> {note ? "CAMBIAR CANCIÓN" : "PONER CANCIÓN"}
+                <Music2 size={14} /> {note ? "CANCIÓN" : "PONER CANCIÓN"}
               </button>
             </div>
           )}
@@ -507,7 +509,11 @@ function StoryViewer({
           <ChevronRight size={20} />
         </button>
 
-        {camera && <SnapCamera onClose={() => setCamera(false)} />}
+        {camera &&
+          createPortal(
+            <SnapCamera onClose={() => setCamera(false)} />,
+            document.querySelector(".network-app") ?? document.body,
+          )}
         {composing && (
           <div className="story-composer">
             <SongComposer player={player} currentNote={note} onClose={() => setComposing(false)} />
@@ -534,15 +540,17 @@ function MobileStories({ today }: { today: Day }) {
           />
         ))}
       </ul>
-      {open !== null && (
-        <StoryViewer
-          stories={stories}
-          index={open}
-          today={today}
-          onIndex={setOpen}
-          onClose={() => setOpen(null)}
-        />
-      )}
+      {open !== null &&
+        createPortal(
+          <StoryViewer
+            stories={stories}
+            index={open}
+            today={today}
+            onIndex={setOpen}
+            onClose={() => setOpen(null)}
+          />,
+          document.querySelector(".network-app") ?? document.body,
+        )}
     </>
   );
 }

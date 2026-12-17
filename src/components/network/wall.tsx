@@ -34,7 +34,7 @@ export function useAction() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["network"] }),
   });
 }
-export function PrivateImage({ path }: { path: string }) {
+export function PrivateImage({ path, eager = false }: { path: string; eager?: boolean }) {
   const { data: url = "" } = useQuery({
     queryKey: ["signed-private-image", path],
     queryFn: async () => {
@@ -50,13 +50,12 @@ export function PrivateImage({ path }: { path: string }) {
   });
   return url ? (
     <img
-      className="post-image"
+      className={eager ? "post-image story-image" : "post-image"}
       src={url}
       alt="Compartido dentro de HELVETICA"
       decoding="async"
-      width={700}
-      height={450}
-      loading="lazy"
+      {...(eager ? {} : { width: 700, height: 450 })}
+      loading={eager ? "eager" : "lazy"}
     />
   ) : null;
 }
