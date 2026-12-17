@@ -24,11 +24,13 @@ import {
   BookOpen,
   Flame,
   ClipboardList,
+  Sparkles,
 } from "lucide-react";
 import { streakTier } from "@/lib/streak";
 import { PLAYLIST_URL } from "@/lib/playlist";
 import { useMobileGestures } from "@/lib/motion";
 import { WelcomePopup } from "./welcome-popup";
+import { UpdatePopup } from "./novedades";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
 import {
@@ -49,6 +51,7 @@ export const navItems = [
   { to: "/dump", label: "DUMP.", icon: Camera },
   { to: "/apuntes", label: "APUNTES", icon: BookOpen },
   { to: "/ausencias", label: "AUSENCIAS", icon: ClipboardList },
+  { to: "/novedades", label: "ACTUALIZACIÓN", icon: Sparkles },
   { to: "/settings", label: "AJUSTES", icon: Settings },
 ] as const;
 /** Interruptor DUMP · CHATS: las dos pantallas funcionan como una sola sección. */
@@ -365,6 +368,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     <div
       className={`network-app halftone-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "halftone-light" : "halftone-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""} ${navidad ? "navidad-theme" : ""}`}
     >
+      <UpdatePopup userId={n.user.id} name={me?.display_name || me?.username || "Hola"} />
       <WelcomePopup userId={n.user.id} name={me?.display_name || me?.username || "Hola"} />
       {navidad && (
         <div className="navidad-snow" aria-hidden="true">
