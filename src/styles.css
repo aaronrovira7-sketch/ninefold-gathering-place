@@ -10575,7 +10575,7 @@ input[type="checkbox"] {
   background: linear-gradient(100deg, #5a3a20, #7a5230 45%, #5a3a20); box-shadow: 0 0 0 4px #24160b, 0 30px 60px rgb(0 0 0 / 0.5), inset 0 0 40px rgb(0 0 0 / 0.45);
   transform-origin: 8% 60%; -webkit-tap-highlight-color: transparent;
 }
-.tienda-door[data-knock] { animation: knock 0.35s ease; }
+
 @keyframes knock { 0% { transform: perspective(700px) rotateY(0); } 25% { transform: perspective(700px) rotateY(-5deg) scale(0.99); } 55% { transform: perspective(700px) rotateY(2deg); } 100% { transform: perspective(700px) rotateY(0); } }
 .door-panel { position: absolute; left: 18%; right: 18%; border: 3px solid rgb(0 0 0 / 0.32); border-radius: 10px; box-shadow: inset 0 0 14px rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.12); }
 .door-panel-a { top: 14%; height: 30%; }
@@ -10598,3 +10598,15 @@ input[type="checkbox"] {
 @media (prefers-reduced-motion: reduce) { .tienda-sign, .door-light, .tienda-door[data-knock] { animation: none; } }
 .update-popup { padding-top: 24px; }
 .update-popup .welcome-badge.static { justify-self: center; }
+.knock-board { display: grid; gap: 10px; width: min(100%, 420px); padding: 16px; text-align: left; }
+.knock-board h2 { margin: 0; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted-foreground); }
+.knock-board ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.knock-board li { display: grid; grid-template-columns: 22px 36px 1fr auto; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 14px; }
+.knock-board li[data-me] { background: color-mix(in oklch, var(--primary) 14%, transparent); }
+.knock-board li .avatar { width: 36px; height: 36px; }
+.knock-rank { font: 700 14px/1 "Fraunces", Georgia, serif; color: var(--muted-foreground); text-align: center; }
+.knock-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.knock-board li b { font-variant-numeric: tabular-nums; color: var(--primary); }
+.knock-board small, .knock-empty { color: var(--muted-foreground); font-size: 12px; margin: 0; }
+.tienda { padding-bottom: 130px; }
+.tienda-hint { max-width: 300px; }

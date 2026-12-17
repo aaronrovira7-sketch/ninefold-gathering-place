@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Bot, CalendarCheck, DoorClosed, Flame, Sparkles } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { haptic } from "@/lib/motion";
+import { Avatar, useNetwork } from "./shell";
 import { pad2, storeCountdown } from "@/lib/tienda";
 
 const KEY = "helvetica-actualizacion-loca-v1";
@@ -127,17 +130,25 @@ export function NovedadesPage() {
 
 /** Tienda de rachas: de momento solo una puerta cerrada a la que se puede llamar. */
 export function TiendaPage() {
+  const n = useNetwork();
+  const qc = useQueryClient();
+  const door = useRef<HTMLButtonElement>(null);
+  const pending = useRef(0);
+  const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [knocks, setKnocks] = useState(() => {
-    try {
-      return Number(localStorage.getItem("helvetica-toctoc") ?? 0) || 0;
-    } catch {
-      return 0;
-    }
-  });
+  const [mine, setMine] = useState(0); // toques de esta sesión aún no reflejados en la base de datos
   const [combo, setCombo] = useState(0);
   const [bubbles, setBubbles] = useState<{ id: number; x: number; text: string }[]>([]);
-  const [shake, setShake] = useState(0);
+
+  const board = useQuery({
+    queryKey: ["knocks"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("knocks").select("user_id,total");
+      if (error) return null; // sin migración: la puerta funciona igual
+      return data;
+    },
+    refetchInterval: 8000,
+  });
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -149,6 +160,39 @@ export function TiendaPage() {
     const id = setTimeout(() => setCombo(0), 2200);
     return () => clearTimeout(id);
   }, [combo]);
+
+  async function flush() {
+    flushTimer.current = null;
+    const amount = pending.current;
+    if (!amount) return;
+    pending.current = 0;
+    const { error } = await supabase.rpc("add_knocks", { n: amount });
+    if (error)
+      pending.current += amount; // se reintenta con el siguiente toque
+    else setMine((m) => Math.max(0, m - amount));
+    void qc.invalidateQueries({ queryKey: ["knocks"] });
+  }
+  useEffect(
+    () => () => {
+      if (flushTimer.current) clearTimeout(flushTimer.current);
+      void flush();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const rows = (board.data ?? [])
+    .map((r) => ({
+      profile: n.profiles.find((p) => p.id === r.user_id),
+      total: r.total + (r.user_id === n.user.id ? mine : 0),
+      id: r.user_id,
+    }))
+    .filter((r) => r.profile);
+  if (!rows.some((r) => r.id === n.user.id) && mine > 0) {
+    rows.push({ profile: n.profiles.find((p) => p.id === n.user.id), total: mine, id: n.user.id });
+  }
+  rows.sort((a, b) => b.total - a.total);
+  const knocks = rows.find((r) => r.id === n.user.id)?.total ?? 0;
 
   const c = storeCountdown(now);
   const lines =
@@ -162,15 +206,20 @@ export function TiendaPage() {
 
   function knock() {
     haptic([14, 40, 14]);
-    const next = knocks + 1;
-    setKnocks(next);
+    setMine((m) => m + 1);
     setCombo((v) => v + 1);
-    setShake((v) => v + 1);
-    try {
-      localStorage.setItem("helvetica-toctoc", String(next));
-    } catch {
-      /* sin almacenamiento */
-    }
+    pending.current += 1;
+    if (!flushTimer.current) flushTimer.current = setTimeout(flush, 1200);
+    // La puerta tiembla sin volver a montarse (así no se duplica)
+    door.current?.animate(
+      [
+        { transform: "perspective(700px) rotateY(0deg)" },
+        { transform: "perspective(700px) rotateY(-5deg) scale(0.99)" },
+        { transform: "perspective(700px) rotateY(2deg)" },
+        { transform: "perspective(700px) rotateY(0deg)" },
+      ],
+      { duration: 320, easing: "ease-out" },
+    );
     const id = Date.now() + Math.random();
     const texts = ["toc", "toc toc", "🔥", "H", "✨", "toc!"];
     setBubbles((b) => [
@@ -186,9 +235,8 @@ export function TiendaPage() {
       <div className="tienda-stage">
         <button
           type="button"
-          key={shake}
+          ref={door}
           className="tienda-door"
-          data-knock={shake > 0 || undefined}
           aria-label="Dar toc toc a la puerta"
           onClick={knock}
         >
@@ -218,9 +266,26 @@ export function TiendaPage() {
           {pad2(c.hours)}:{pad2(c.minutes)}:{pad2(c.seconds)}
         </strong>
       </div>
-      <p className="tienda-knocks">
-        Has llamado <b>{knocks}</b> {knocks === 1 ? "vez" : "veces"}
-      </p>
+      <section className="knock-board panel" aria-label="Toc tocs de cada persona">
+        <h2>Quién ha llamado más</h2>
+        {rows.length === 0 ? (
+          <p className="knock-empty">Nadie ha llamado todavía. Sé el primero.</p>
+        ) : (
+          <ol>
+            {rows.map((r, i) => (
+              <li key={r.id} data-me={r.id === n.user.id || undefined}>
+                <span className="knock-rank">{i + 1}</span>
+                <Avatar profile={r.profile} />
+                <span className="knock-name">{r.profile?.display_name || r.profile?.username}</span>
+                <b>{r.total}</b>
+              </li>
+            ))}
+          </ol>
+        )}
+        <small>
+          Tú has llamado {knocks} {knocks === 1 ? "vez" : "veces"}
+        </small>
+      </section>
     </div>
   );
 }

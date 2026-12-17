@@ -346,6 +346,25 @@ export type Database = {
           },
         ]
       }
+      knocks: {
+        Row: {
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       moods: {
         Row: {
           day: string
@@ -950,6 +969,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_knocks: { Args: { n: number }; Returns: number }
       purge_expired_snaps: { Args: Record<PropertyKey, never>; Returns: undefined }
       can_access_apunte: { Args: { _apunte_id: string }; Returns: boolean }
       can_download_apunte: { Args: { _apunte_id: string }; Returns: boolean }
