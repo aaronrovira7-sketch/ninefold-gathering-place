@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Shell, PageError } from "@/components/network/shell";
-import { TiendaPage } from "@/components/network/novedades";
+import { TiendaPage } from "@/components/network/tienda";
 import { networkQuery } from "@/lib/network-data";
 import { pageHead } from "@/lib/network";
 

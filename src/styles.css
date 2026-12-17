@@ -10573,7 +10573,7 @@ input[type="checkbox"] {
 .tienda-door {
   position: relative; width: 210px; height: 330px; padding: 0; border: 10px solid #3b2514; border-bottom-width: 0; border-radius: 110px 110px 0 0 / 70px 70px 0 0;
   background: linear-gradient(100deg, #5a3a20, #7a5230 45%, #5a3a20); box-shadow: 0 0 0 4px #24160b, 0 30px 60px rgb(0 0 0 / 0.5), inset 0 0 40px rgb(0 0 0 / 0.45);
-  transform-origin: 8% 60%; -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @keyframes knock { 0% { transform: perspective(700px) rotateY(0); } 25% { transform: perspective(700px) rotateY(-5deg) scale(0.99); } 55% { transform: perspective(700px) rotateY(2deg); } 100% { transform: perspective(700px) rotateY(0); } }

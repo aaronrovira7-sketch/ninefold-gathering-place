@@ -1,132 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { Bot, CalendarCheck, DoorClosed, Flame, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { haptic } from "@/lib/motion";
-import { Avatar, useNetwork } from "./shell";
 import { pad2, storeCountdown } from "@/lib/tienda";
-
-const KEY = "helvetica-actualizacion-loca-v1";
-
-const ITEMS = [
-  {
-    icon: Flame,
-    title: "Tienda de rachas",
-    text: "Se abrirá pronto. Al desbloquear rachas de más de 10 días se podrán obtener beneficios exclusivos de Helvetica.",
-    full: "La tienda de rachas se abrirá pronto, al desbloquear rachas de más de 10 días se podrá obtener de beneficios exclusivos de Helvetica.",
-  },
-  {
-    icon: Bot,
-    title: "Hat, el chat de IA de Helvetica",
-    text: "Trabajará todos tus módulos y dudas a partir de 2027.",
-    full: "Hat, el chat de IA de Helvetica, trabajará todos tus módulos y dudas a partir de 2027.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Summary de diciembre",
-    text: "Se adelanta al 22 de diciembre, pudiendo publicar tus estadísticas de racha y dumps del mes.",
-    full: "El Summary de Diciembre se adelanta al 22 de diciembre, pudiendo publicar tus estadísticas de racha y dumps del mes.",
-  },
-];
-
-/** Pop-up de la actualización: sale una vez por persona y dispositivo, después del aviso de bienvenida. */
-export function UpdatePopup({ userId, name }: { userId: string; name: string }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    try {
-      if (!localStorage.getItem(`${KEY}:${userId}`)) setOpen(true);
-    } catch {
-      setOpen(true);
-    }
-  }, [userId]);
-
-  function close() {
-    try {
-      localStorage.setItem(`${KEY}:${userId}`, "1");
-    } catch {
-      /* volverá a salir */
-    }
-    setOpen(false);
-  }
-
-  if (!open) return null;
-  return (
-    <div className="modal-backdrop welcome-backdrop update-backdrop" onClick={close}>
-      <section
-        className="welcome-popup update-popup"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="update-title"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <span className="welcome-badge static" aria-hidden="true">
-          <Sparkles size={26} />
-        </span>
-        <h2 id="update-title">Actualización loca</h2>
-        <p className="update-lead">
-          <strong>{name}</strong>, ¡prepárate para acabar 2026 por todo lo alto!
-        </p>
-        <ul className="update-list">
-          {ITEMS.map((item) => (
-            <li key={item.title}>
-              <item.icon size={18} aria-hidden="true" />
-              <span>{item.full}</span>
-            </li>
-          ))}
-        </ul>
-        <Link to="/tienda" className="primary-button update-store" onClick={close}>
-          <DoorClosed size={16} /> IR A LA TIENDA
-        </Link>
-        <button type="button" className="secondary-button" onClick={close}>
-          CERRAR
-        </button>
-      </section>
-    </div>
-  );
-}
-
-export function NovedadesPage() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const c = storeCountdown(now);
-  return (
-    <div className="novedades">
-      <header className="novedades-head">
-        <span className="welcome-badge static" aria-hidden="true">
-          <Sparkles size={26} />
-        </span>
-        <h1>Actualización loca</h1>
-        <p>Así acabamos 2026 por todo lo alto.</p>
-      </header>
-      <ul className="novedades-grid">
-        {ITEMS.map((item, i) => (
-          <li key={item.title} className="panel novedad" style={{ animationDelay: `${i * 70}ms` }}>
-            <item.icon size={22} aria-hidden="true" />
-            <div>
-              <h2>{item.title}</h2>
-              <p>{item.text}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <Link to="/tienda" className="panel novedad-store">
-        <DoorClosed size={22} aria-hidden="true" />
-        <span>
-          <strong>IR A LA TIENDA</strong>
-          <small>
-            {c.finished
-              ? "Ya es la hora…"
-              : `Abre en ${pad2(c.hours)}:${pad2(c.minutes)}:${pad2(c.seconds)}`}
-          </small>
-        </span>
-      </Link>
-    </div>
-  );
-}
+import { Avatar, useNetwork } from "./shell";
 
 /** Tienda de rachas: de momento solo una puerta cerrada a la que se puede llamar. */
 export function TiendaPage() {
@@ -213,12 +90,12 @@ export function TiendaPage() {
     // La puerta tiembla sin volver a montarse (así no se duplica)
     door.current?.animate(
       [
-        { transform: "perspective(700px) rotateY(0deg)" },
-        { transform: "perspective(700px) rotateY(-5deg) scale(0.99)" },
-        { transform: "perspective(700px) rotateY(2deg)" },
-        { transform: "perspective(700px) rotateY(0deg)" },
+        { transform: "translateX(0) rotate(0deg)" },
+        { transform: "translateX(-5px) rotate(-1.2deg)" },
+        { transform: "translateX(4px) rotate(0.8deg)" },
+        { transform: "translateX(0) rotate(0deg)" },
       ],
-      { duration: 320, easing: "ease-out" },
+      { duration: 280, easing: "ease-out" },
     );
     const id = Date.now() + Math.random();
     const texts = ["toc", "toc toc", "🔥", "H", "✨", "toc!"];

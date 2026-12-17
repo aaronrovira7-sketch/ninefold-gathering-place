@@ -21,7 +21,6 @@ import { Route as AuthenticatedDumpRouteImport } from './routes/_authenticated/d
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedMembersRouteImport } from './routes/_authenticated/members'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
-import { Route as AuthenticatedNovedadesRouteImport } from './routes/_authenticated/novedades'
 import { Route as AuthenticatedPollsRouteImport } from './routes/_authenticated/polls'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTiendaRouteImport } from './routes/_authenticated/tienda'
@@ -88,11 +87,6 @@ const AuthenticatedNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedNovedadesRoute = AuthenticatedNovedadesRouteImport.update({
-  id: '/novedades',
-  path: '/novedades',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedPollsRoute = AuthenticatedPollsRouteImport.update({
   id: '/polls',
   path: '/polls',
@@ -126,7 +120,6 @@ export interface FileRoutesByFullPath {
   '/home': typeof AuthenticatedHomeRoute
   '/members': typeof AuthenticatedMembersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
-  '/novedades': typeof AuthenticatedNovedadesRoute
   '/polls': typeof AuthenticatedPollsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/tienda': typeof AuthenticatedTiendaRoute
@@ -144,7 +137,6 @@ export interface FileRoutesByTo {
   '/home': typeof AuthenticatedHomeRoute
   '/members': typeof AuthenticatedMembersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
-  '/novedades': typeof AuthenticatedNovedadesRoute
   '/polls': typeof AuthenticatedPollsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/tienda': typeof AuthenticatedTiendaRoute
@@ -164,7 +156,6 @@ export interface FileRoutesById {
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/members': typeof AuthenticatedMembersRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
-  '/_authenticated/novedades': typeof AuthenticatedNovedadesRoute
   '/_authenticated/polls': typeof AuthenticatedPollsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/tienda': typeof AuthenticatedTiendaRoute
@@ -184,7 +175,6 @@ export interface FileRouteTypes {
     | '/home'
     | '/members'
     | '/notifications'
-    | '/novedades'
     | '/polls'
     | '/settings'
     | '/tienda'
@@ -202,7 +192,6 @@ export interface FileRouteTypes {
     | '/home'
     | '/members'
     | '/notifications'
-    | '/novedades'
     | '/polls'
     | '/settings'
     | '/tienda'
@@ -221,7 +210,6 @@ export interface FileRouteTypes {
     | '/_authenticated/home'
     | '/_authenticated/members'
     | '/_authenticated/notifications'
-    | '/_authenticated/novedades'
     | '/_authenticated/polls'
     | '/_authenticated/settings'
     | '/_authenticated/tienda'
@@ -320,13 +308,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/novedades': {
-      id: '/_authenticated/novedades'
-      path: '/novedades'
-      fullPath: '/novedades'
-      preLoaderRoute: typeof AuthenticatedNovedadesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/polls': {
       id: '/_authenticated/polls'
       path: '/polls'
@@ -368,7 +349,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedMembersRoute: typeof AuthenticatedMembersRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
-  AuthenticatedNovedadesRoute: typeof AuthenticatedNovedadesRoute
   AuthenticatedPollsRoute: typeof AuthenticatedPollsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTiendaRoute: typeof AuthenticatedTiendaRoute
@@ -385,7 +365,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedMembersRoute: AuthenticatedMembersRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
-  AuthenticatedNovedadesRoute: AuthenticatedNovedadesRoute,
   AuthenticatedPollsRoute: AuthenticatedPollsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTiendaRoute: AuthenticatedTiendaRoute,
