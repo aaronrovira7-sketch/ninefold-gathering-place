@@ -401,14 +401,20 @@ function StoryViewer({
         <div className="story-body">
           {snap ? (
             <>
-              <PrivateImage path={snap.image_path} eager />
+              <>
+                <PrivateImage path={snap.image_path} backdrop />
+                <PrivateImage path={snap.image_path} eager />
+              </>
               <div className="story-mood story-snap-time">
                 <Zap size={14} />
                 <span>{timeLeft(snap.expires_at)}</span>
               </div>
             </>
           ) : story.dump ? (
-            <PrivateImage path={story.dump.image_path} eager />
+            <>
+              <PrivateImage path={story.dump.image_path} backdrop />
+              <PrivateImage path={story.dump.image_path} eager />
+            </>
           ) : note ? (
             <div className="story-vinyl-stage" style={{ backgroundImage: `url(${note.artwork})` }}>
               <button
