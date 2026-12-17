@@ -10145,7 +10145,7 @@ input[type="checkbox"] {
   border-radius: 12px;
   object-fit: cover;
 }
-.story-song > span:nth-of-type(1) {
+.story-song > span:not(.mini-vinyl):not(.story-song-play) {
   display: grid;
   flex: 1;
   min-width: 0;
@@ -10486,3 +10486,16 @@ input[type="checkbox"] {
 @keyframes vinyl-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .vinyl-disc { animation: none; } }
 .story-viewer .vinyl-disc img { position: static; inset: auto; width: 38%; height: auto; max-height: none; aspect-ratio: 1; border-radius: 50%; }
+
+/* Vinilo pequeño en la tarjeta de canción cuando también hay DUMP o instantánea */
+.story-song > .mini-vinyl { display: block; position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%; filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.5)); }
+.story-song .mini-vinyl .vinyl-disc { animation-duration: 3.2s; }
+.story-song .mini-vinyl[data-playing] .vinyl-disc { animation-play-state: running; }
+.story-song .mini-vinyl img { position: static; max-height: none; width: 40%; height: auto; border-radius: 50%; box-shadow: 0 0 0 2px #0c0c0f; }
+
+/* Seguridad: el visor de historias nunca se recorta con formas raras en móvil */
+@media (max-width: 767px) {
+  .story-backdrop, .story-backdrop .story-viewer, .story-viewer .story-body, .story-viewer .story-image {
+    border-radius: 0 !important; clip-path: none !important; mask: none !important;
+  }
+}

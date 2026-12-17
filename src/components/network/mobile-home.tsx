@@ -430,7 +430,11 @@ function StoryViewer({
             aria-pressed={playing}
             onClick={() => player.toggle(key, previewUrl)}
           >
-            <img src={note.artwork} alt="" />
+            <span className="mini-vinyl" data-playing={playing || undefined}>
+              <span className="vinyl-disc">
+                <img src={note.artwork} alt="" />
+              </span>
+            </span>
             <span>
               <strong>{note.title}</strong>
               <small>{note.artist}</small>
