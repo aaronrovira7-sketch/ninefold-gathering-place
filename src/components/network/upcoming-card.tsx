@@ -1,0 +1,39 @@
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { DoorOpen, Flame } from "lucide-react";
+import { STORE_ITEMS, storeIsOpen } from "@/lib/tienda";
+import { useNetwork } from "./shell";
+
+/** Recordatorio en INICIO: la tienda y las funciones que se desbloquean con la racha. */
+export function UpcomingCard() {
+  const n = useNetwork();
+  const [open, setOpen] = useState(() => storeIsOpen());
+  useEffect(() => {
+    if (open) return;
+    const t = setInterval(() => storeIsOpen() && setOpen(true), 1000);
+    return () => clearInterval(t);
+  }, [open]);
+  const streak = n.streaks[n.user.id] ?? 0;
+  const soon = STORE_ITEMS.filter((i) => !i.live).slice(0, 5);
+  return (
+    <section className="upcoming panel" aria-label="Próximas funciones">
+      <header>
+        <Flame size={16} aria-hidden="true" />
+        <h2>{open ? "Tienda de rachas abierta" : "Esta noche abre la tienda"}</h2>
+      </header>
+      <ul>
+        {soon.map((i) => (
+          <li key={i.id} data-ok={streak >= i.days || undefined}>
+            <b>{i.days}</b> {i.name}
+          </li>
+        ))}
+        <li className="upcoming-more">
+          …y {STORE_ITEMS.length - soon.length} más · Hat llega en 2027
+        </li>
+      </ul>
+      <Link to="/tienda" className="primary-button compact">
+        <DoorOpen size={14} /> {open ? "ENTRAR A LA TIENDA" : "VER LA TIENDA · 23:00"}
+      </Link>
+    </section>
+  );
+}

@@ -26,6 +26,8 @@ import { getVacationCountdown } from "@/lib/vacation-countdown";
 import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { PostCard, PrivateImage } from "./wall";
+import { UpcomingCard } from "./upcoming-card";
+import { SNAPS_DAYS } from "@/lib/tienda";
 const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));
 import { SongComposer, usePlayableUrl, usePreviewPlayer } from "./song-notes";
 
@@ -515,9 +517,13 @@ function StoryViewer({
               <button
                 type="button"
                 className="primary-button compact"
+                disabled={(network.streaks[network.user.id] ?? 0) < SNAPS_DAYS}
                 onClick={() => setCamera(true)}
               >
-                <Zap size={14} /> INSTANTÁNEA
+                <Zap size={14} />{" "}
+                {(network.streaks[network.user.id] ?? 0) < SNAPS_DAYS
+                  ? `INSTANTÁNEA · ${SNAPS_DAYS} DE RACHA`
+                  : "INSTANTÁNEA"}
               </button>
               {snap && (
                 <button
@@ -809,6 +815,7 @@ export function MobileHome() {
         </div>
         <MoodCard today={today} />
       </div>
+      <UpcomingCard />
     </div>
   );
 }

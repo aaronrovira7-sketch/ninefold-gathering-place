@@ -10775,3 +10775,26 @@ input[type="checkbox"] {
   }
   .mobile-tabs .active .mobile-tab-icon { animation: none; }
 }
+
+/* Tienda abierta + próximas funciones */
+.tienda-open { display: grid; gap: 12px; padding-bottom: 96px; }
+.tienda-streak { display: flex; align-items: center; gap: 12px; padding: 14px; color: var(--primary); }
+.tienda-streak strong { display: block; color: var(--foreground); font-size: 18px; }
+.tienda-streak small { color: var(--muted-foreground); }
+.store-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.store-item { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 14px; opacity: 0.78; }
+.store-item[data-unlocked] { opacity: 1; border-color: var(--primary); }
+.store-badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: color-mix(in oklch, var(--primary) 18%, var(--secondary)); color: var(--primary); font-weight: 800; font-size: 18px; }
+.store-body h3 { margin: 0 0 2px; font-size: 15px; }
+.store-body p { margin: 0; font-size: 13px; color: var(--muted-foreground); }
+.store-limit { display: block; margin-top: 4px; font-size: 11px; color: var(--muted-foreground); }
+.store-bar { display: block; height: 5px; margin-top: 8px; border-radius: 99px; background: var(--secondary); overflow: hidden; }
+.store-bar i { display: block; height: 100%; background: var(--primary); }
+.store-state { grid-column: 2; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--primary); }
+.upcoming { display: grid; gap: 10px; padding: 14px; }
+.upcoming header { display: flex; align-items: center; gap: 8px; color: var(--primary); }
+.upcoming h2 { margin: 0; font-size: 14px; }
+.upcoming ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.upcoming li b { display: inline-block; min-width: 24px; color: var(--primary); }
+.upcoming li[data-ok] { opacity: 0.6; text-decoration: line-through; }
+.upcoming-more { color: var(--muted-foreground); font-size: 12px; }

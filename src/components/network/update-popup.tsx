@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { storeIsOpen } from "@/lib/tienda";
 import { Link } from "@tanstack/react-router";
 import { Bot, CalendarCheck, DoorClosed, Flame, Sparkles } from "lucide-react";
 
 const KEY = "helvetica-actualizacion-loca-v1";
+const OPEN_KEY = "helvetica-tienda-abierta-v1";
 
 const ITEMS = [
   {
@@ -28,17 +30,24 @@ const ITEMS = [
 /** Pop-up de la actualización: sale una vez por persona y dispositivo, después del aviso de bienvenida. */
 export function UpdatePopup({ userId, name }: { userId: string; name: string }) {
   const [open, setOpen] = useState(false);
+  const [storeOpen, setStoreOpen] = useState(() => storeIsOpen());
+  const key = storeOpen ? OPEN_KEY : KEY;
+  useEffect(() => {
+    if (storeOpen) return;
+    const t = setInterval(() => storeIsOpen() && setStoreOpen(true), 1000);
+    return () => clearInterval(t);
+  }, [storeOpen]);
   useEffect(() => {
     try {
-      if (!localStorage.getItem(`${KEY}:${userId}`)) setOpen(true);
+      setOpen(!localStorage.getItem(`${key}:${userId}`));
     } catch {
       setOpen(true);
     }
-  }, [userId]);
+  }, [userId, key]);
 
   function close() {
     try {
-      localStorage.setItem(`${KEY}:${userId}`, "1");
+      localStorage.setItem(`${key}:${userId}`, "1");
     } catch {
       /* volverá a salir */
     }
@@ -46,6 +55,33 @@ export function UpdatePopup({ userId, name }: { userId: string; name: string }) 
   }
 
   if (!open) return null;
+  if (storeOpen)
+    return (
+      <div className="modal-backdrop welcome-backdrop update-backdrop" onClick={close}>
+        <section
+          className="welcome-popup update-popup"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="open-title"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <span className="welcome-badge static" aria-hidden="true">
+            <Flame size={26} />
+          </span>
+          <h2 id="open-title">¡La tienda ya está abierta!</h2>
+          <p className="update-lead">
+            <strong>{name}</strong>, la tienda de rachas está disponible. Llega a 5, 8, 10… hasta 30
+            días de racha y desbloquea funciones exclusivas de Helvetica.
+          </p>
+          <Link to="/tienda" className="primary-button update-store" onClick={close}>
+            <DoorClosed size={16} /> ENTRAR A LA TIENDA
+          </Link>
+          <button type="button" className="secondary-button" onClick={close}>
+            CERRAR
+          </button>
+        </section>
+      </div>
+    );
   return (
     <div className="modal-backdrop welcome-backdrop update-backdrop" onClick={close}>
       <section

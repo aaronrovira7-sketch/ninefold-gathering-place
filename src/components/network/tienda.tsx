@@ -2,11 +2,82 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { haptic } from "@/lib/motion";
-import { pad2, storeCountdown } from "@/lib/tienda";
+import { pad2, storeCountdown, storeIsOpen, STORE_ITEMS } from "@/lib/tienda";
+import { Flame, Lock, Check, Hourglass } from "lucide-react";
 import { Avatar, useNetwork } from "./shell";
 
-/** Tienda de rachas: de momento solo una puerta cerrada a la que se puede llamar. */
+/** Antes de las 23:00 del viernes: puerta cerrada; después: catálogo. */
 export function TiendaPage() {
+  const [open, setOpen] = useState(() => storeIsOpen());
+  useEffect(() => {
+    if (open) return;
+    const t = setInterval(() => storeIsOpen() && setOpen(true), 1000);
+    return () => clearInterval(t);
+  }, [open]);
+  return open ? <TiendaCatalogo /> : <TiendaDoor />;
+}
+
+function TiendaCatalogo() {
+  const n = useNetwork();
+  const streak = n.streaks[n.user.id] ?? 0;
+  const next = STORE_ITEMS.find((i) => i.days > streak);
+  return (
+    <div className="tienda-open">
+      <p className="tienda-sign">TIENDA DE RACHAS · ABIERTA</p>
+      <section className="tienda-streak panel">
+        <Flame size={26} aria-hidden="true" />
+        <div>
+          <strong>
+            {streak} {streak === 1 ? "día" : "días"} de racha
+          </strong>
+          <small>
+            {next
+              ? `Te faltan ${next.days - streak} para «${next.name}».`
+              : "Lo tienes todo desbloqueado."}
+          </small>
+        </div>
+      </section>
+      <ul className="store-list">
+        {STORE_ITEMS.map((item) => {
+          const unlocked = streak >= item.days;
+          const pct = Math.min(100, Math.round((streak / item.days) * 100));
+          return (
+            <li key={item.id} className="store-item panel" data-unlocked={unlocked || undefined}>
+              <span className="store-badge">{item.days}</span>
+              <div className="store-body">
+                <h3>{item.name}</h3>
+                <p>{item.text}</p>
+                {item.limit && <small className="store-limit">Límite: {item.limit}</small>}
+                {!unlocked && (
+                  <span className="store-bar" aria-hidden="true">
+                    <i style={{ width: `${pct}%` }} />
+                  </span>
+                )}
+              </div>
+              <span className="store-state">
+                {!unlocked ? (
+                  <>
+                    <Lock size={14} /> {item.days - streak} DÍAS
+                  </>
+                ) : item.live ? (
+                  <>
+                    <Check size={14} /> DESBLOQUEADO
+                  </>
+                ) : (
+                  <>
+                    <Hourglass size={14} /> LISTO · LLEGA PRONTO
+                  </>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function TiendaDoor() {
   const n = useNetwork();
   const qc = useQueryClient();
   const door = useRef<HTMLButtonElement>(null);
