@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Shell, PageError } from "@/components/network/shell";
+import { PageError } from "@/components/network/shell";
 import { ApuntesPage } from "@/components/network/apuntes";
 import { networkQuery } from "@/lib/network-data";
 import { apuntesQuery } from "@/lib/apuntes";
@@ -17,8 +17,8 @@ export const Route = createFileRoute("/_authenticated/apuntes")({
   notFoundComponent: () => <p>Página no encontrada.</p>,
   pendingComponent: () => <p className="loading-text">ABRIENDO LA BIBLIOTECA…</p>,
   component: () => (
-    <Shell title="APUNTES">
+    <>
       <ApuntesPage />
-    </Shell>
+    </>
   ),
 });

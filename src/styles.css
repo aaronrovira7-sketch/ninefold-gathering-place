@@ -10761,3 +10761,17 @@ input[type="checkbox"] {
     background: color-mix(in oklch, var(--primary) 14%, transparent);
   }
 }
+
+/* Rendimiento móvil: nada decorativo corriendo en bucle, entradas casi instantáneas */
+@media (max-width: 767px) {
+  .navidad-snow, .navidad-snow *, [class*="snow"], [class*="twinkle"],
+  [class*="home-orbit"], .vault, .home-signal, [class*="screenprint"] {
+    animation: none !important;
+  }
+  .page-enter { animation-duration: 0.12s !important; }
+  .mobile-home > *, .main-content .post-card, .main-content .panel, .story-tile {
+    animation-duration: 0.14s !important;
+    animation-delay: 0ms !important;
+  }
+  .mobile-tabs .active .mobile-tab-icon { animation: none; }
+}

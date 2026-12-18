@@ -181,7 +181,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     if (!dock || !el) return;
     dock.scrollTo({
       left: el.offsetLeft - (dock.clientWidth - el.clientWidth) / 2,
-      behavior: "smooth",
+      behavior: "auto",
     });
   }, [pathname]);
   const preferences = me?.preferences;

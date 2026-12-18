@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Shell, PageError } from "@/components/network/shell";
+import { PageError } from "@/components/network/shell";
 import { DumpPage } from "@/components/network/dump";
 import { networkQuery } from "@/lib/network-data";
 import { dumpQuery, madridDay } from "@/lib/dump";
@@ -16,8 +16,8 @@ export const Route = createFileRoute("/_authenticated/dump")({
   notFoundComponent: () => <p>Página no encontrada.</p>,
   pendingComponent: () => <p className="loading-text">CARGANDO LOS MOMENTOS…</p>,
   component: () => (
-    <Shell title="DUMP.">
+    <>
       <DumpPage />
-    </Shell>
+    </>
   ),
 });
