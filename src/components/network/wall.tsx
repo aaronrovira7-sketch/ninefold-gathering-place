@@ -18,7 +18,7 @@ import { compressImage } from "@/lib/image-compress";
 import { supabase } from "@/integrations/supabase/client";
 import { type Post } from "@/lib/network";
 import { notifyMember } from "@/lib/pwa-notifications";
-import { ANON_DAYS, ANON_PER_MONTH, summarizeUses, useStoreUses } from "@/lib/store-uses";
+import { ANON_PER_MONTH, summarizeUses, useStoreUnlocks, useStoreUses } from "@/lib/store-uses";
 import { Avatar, StreakBadge, useNetwork, Empty, SectionTitle, openMemberProfile } from "./shell";
 
 type TapBurst = {
@@ -94,7 +94,8 @@ export function Composer({ confession = false }: { confession?: boolean }) {
   const streak = n.streaks[n.user.id] ?? 0;
   const uses = useStoreUses();
   const anonLeft = summarizeUses(uses.data ?? []).anonLeft;
-  const canAnonStore = !confession && streak >= ANON_DAYS;
+  const anonUnlocked = useStoreUnlocks().has("anon");
+  const canAnonStore = !confession && anonUnlocked;
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -183,8 +184,8 @@ export function Composer({ confession = false }: { confession?: boolean }) {
           <label
             className="anonymous-toggle"
             title={
-              streak < ANON_DAYS
-                ? `Se desbloquea con ${ANON_DAYS} días de racha`
+              !anonUnlocked
+                ? "Desbloquéalo en la tienda de rachas"
                 : `${anonLeft} de ${ANON_PER_MONTH} este mes`
             }
           >
@@ -194,9 +195,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
               disabled={!canAnonStore || anonLeft === 0}
               onChange={(e) => setAnonStore(e.target.checked)}
             />{" "}
-            {streak < ANON_DAYS
-              ? `🔒 ANÓNIMO · ${ANON_DAYS} DE RACHA`
-              : `ANÓNIMO · ${anonLeft}/${ANON_PER_MONTH}`}
+            {!anonUnlocked ? "🔒 ANÓNIMO · TIENDA" : `ANÓNIMO · ${anonLeft}/${ANON_PER_MONTH}`}
           </label>
         )}
         <button className="primary-button compact" disabled={busy || !body.trim()}>

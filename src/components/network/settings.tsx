@@ -14,7 +14,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { passwordIssue } from "@/lib/network";
 import { useNetwork, SectionTitle, Avatar, Banner } from "./shell";
-import { BANNER_DAYS } from "@/lib/store-uses";
+import { useStoreUnlocks } from "@/lib/store-uses";
 import { uploadImage } from "./wall";
 import { appIsInstalled, installPromptAvailable, requestAppInstall } from "@/lib/install-app";
 export function SettingsPage() {
@@ -106,7 +106,7 @@ export function SettingsPage() {
     }
   }
   const bannerRef = useRef<HTMLInputElement>(null);
-  const streak = n.streaks[n.user.id] ?? 0;
+  const bannerUnlocked = useStoreUnlocks().has("banner");
   async function banner(file: File | undefined) {
     if (!file) return;
     setBusy(true);
@@ -194,7 +194,7 @@ export function SettingsPage() {
           </div>
           <div className="banner-setting">
             <Banner profile={me} className="banner-preview" />
-            {streak >= BANNER_DAYS ? (
+            {bannerUnlocked ? (
               <div className="banner-actions">
                 <button
                   className="text-button"
@@ -218,8 +218,7 @@ export function SettingsPage() {
               </div>
             ) : (
               <p className="banner-locked">
-                🔒 Banner de perfil: se desbloquea con {BANNER_DAYS} días de racha (llevas {streak}
-                ).
+                🔒 Banner de perfil: desbloquéalo en la tienda de rachas (10 días).
               </p>
             )}
           </div>

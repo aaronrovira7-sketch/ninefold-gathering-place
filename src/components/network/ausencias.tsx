@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, Clock3, Flame, ShieldCheck, Trash2, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SectionTitle, useNetwork } from "./shell";
-import { ABSENCE_DAYS, summarizeUses, useStoreUses } from "@/lib/store-uses";
+import { summarizeUses, useStoreUnlocks, useStoreUses } from "@/lib/store-uses";
 
 const SUBJECTS = [
   { name: "Diseño", teachers: "Irene" },
@@ -133,7 +133,8 @@ export function AusenciasPage() {
   const streak = network.streaks[network.user.id] ?? 0;
   const uses = useStoreUses();
   const used = summarizeUses(uses.data ?? []);
-  const canFree = streak >= ABSENCE_DAYS && !used.absenceThisWeek;
+  const absenceUnlocked = useStoreUnlocks().has("absence");
+  const canFree = absenceUnlocked && !used.absenceThisWeek;
   const freeOne = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.rpc("store_remove_absence", { p_id: id });
@@ -557,8 +558,8 @@ export function AusenciasPage() {
                       className="text-button"
                       disabled={!canFree || freeOne.isPending}
                       title={
-                        streak < ABSENCE_DAYS
-                          ? `Se desbloquea con ${ABSENCE_DAYS} días de racha`
+                        !absenceUnlocked
+                          ? "Desbloquéalo en la tienda de rachas"
                           : used.absenceThisWeek
                             ? "Ya la usaste esta semana"
                             : "Quitar con la tienda de rachas"
@@ -571,8 +572,8 @@ export function AusenciasPage() {
                       }}
                     >
                       <Flame size={14} />{" "}
-                      {streak < ABSENCE_DAYS
-                        ? `${ABSENCE_DAYS} DE RACHA`
+                      {!absenceUnlocked
+                        ? "BLOQUEADO · TIENDA"
                         : used.absenceThisWeek
                           ? "USADO ESTA SEMANA"
                           : "QUITAR CON RACHA"}

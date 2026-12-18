@@ -43,3 +43,18 @@ export function summarizeUses(uses: Array<{ kind: string; created_at: string }>)
   );
   return { anonThisMonth, anonLeft: Math.max(0, ANON_PER_MONTH - anonThisMonth), absenceThisWeek };
 }
+
+/** Funciones que la persona ha desbloqueado a mano en la tienda. */
+export function useStoreUnlocks() {
+  const q = useQuery({
+    queryKey: ["store-unlocks"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("store_unlocks").select("item");
+      if (error) return [] as string[];
+      return data.map((r) => r.item);
+    },
+    staleTime: 30_000,
+  });
+  const set = new Set(q.data ?? []);
+  return { has: (id: string) => set.has(id), loading: q.isPending };
+}

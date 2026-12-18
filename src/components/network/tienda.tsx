@@ -5,6 +5,7 @@ import { haptic } from "@/lib/motion";
 import { pad2, storeCountdown, storeIsOpen, STORE_ITEMS } from "@/lib/tienda";
 import { Flame, Lock, Check, Hourglass } from "lucide-react";
 import { Avatar, useNetwork } from "./shell";
+import { useStoreUnlocks } from "@/lib/store-uses";
 
 /** Antes de las 23:00 del viernes: puerta cerrada; después: catálogo. */
 export function TiendaPage() {
@@ -19,6 +20,21 @@ export function TiendaPage() {
 
 function TiendaCatalogo() {
   const n = useNetwork();
+  const qc = useQueryClient();
+  const unlocks = useStoreUnlocks();
+  const [busyId, setBusyId] = useState("");
+  const [err, setErr] = useState("");
+  async function unlock(id: string) {
+    setBusyId(id);
+    setErr("");
+    const { error } = await supabase.rpc("store_unlock", { p_item: id });
+    if (error) setErr(error.message);
+    else {
+      haptic(20);
+      await qc.invalidateQueries({ queryKey: ["store-unlocks"] });
+    }
+    setBusyId("");
+  }
   const streak = n.streaks[n.user.id] ?? 0;
   const next = STORE_ITEMS.find((i) => i.days > streak);
   return (
@@ -37,9 +53,15 @@ function TiendaCatalogo() {
           </small>
         </div>
       </section>
+      {err && (
+        <p className="form-error" role="alert">
+          {err}
+        </p>
+      )}
       <ul className="store-list">
         {STORE_ITEMS.map((item) => {
-          const unlocked = streak >= item.days;
+          const reached = streak >= item.days;
+          const unlocked = unlocks.has(item.id);
           const pct = Math.min(100, Math.round((streak / item.days) * 100));
           return (
             <li key={item.id} className="store-item panel" data-unlocked={unlocked || undefined}>
@@ -48,24 +70,35 @@ function TiendaCatalogo() {
                 <h3>{item.name}</h3>
                 <p>{item.text}</p>
                 {item.limit && <small className="store-limit">Límite: {item.limit}</small>}
-                {!unlocked && (
+                {!reached && !unlocked && (
                   <span className="store-bar" aria-hidden="true">
                     <i style={{ width: `${pct}%` }} />
                   </span>
                 )}
               </div>
               <span className="store-state">
-                {!unlocked ? (
-                  <>
-                    <Lock size={14} /> {item.days - streak} DÍAS
-                  </>
-                ) : item.live ? (
-                  <>
-                    <Check size={14} /> DESBLOQUEADO
-                  </>
+                {unlocked ? (
+                  item.live ? (
+                    <>
+                      <Check size={14} /> DESBLOQUEADO
+                    </>
+                  ) : (
+                    <>
+                      <Hourglass size={14} /> DESBLOQUEADO · LLEGA PRONTO
+                    </>
+                  )
+                ) : reached ? (
+                  <button
+                    type="button"
+                    className="primary-button compact"
+                    disabled={busyId === item.id}
+                    onClick={() => unlock(item.id)}
+                  >
+                    <Lock size={14} /> {busyId === item.id ? "…" : "DESBLOQUEAR"}
+                  </button>
                 ) : (
                   <>
-                    <Hourglass size={14} /> LISTO · LLEGA PRONTO
+                    <Lock size={14} /> {item.days - streak} DÍAS
                   </>
                 )}
               </span>

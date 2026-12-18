@@ -27,7 +27,7 @@ import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { PostCard, PrivateImage } from "./wall";
 import { UpcomingCard } from "./upcoming-card";
-import { SNAPS_DAYS } from "@/lib/tienda";
+import { useStoreUnlocks } from "@/lib/store-uses";
 const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));
 import { SongComposer, usePlayableUrl, usePreviewPlayer } from "./song-notes";
 
@@ -210,6 +210,7 @@ function StoryViewer({
   onClose: () => void;
 }) {
   const network = useNetwork();
+  const snapsUnlocked = useStoreUnlocks().has("snaps");
   const qc = useQueryClient();
   const story = stories[index];
   const player = usePreviewPlayer();
@@ -517,13 +518,10 @@ function StoryViewer({
               <button
                 type="button"
                 className="primary-button compact"
-                disabled={(network.streaks[network.user.id] ?? 0) < SNAPS_DAYS}
+                disabled={!snapsUnlocked}
                 onClick={() => setCamera(true)}
               >
-                <Zap size={14} />{" "}
-                {(network.streaks[network.user.id] ?? 0) < SNAPS_DAYS
-                  ? `INSTANTÁNEA · ${SNAPS_DAYS} DE RACHA`
-                  : "INSTANTÁNEA"}
+                <Zap size={14} /> {!snapsUnlocked ? "INSTANTÁNEA · TIENDA" : "INSTANTÁNEA"}
               </button>
               {snap && (
                 <button

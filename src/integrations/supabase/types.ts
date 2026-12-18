@@ -346,6 +346,25 @@ export type Database = {
           },
         ]
       }
+      store_unlocks: {
+        Row: {
+          created_at: string
+          item: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          item: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          item?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       store_uses: {
         Row: {
           created_at: string
@@ -995,6 +1014,8 @@ export type Database = {
     }
     Functions: {
       add_knocks: { Args: { n: number }; Returns: number }
+      store_unlock: { Args: { p_item: string }; Returns: undefined }
+      has_unlock: { Args: { p_item: string }; Returns: boolean }
       my_streak: { Args: Record<PropertyKey, never>; Returns: number }
       store_post_anonymous: { Args: { p_body: string }; Returns: string }
       store_remove_absence: { Args: { p_id: string }; Returns: undefined }
