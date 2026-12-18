@@ -10735,3 +10735,29 @@ input[type="checkbox"] {
     min-width: 66px;
   }
 }
+
+/* Dock móvil: toques inmediatos y sin trabas */
+@media (max-width: 767px) {
+  .mobile-tabs {
+    touch-action: manipulation;
+    scroll-snap-type: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: color-mix(in oklch, var(--card) 94%, var(--background));
+    overscroll-behavior-x: contain;
+    transform: translateZ(0);
+  }
+  .mobile-tabs a,
+  .mobile-tabs button {
+    scroll-snap-align: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .mobile-tabs a:active {
+    transform: none;
+    background: color-mix(in oklch, var(--primary) 14%, transparent);
+  }
+}
