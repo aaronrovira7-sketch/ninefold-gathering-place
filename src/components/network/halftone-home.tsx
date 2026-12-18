@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { BookOpen, Camera, ArrowRight, MessagesSquare, Users, Zap } from "lucide-react";
 import { DumpPreview, DumpStreakBanner } from "./dump";
 import { ApuntesPreview } from "./apuntes";
-import { useNetwork, Avatar, Empty, openMemberProfile } from "./shell";
+import { useNetwork, Avatar, Banner, Empty, openMemberProfile } from "./shell";
 import { Composer, PostCard } from "./wall";
 import { MobileHome } from "./mobile-home";
 import { VacationCountdown } from "./vacation-countdown";
@@ -66,7 +66,7 @@ export function HalftoneHome() {
       <MobileHome />
       <div className="halftone-home social-home desktop-home">
         <aside className="social-profile panel" aria-label="Tu perfil">
-          <div className="social-profile-cover" aria-hidden="true" />
+          <Banner profile={me} className="social-profile-cover" />
           <Avatar profile={me} size="large" />
           <h2>{me?.display_name || me?.username}</h2>
           <p>@{me?.username}</p>

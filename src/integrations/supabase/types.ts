@@ -346,6 +346,28 @@ export type Database = {
           },
         ]
       }
+      store_uses: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       knocks: {
         Row: {
           total: number
@@ -734,6 +756,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_path: string | null
+          banner_path: string | null
           bio: string
           created_at: string
           display_name: string
@@ -746,6 +769,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_path?: string | null
+          banner_path?: string | null
           bio?: string
           created_at?: string
           display_name?: string
@@ -757,6 +781,7 @@ export type Database = {
         }
         Update: {
           avatar_path?: string | null
+          banner_path?: string | null
           bio?: string
           created_at?: string
           display_name?: string
@@ -970,6 +995,9 @@ export type Database = {
     }
     Functions: {
       add_knocks: { Args: { n: number }; Returns: number }
+      my_streak: { Args: Record<PropertyKey, never>; Returns: number }
+      store_post_anonymous: { Args: { p_body: string }; Returns: string }
+      store_remove_absence: { Args: { p_id: string }; Returns: undefined }
       purge_expired_snaps: { Args: Record<PropertyKey, never>; Returns: undefined }
       can_access_apunte: { Args: { _apunte_id: string }; Returns: boolean }
       can_download_apunte: { Args: { _apunte_id: string }; Returns: boolean }

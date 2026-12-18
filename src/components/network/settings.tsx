@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { passwordIssue } from "@/lib/network";
-import { useNetwork, SectionTitle, Avatar } from "./shell";
+import { useNetwork, SectionTitle, Avatar, Banner } from "./shell";
+import { BANNER_DAYS } from "@/lib/store-uses";
 import { uploadImage } from "./wall";
 import { appIsInstalled, installPromptAvailable, requestAppInstall } from "@/lib/install-app";
 export function SettingsPage() {
@@ -104,6 +105,35 @@ export function SettingsPage() {
       setBusy(false);
     }
   }
+  const bannerRef = useRef<HTMLInputElement>(null);
+  const streak = n.streaks[n.user.id] ?? 0;
+  async function banner(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    try {
+      const path = await uploadImage(file, "avatars", n.user.id);
+      const { error } = await supabase
+        .from("profiles")
+        .update({ banner_path: path })
+        .eq("id", n.user.id);
+      if (error) throw error;
+      await qc.invalidateQueries({ queryKey: ["network"] });
+      setMessage("Tu banner se ha actualizado.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo subir el banner.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function removeBanner() {
+    const { error } = await supabase
+      .from("profiles")
+      .update({ banner_path: null })
+      .eq("id", n.user.id);
+    if (error) setError(error.message);
+    else await qc.invalidateQueries({ queryKey: ["network"] });
+  }
   async function toggle(key: string) {
     const existing = prefs && typeof prefs === "object" && !Array.isArray(prefs) ? prefs : {};
     const { error } = await supabase
@@ -161,6 +191,37 @@ export function SettingsPage() {
                 onChange={(e) => avatar(e.target.files?.[0])}
               />
             </div>
+          </div>
+          <div className="banner-setting">
+            <Banner profile={me} className="banner-preview" />
+            {streak >= BANNER_DAYS ? (
+              <div className="banner-actions">
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => bannerRef.current?.click()}
+                >
+                  <ImagePlus size={13} /> {me?.banner_path ? "CAMBIAR BANNER" : "SUBIR BANNER"}
+                </button>
+                {me?.banner_path && (
+                  <button className="text-button" type="button" onClick={removeBanner}>
+                    QUITAR
+                  </button>
+                )}
+                <input
+                  ref={bannerRef}
+                  type="file"
+                  hidden
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={(e) => banner(e.target.files?.[0])}
+                />
+              </div>
+            ) : (
+              <p className="banner-locked">
+                🔒 Banner de perfil: se desbloquea con {BANNER_DAYS} días de racha (llevas {streak}
+                ).
+              </p>
+            )}
           </div>
           <label htmlFor="display-name">NOMBRE VISIBLE</label>
           <input

@@ -103,6 +103,34 @@ export function StreakBadge({ userId }: { userId?: string | null | undefined }) 
     </span>
   );
 }
+export function Banner({
+  profile,
+  className,
+}: {
+  profile?: Profile | undefined;
+  className?: string;
+}) {
+  const path = profile?.banner_path ?? null;
+  const { data: url = "" } = useQuery({
+    queryKey: ["signed-avatar", path],
+    enabled: Boolean(path),
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("network-media")
+        .createSignedUrl(path!, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    staleTime: 50 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+  return (
+    <div className={`profile-banner ${className ?? ""}`} aria-hidden="true">
+      {url && <img src={url} alt="" decoding="async" loading="lazy" />}
+    </div>
+  );
+}
 export function Avatar({
   profile,
   size = "normal",
@@ -415,7 +443,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
             <span className="mobile-tab-icon">
               <Icon size={20} />
             </span>
-            <span>{label === "NOTIFICACIONES" ? "AVISOS" : label}</span>
+            <span>{label}</span>
           </Link>
         ))}
       </nav>
@@ -710,6 +738,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
                     <X size={18} />
                   </button>
                 </div>
+                <Banner profile={target} className="profile-modal-banner" />
                 <Avatar profile={target} size="large" />
                 <h2>
                   {target.display_name || target.username} <StreakBadge userId={target.id} />

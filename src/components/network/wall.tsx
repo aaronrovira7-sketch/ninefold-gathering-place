@@ -18,6 +18,7 @@ import { compressImage } from "@/lib/image-compress";
 import { supabase } from "@/integrations/supabase/client";
 import { type Post } from "@/lib/network";
 import { notifyMember } from "@/lib/pwa-notifications";
+import { ANON_DAYS, ANON_PER_MONTH, summarizeUses, useStoreUses } from "@/lib/store-uses";
 import { Avatar, StreakBadge, useNetwork, Empty, SectionTitle, openMemberProfile } from "./shell";
 
 type TapBurst = {
@@ -89,6 +90,11 @@ export function Composer({ confession = false }: { confession?: boolean }) {
   const [body, setBody] = useState("");
   const category = confession ? "CONFESSIONS" : "GENERAL";
   const [anonymous, setAnonymous] = useState(false);
+  const [anonStore, setAnonStore] = useState(false);
+  const streak = n.streaks[n.user.id] ?? 0;
+  const uses = useStoreUses();
+  const anonLeft = summarizeUses(uses.data ?? []).anonLeft;
+  const canAnonStore = !confession && streak >= ANON_DAYS;
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -102,6 +108,17 @@ export function Composer({ confession = false }: { confession?: boolean }) {
     try {
       if (confession && anonymous && file)
         throw new Error("Las confesiones anónimas solo admiten texto para proteger tu identidad.");
+      if (anonStore && !confession) {
+        if (file)
+          throw new Error("Los posts anónimos solo admiten texto para proteger tu identidad.");
+        const { error } = await supabase.rpc("store_post_anonymous", { p_body: body.trim() });
+        if (error) throw error;
+        setBody("");
+        setAnonStore(false);
+        await qc.invalidateQueries({ queryKey: ["store-uses"] });
+        await qc.invalidateQueries({ queryKey: ["network"] });
+        return;
+      }
       const image_path = file ? await uploadImage(file, "wall", n.user.id) : null;
       const { error } = await supabase
         .from("posts")
@@ -160,6 +177,26 @@ export function Composer({ confession = false }: { confession?: boolean }) {
               onChange={(e) => setAnonymous(e.target.checked)}
             />{" "}
             ANÓNIMO
+          </label>
+        )}
+        {!confession && (
+          <label
+            className="anonymous-toggle"
+            title={
+              streak < ANON_DAYS
+                ? `Se desbloquea con ${ANON_DAYS} días de racha`
+                : `${anonLeft} de ${ANON_PER_MONTH} este mes`
+            }
+          >
+            <input
+              type="checkbox"
+              checked={anonStore}
+              disabled={!canAnonStore || anonLeft === 0}
+              onChange={(e) => setAnonStore(e.target.checked)}
+            />{" "}
+            {streak < ANON_DAYS
+              ? `🔒 ANÓNIMO · ${ANON_DAYS} DE RACHA`
+              : `ANÓNIMO · ${anonLeft}/${ANON_PER_MONTH}`}
           </label>
         )}
         <button className="primary-button compact" disabled={busy || !body.trim()}>

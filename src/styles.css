@@ -10798,3 +10798,13 @@ input[type="checkbox"] {
 .upcoming li b { display: inline-block; min-width: 24px; color: var(--primary); }
 .upcoming li[data-ok] { opacity: 0.6; text-decoration: line-through; }
 .upcoming-more { color: var(--muted-foreground); font-size: 12px; }
+
+/* Banner de perfil */
+.profile-banner { position: relative; overflow: hidden; }
+.profile-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.profile-modal-banner { width: 100%; height: 96px; margin-bottom: -40px; border-radius: 14px; background: linear-gradient(135deg, color-mix(in oklch, var(--gold, var(--primary)) 60%, var(--card)), var(--card) 80%); }
+.profile-modal .avatar { position: relative; border: 3px solid var(--card); }
+.banner-setting { display: grid; gap: 8px; margin: 12px 0; }
+.banner-preview { height: 84px; border-radius: 14px; background: linear-gradient(135deg, color-mix(in oklch, var(--primary) 50%, var(--card)), var(--card) 80%); }
+.banner-actions { display: flex; gap: 12px; }
+.banner-locked { margin: 0; font-size: 12px; color: var(--muted-foreground); }

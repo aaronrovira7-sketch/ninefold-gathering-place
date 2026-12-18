@@ -1,8 +1,9 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Clock3, ShieldCheck, Trash2, Users } from "lucide-react";
+import { CalendarDays, Clock3, Flame, ShieldCheck, Trash2, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SectionTitle, useNetwork } from "./shell";
+import { ABSENCE_DAYS, summarizeUses, useStoreUses } from "@/lib/store-uses";
 
 const SUBJECTS = [
   { name: "Diseño", teachers: "Irene" },
@@ -129,6 +130,20 @@ export function AusenciasPage() {
     refetchInterval: 30_000,
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["absences"] });
+  const streak = network.streaks[network.user.id] ?? 0;
+  const uses = useStoreUses();
+  const used = summarizeUses(uses.data ?? []);
+  const canFree = streak >= ABSENCE_DAYS && !used.absenceThisWeek;
+  const freeOne = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.rpc("store_remove_absence", { p_id: id });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: async () => {
+      await refresh();
+      await qc.invalidateQueries({ queryKey: ["store-uses"] });
+    },
+  });
 
   const add = useMutation({
     mutationFn: async () => {
@@ -525,6 +540,7 @@ export function AusenciasPage() {
               Historial
             </h2>
             {remove.isError && <p role="alert">No se pudo quitar: {remove.error.message}</p>}
+            {freeOne.isError && <p role="alert">No se pudo quitar: {freeOne.error.message}</p>}
             <ul style={listStyle}>
               {rows.map((row) => (
                 <li key={row.id} style={rowStyle}>
@@ -535,6 +551,33 @@ export function AusenciasPage() {
                       Apuntada por {nameOf(row.reported_by)}
                     </small>
                   </span>
+                  {row.member_id === network.user.id && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      disabled={!canFree || freeOne.isPending}
+                      title={
+                        streak < ABSENCE_DAYS
+                          ? `Se desbloquea con ${ABSENCE_DAYS} días de racha`
+                          : used.absenceThisWeek
+                            ? "Ya la usaste esta semana"
+                            : "Quitar con la tienda de rachas"
+                      }
+                      onClick={() => {
+                        if (
+                          window.confirm("¿Usar tu desbloqueo semanal para quitar esta ausencia?")
+                        )
+                          freeOne.mutate(row.id);
+                      }}
+                    >
+                      <Flame size={14} />{" "}
+                      {streak < ABSENCE_DAYS
+                        ? `${ABSENCE_DAYS} DE RACHA`
+                        : used.absenceThisWeek
+                          ? "USADO ESTA SEMANA"
+                          : "QUITAR CON RACHA"}
+                    </button>
+                  )}
                   {isModerator && (
                     <button
                       type="button"
