@@ -43,161 +43,94 @@ export function Access({ intro = false }: { intro?: boolean }) {
     }
   }
   if (!intro) {
+    const hasUser = username.trim().length > 0;
+    const hasPass = password.length > 0;
+    // La barra de la H se dibuja a medida que completas los campos
+    const bar = hasUser && hasPass ? 1 : hasUser || hasPass ? 0.5 : 0;
+    const ready = hasUser && hasPass;
     return (
-      <main className="auth-page">
-        <header className="auth-header">
-          <Link to="/" className="auth-brand" aria-label="HELVETICA, volver al inicio">
-            <span className="auth-brand-symbol" aria-hidden="true">
-              H
-            </span>
-            <span className="auth-brand-name">
-              HELVETICA<sup>®</sup>
-            </span>
-          </Link>
-          <span className="auth-header-note">
-            EL SUBSUELO <i aria-hidden="true">·</i> DESDE 2026
+      <main
+        className="hx-page"
+        data-busy={busy || undefined}
+        data-opening={opening || undefined}
+        data-error={error ? "" : undefined}
+        data-ready={ready || undefined}
+      >
+        <span className="hx-grain" aria-hidden="true" />
+        <span className="hx-glow" aria-hidden="true" />
+
+        <Link to="/" className="hx-brand" aria-label="HELVETICA, volver al inicio">
+          HELVETICA
+        </Link>
+
+        <form className="hx-form" onSubmit={submit} aria-busy={busy} aria-labelledby="hx-title">
+          <h1 id="hx-title" className="hx-sr">
+            Acceso a HELVETICA
+          </h1>
+          <span className="hx-leg hx-leg-left" aria-hidden="true" />
+          <span className="hx-leg hx-leg-right" aria-hidden="true" />
+
+          <label className="hx-field">
+            <span className="hx-label">usuario</span>
+            <input
+              id="username"
+              className="hx-input"
+              autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              maxLength={30}
+              required
+              autoFocus
+            />
+          </label>
+
+          <span className="hx-bar" aria-hidden="true">
+            <i style={{ transform: `scaleX(${bar})` }} />
           </span>
-          <span className="auth-private-mark">
-            <i aria-hidden="true" /> RED PRIVADA
-          </span>
-        </header>
 
-        <div className="auth-layout">
-          <section className="auth-story" aria-labelledby="auth-story-title">
-            <p className="auth-eyebrow">
-              <i aria-hidden="true" /> UN ESPACIO PARA LOS TUYOS
-            </p>
-            <h1 id="auth-story-title">
-              Lo que importa
-              <br />
-              <em>se queda aquí.</em>
-            </h1>
-            <p className="auth-story-copy">
-              Una red privada para compartir, hablar y guardar momentos con tu círculo.
-            </p>
+          <label className="hx-field">
+            <span className="hx-label">contraseña</span>
+            <input
+              id="password"
+              className="hx-input"
+              type={show ? "text" : "password"}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              maxLength={128}
+              required
+            />
+            <button
+              className="hx-peek"
+              type="button"
+              aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
+              aria-pressed={show}
+              onClick={() => setShow(!show)}
+            >
+              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </label>
 
-            <div className="auth-visual" aria-hidden="true">
-              <span className="auth-visual-grid" />
-              <span className="auth-visual-orbit auth-visual-orbit-one" />
-              <span className="auth-visual-orbit auth-visual-orbit-two" />
-              <span className="auth-visual-node auth-visual-node-one" />
-              <span className="auth-visual-node auth-visual-node-two" />
-              <span className="auth-visual-monogram">H</span>
-              <span className="auth-visual-caption">
-                <b>HELVETICA</b>
-                <small>PRIVATE NETWORK</small>
-              </span>
-              <span className="auth-visual-index">CÍRCULO / 01</span>
-            </div>
+          <p className="hx-error" role="alert" id="auth-error">
+            {error}
+          </p>
 
-            <div className="auth-story-note">
-              <span aria-hidden="true" />
-              LO QUE PASA AQUÍ, SE QUEDA AQUÍ.
-            </div>
-          </section>
+          <button className="hx-go" type="submit" disabled={busy || !hydrated || !ready}>
+            <span aria-live="polite">
+              {busy ? (opening ? "abriendo" : "comprobando") : "entrar"}
+            </span>
+            {busy ? (
+              <LoaderCircle className="auth-spinner" size={16} aria-hidden="true" />
+            ) : (
+              <ArrowRight size={16} aria-hidden="true" />
+            )}
+          </button>
+        </form>
 
-          <section className="auth-panel" aria-labelledby="auth-title">
-            <div className="auth-panel-header">
-              <span className="auth-panel-icon" aria-hidden="true">
-                <Lock size={16} strokeWidth={1.8} />
-              </span>
-              <span className="auth-panel-label">ACCESO PRIVADO</span>
-              <span className="auth-panel-step">
-                01 <i aria-hidden="true">/</i> 01
-              </span>
-            </div>
-
-            <div className="auth-panel-content">
-              <span className="auth-panel-kicker">QUÉ BUENO TENERTE AQUÍ</span>
-              <h2 id="auth-title">Entra en tu círculo.</h2>
-              <p className="auth-panel-description">
-                Usa tu nombre de usuario y contraseña para continuar.
-              </p>
-
-              <form className="auth-form" onSubmit={submit} aria-busy={busy}>
-                <div className="auth-field">
-                  <label htmlFor="username">Usuario</label>
-                  <div className="auth-input-wrap">
-                    <UserRound size={17} aria-hidden="true" />
-                    <input
-                      id="username"
-                      className="auth-input"
-                      placeholder="Tu nombre de usuario"
-                      autoComplete="username"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      maxLength={30}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="auth-field">
-                  <label htmlFor="password">Contraseña</label>
-                  <div className="auth-input-wrap auth-password-wrap">
-                    <KeyRound size={17} aria-hidden="true" />
-                    <input
-                      id="password"
-                      className="auth-input"
-                      placeholder="Tu contraseña"
-                      type={show ? "text" : "password"}
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      maxLength={128}
-                      required
-                    />
-                    <button
-                      className="auth-password-toggle"
-                      type="button"
-                      aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
-                      aria-pressed={show}
-                      onClick={() => setShow(!show)}
-                    >
-                      {show ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                  </div>
-                </div>
-
-                {error && (
-                  <div id="auth-error" className="auth-error" role="alert">
-                    <span aria-hidden="true">!</span>
-                    {error}
-                  </div>
-                )}
-
-                <button className="auth-submit" type="submit" disabled={busy || !hydrated}>
-                  <span aria-live="polite">
-                    {busy
-                      ? opening
-                        ? "Abriendo tu espacio…"
-                        : "Comprobando identidad…"
-                      : "Entrar en mi círculo"}
-                  </span>
-                  <span className="auth-submit-icon" aria-hidden="true">
-                    {busy ? (
-                      <LoaderCircle className="auth-spinner" size={19} />
-                    ) : (
-                      <ArrowRight size={19} />
-                    )}
-                  </span>
-                </button>
-              </form>
-
-              <div className="auth-assurance">
-                <ShieldCheck size={17} aria-hidden="true" />
-                <span>Un espacio privado para miembros de tu círculo.</span>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <footer className="auth-footer">
-          <span>© 2026 HELVETICA</span>
-          <span>UNA RED PRIVADA PARA TU CÍRCULO</span>
-        </footer>
+        <p className="hx-foot">lo que pasa aquí, se queda aquí</p>
       </main>
     );
   }
