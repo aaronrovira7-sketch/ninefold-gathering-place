@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -26,7 +26,7 @@ import { getVacationCountdown } from "@/lib/vacation-countdown";
 import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { PostCard, PrivateImage } from "./wall";
-import { SnapCamera } from "./snap-camera";
+const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));
 import { SongComposer, usePlayableUrl, usePreviewPlayer } from "./song-notes";
 
 type Day = ReturnType<typeof madridDay>;
@@ -566,7 +566,9 @@ function StoryViewer({
 
         {camera &&
           createPortal(
-            <SnapCamera onClose={() => setCamera(false)} />,
+            <Suspense fallback={null}>
+              <SnapCamera onClose={() => setCamera(false)} />
+            </Suspense>,
             document.querySelector(".network-app") ?? document.body,
           )}
         {composing && (

@@ -102,6 +102,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
+      // Abre las conexiones con antelación: las fuentes y los datos llegan antes
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      ...(import.meta.env["VITE_SUPABASE_URL"]
+        ? [{ rel: "preconnect", href: String(import.meta.env["VITE_SUPABASE_URL"]) }]
+        : []),
       {
         rel: "stylesheet",
         href: appCss,
