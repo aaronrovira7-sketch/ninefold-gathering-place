@@ -109,25 +109,61 @@ function TiendaDoor() {
     return () => clearTimeout(id);
   }, [combo]);
 
+  const storeKey = `helvetica-knocks-pending:${n.user.id}`;
+  const save = () => {
+    try {
+      if (pending.current > 0) localStorage.setItem(storeKey, String(pending.current));
+      else localStorage.removeItem(storeKey);
+    } catch {
+      /* sin almacenamiento */
+    }
+  };
+  const flushing = useRef(false);
   async function flush() {
     flushTimer.current = null;
-    const amount = pending.current;
-    if (!amount) return;
-    pending.current = 0;
-    const { error } = await supabase.rpc("add_knocks", { n: amount });
-    if (error)
-      pending.current += amount; // se reintenta con el siguiente toque
-    else setMine((m) => Math.max(0, m - amount));
+    if (flushing.current) return;
+    flushing.current = true;
+    try {
+      // La base de datos admite hasta 50 por llamada: se envía en tandas.
+      while (pending.current > 0) {
+        const amount = Math.min(50, pending.current);
+        const { error } = await supabase.rpc("add_knocks", { n: amount });
+        if (error) break; // se queda guardado y se reintenta
+        pending.current -= amount;
+        save();
+        setMine((m) => Math.max(0, m - amount));
+      }
+    } finally {
+      flushing.current = false;
+    }
     void qc.invalidateQueries({ queryKey: ["knocks"] });
   }
-  useEffect(
-    () => () => {
+  // Recupera toques que no llegaron a enviarse la última vez (cerraste la app de golpe)
+  useEffect(() => {
+    try {
+      const left = Number(localStorage.getItem(storeKey) ?? 0);
+      if (left > 0 && pending.current === 0) {
+        pending.current = left;
+        setMine((m) => m + left);
+        void flush();
+      }
+    } catch {
+      /* ignorar */
+    }
+    const out = () => {
+      if (pending.current > 0) void flush();
+    };
+    const onHide = () => document.visibilityState === "hidden" && out();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", out);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", out);
       if (flushTimer.current) clearTimeout(flushTimer.current);
-      void flush();
-    },
+      out();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  }, []);
 
   const rows = (board.data ?? [])
     .map((r) => ({
@@ -157,6 +193,7 @@ function TiendaDoor() {
     setMine((m) => m + 1);
     setCombo((v) => v + 1);
     pending.current += 1;
+    save();
     if (!flushTimer.current) flushTimer.current = setTimeout(flush, 1200);
     // La puerta tiembla sin volver a montarse (así no se duplica)
     door.current?.animate(
