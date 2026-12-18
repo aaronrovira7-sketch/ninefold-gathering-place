@@ -4,7 +4,8 @@ import { notificationText } from "./network-labels";
 export function notificationDestination(body: string) {
   const lower = body.toLowerCase();
   if (lower.startsWith("nuevo apunte:") || lower.includes("apunte")) return "/apuntes";
-  if (lower.includes("message") || lower.includes("mensaje") || lower.includes("chat")) return "/chats";
+  if (lower.includes("message") || lower.includes("mensaje") || lower.includes("chat"))
+    return "/chats";
   if (lower.includes("poll") || lower.includes("encuesta")) return "/polls";
   if (lower.includes("dump")) return "/dump";
   return "/wall";
@@ -36,6 +37,11 @@ export async function showPwaNotification({
   url?: string;
   tag?: string;
 }) {
+  // Con la app a la vista: aviso dentro de la app (sin permiso de sistema); en segundo plano: del sistema.
+  if (typeof document !== "undefined" && document.visibilityState === "visible") {
+    window.dispatchEvent(new CustomEvent("helvetica-toast", { detail: { title, body, url } }));
+    return true;
+  }
   if (!canUsePwaNotifications() || Notification.permission !== "granted") return false;
   const options: NotificationOptions = {
     body,

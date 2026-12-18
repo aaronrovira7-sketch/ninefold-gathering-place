@@ -10808,3 +10808,10 @@ input[type="checkbox"] {
 .banner-preview { height: 84px; border-radius: 14px; background: linear-gradient(135deg, color-mix(in oklch, var(--primary) 50%, var(--card)), var(--card) 80%); }
 .banner-actions { display: flex; gap: 12px; }
 .banner-locked { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+
+/* Avisos dentro de la app */
+.in-app-toasts { position: fixed; z-index: 90; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.in-app-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: min(420px, 100%); padding: 12px 14px; text-align: left; border: 1px solid var(--primary); border-radius: 16px; background: var(--card); color: var(--foreground); box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); animation: toast-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.in-app-toast b { display: block; font-size: 11px; letter-spacing: 0.12em; color: var(--primary); }
+.in-app-toast span { font-size: 14px; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-16px); } }
