@@ -10670,3 +10670,37 @@ input[type="checkbox"] {
 @media (prefers-reduced-motion: reduce) { .hx-glow, .hx-leg, .hx-field, .hx-brand, .hx-foot, .hx-go { animation: none !important; } }
 .hx-page .hx-input, .hx-page .hx-input:focus, .hx-page .hx-input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; background: transparent !important; }
 .hx-page .hx-peek:focus-visible, .hx-page .hx-go:focus-visible { outline: 1px solid var(--hx-gold); outline-offset: 4px; border-radius: 6px; }
+
+/* ===== Intro de arranque (solo móvil y solo al abrir la app) ===== */
+.hx-splash { display: none; }
+@media (max-width: 767px) {
+  html[data-splash="on"] .hx-splash {
+    position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 18px; background: #07090a; overflow: hidden; pointer-events: all;
+    animation: hx-iris 0.8s cubic-bezier(0.7, 0, 0.2, 1) 2.15s forwards;
+  }
+  .hx-splash-glow { position: absolute; left: 50%; top: 46%; width: 90vmax; height: 90vmax; translate: -50% -50%; background: radial-gradient(circle, rgb(216 180 106 / 0.3), rgb(216 180 106 / 0.1) 18%, rgb(216 180 106 / 0.03) 34%, transparent 50%); opacity: 0; animation: hx-bloom 1.9s ease-out 0.5s both; }
+  .hx-splash-h { position: relative; width: 112px; height: 130px; overflow: visible; filter: drop-shadow(0 0 14px rgb(216 180 106 / 0.55)); animation: hx-lift 2.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .hx-splash-h path { stroke: #d8b46a; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .hx-s-leg-a { animation: hx-stroke 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards; }
+  .hx-s-leg-b { animation: hx-stroke 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.4s forwards; }
+  .hx-s-bar { animation: hx-stroke 0.6s cubic-bezier(0.65, 0, 0.35, 1) 1s forwards; }
+  .hx-splash-word {
+    position: relative; font: 600 15px/1 "Fraunces", Georgia, serif; padding-left: 0.9em; letter-spacing: 0.35em;
+    background: linear-gradient(100deg, #8a7545 30%, #fff3cf 50%, #8a7545 70%) 120% 0 / 250% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent;
+    opacity: 0; animation: hx-word 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards, hx-shine 1.2s ease-in-out 1.5s forwards;
+  }
+  .hx-splash-tag { font: italic 400 13px/1 "Fraunces", Georgia, serif; color: rgb(236 228 210 / 0.45); opacity: 0; animation: hx-up 0.9s ease-out 1.5s forwards; }
+}
+@keyframes hx-stroke { to { stroke-dashoffset: 0; } }
+@keyframes hx-bloom { 0% { opacity: 0; transform: scale(0.6); } 55% { opacity: 1; } 100% { opacity: 0.8; transform: scale(1); } }
+@keyframes hx-lift { 0%, 70% { transform: translateY(8px) scale(1); } 100% { transform: translateY(-4px) scale(1.04); } }
+@keyframes hx-word { from { opacity: 0; letter-spacing: 0.1em; } to { opacity: 1; letter-spacing: 0.55em; } }
+@keyframes hx-shine { to { background-position: -20% 0; } }
+@keyframes hx-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* La pantalla se abre como un iris y deja ver la app */
+@keyframes hx-iris { from { clip-path: circle(150% at 50% 46%); } to { clip-path: circle(0% at 50% 46%); visibility: hidden; pointer-events: none; } }
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  html[data-splash="on"] .hx-splash { animation: hx-quick 0.5s ease 0.6s forwards; }
+  .hx-splash * { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; }
+  @keyframes hx-quick { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+}
