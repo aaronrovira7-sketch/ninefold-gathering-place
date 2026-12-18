@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Home,
@@ -158,6 +158,17 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
   const { pull, refreshing } = useMobileGestures();
+  const router = useRouter();
+  // Cuando el móvil está libre, precarga las pantallas principales para que el cambio de pestaña sea instantáneo
+  useEffect(() => {
+    const run = () => {
+      for (const to of ["/home", "/wall", "/dump", "/chats", "/tienda"] as const)
+        void router.preloadRoute({ to }).catch(() => undefined);
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run);
+    else setTimeout(run, 1500);
+  }, [router]);
   const [search, setSearch] = useState(false);
   const [profileModalId, setProfileModalId] = useState<string | null>(null);
   const [q, setQ] = useState("");

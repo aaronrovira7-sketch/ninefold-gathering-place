@@ -49,7 +49,8 @@ export function messageActivityQuery() {
   });
 }
 
-export type NetworkData = Awaited<ReturnType<ReturnType<typeof networkQuery>["queryFn"]>>;
+type Resolved<T> = T extends (...args: never[]) => infer R ? Awaited<R> : never;
+export type NetworkData = Resolved<ReturnType<typeof networkQuery>["queryFn"]>;
 
 export function networkQuery() {
   return queryOptions({

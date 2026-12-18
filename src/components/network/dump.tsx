@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
@@ -15,21 +15,23 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
 import { notifyMember } from "@/lib/pwa-notifications";
+import { compressImage } from "@/lib/image-compress";
 import { useNetwork, SectionTitle, Avatar, DumpChatsSwitch } from "./shell";
 function Photo({ path, onClick }: { path: string; onClick?: (url: string) => void }) {
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    let active = true;
-    supabase.storage
-      .from("network-media")
-      .createSignedUrl(path, 3600)
-      .then(({ data }) => {
-        if (active) setUrl(data?.signedUrl ?? "");
-      });
-    return () => {
-      active = false;
-    };
-  }, [path]);
+  // Misma caché que el resto de fotos privadas: no se vuelve a pedir la URL firmada
+  const { data: url = "" } = useQuery({
+    queryKey: ["signed-private-image", path],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("network-media")
+        .createSignedUrl(path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    staleTime: 50 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
   return url ? (
     <img
       src={url}
@@ -168,14 +170,15 @@ export function DumpPage() {
     setBusy(true);
     setNotice("");
     try {
-      const bytes = await file.arrayBuffer();
+      const upload = await compressImage(file);
+      const bytes = await upload.arrayBuffer();
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (b) =>
         b.toString(16).padStart(2, "0"),
       ).join("");
-      const path = `wall/${n.user.id}/dump/${hash}.${file.type.split("/")[1]}`;
+      const path = `wall/${n.user.id}/dump/${hash}.${upload.type.split("/")[1]}`;
       const { error: storageError } = await supabase.storage
         .from("network-media")
-        .upload(path, file, { upsert: false });
+        .upload(path, upload, { upsert: false, contentType: upload.type });
       if (storageError)
         throw new Error("No se pudo subir. Puede que esta fotografía ya esté publicada.");
       const { error } = await supabase

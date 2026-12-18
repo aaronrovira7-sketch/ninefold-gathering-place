@@ -14,6 +14,7 @@ import {
   EyeOff,
   X,
 } from "lucide-react";
+import { compressImage } from "@/lib/image-compress";
 import { supabase } from "@/integrations/supabase/client";
 import { type Post } from "@/lib/network";
 import { notifyMember } from "@/lib/pwa-notifications";
@@ -74,8 +75,11 @@ export async function uploadImage(file: File, scope: string, userId: string) {
     file.size > 10 * 1024 * 1024
   )
     throw new Error("Elige un JPG, PNG, WebP o GIF de menos de 10 MB.");
+  const upload = await compressImage(file);
   const path = `${scope}/${userId}/${crypto.randomUUID()}`;
-  const { error } = await supabase.storage.from("network-media").upload(path, file);
+  const { error } = await supabase.storage
+    .from("network-media")
+    .upload(path, upload, { contentType: upload.type });
   if (error) throw error;
   return path;
 }

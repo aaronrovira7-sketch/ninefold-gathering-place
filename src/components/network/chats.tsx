@@ -146,7 +146,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
           filter: `conversation_id=eq.${active}`,
         },
         (payload) => {
-          const row = payload.new as (typeof messages.data)[number];
+          const row = payload.new as NonNullable<typeof messages.data>[number];
           qc.setQueryData(["messages", active], (previous: typeof messages.data) => {
             if (previous === undefined) return previous;
             if (previous.some((message) => message.id === row.id)) return previous;
@@ -163,7 +163,7 @@ export function ChatsPage({ rooms = false }: { rooms?: boolean }) {
           filter: `conversation_id=eq.${active}`,
         },
         (payload) => {
-          const row = payload.new as (typeof messages.data)[number];
+          const row = payload.new as NonNullable<typeof messages.data>[number];
           qc.setQueryData(["messages", active], (previous: typeof messages.data) =>
             previous?.map((message) => (message.id === row.id ? row : message)),
           );
