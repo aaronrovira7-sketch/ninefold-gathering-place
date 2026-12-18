@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -156,6 +156,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [menu, setMenu] = useState(false);
+  const dockRef = useRef<HTMLElement>(null);
   const { pull, refreshing } = useMobileGestures();
   const router = useRouter();
   // Cuando el móvil está libre, precarga las pantallas principales para que el cambio de pestaña sea instantáneo
@@ -174,6 +175,15 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const [clock, setClock] = useState("");
   const unread = n.notifications.filter((x) => !x.read).length;
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    const dock = dockRef.current;
+    const el = dock?.querySelector<HTMLElement>("a.active");
+    if (!dock || !el) return;
+    dock.scrollTo({
+      left: el.offsetLeft - (dock.clientWidth - el.clientWidth) / 2,
+      behavior: "smooth",
+    });
+  }, [pathname]);
   const preferences = me?.preferences;
   const prefRecord =
     preferences && typeof preferences === "object" && !Array.isArray(preferences)
@@ -399,36 +409,15 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           ))}
         </div>
       )}
-      <nav className="mobile-tabs" aria-label="Navegación móvil">
-        <Link to="/home" preload="intent" activeProps={{ className: "active" }}>
-          <span className="mobile-tab-icon">
-            <Home size={20} />
-          </span>
-          <span>INICIO</span>
-        </Link>
-        <Link to="/wall" preload="intent" activeProps={{ className: "active" }}>
-          <span className="mobile-tab-icon">
-            <Rows3 size={20} />
-          </span>
-          <span>MURO</span>
-        </Link>
-        <Link
-          to="/dump"
-          preload="intent"
-          className={pathname === "/chats" ? "active" : ""}
-          activeProps={{ className: "active" }}
-        >
-          <span className="mobile-tab-icon">
-            <Camera size={20} />
-          </span>
-          <span>DUMP · DM</span>
-        </Link>
-        <button type="button" onClick={() => setMenu(true)} aria-label="Más secciones">
-          <span className="mobile-tab-icon">
-            <MoreHorizontal size={20} />
-          </span>
-          <span>MÁS</span>
-        </button>
+      <nav className="mobile-tabs" aria-label="Navegación móvil" ref={dockRef}>
+        {navItems.map(({ to, label, icon: Icon }) => (
+          <Link key={to} to={to} preload="intent" activeProps={{ className: "active" }}>
+            <span className="mobile-tab-icon">
+              <Icon size={20} />
+            </span>
+            <span>{label === "NOTIFICACIONES" ? "AVISOS" : label}</span>
+          </Link>
+        ))}
       </nav>
       {menu && (
         <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
