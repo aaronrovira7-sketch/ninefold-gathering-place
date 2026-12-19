@@ -795,6 +795,8 @@ export function MobileHome() {
   return (
     <div className="mobile-home">
       <MobileStories today={today} />
+      <CircleMission />
+      <UpcomingCard compact />
       {latest ? (
         <PostCard post={latest} />
       ) : (
@@ -814,8 +816,6 @@ export function MobileHome() {
         </div>
         <MoodCard today={today} />
       </div>
-      <CircleMission />
-      <UpcomingCard />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { STORE_ITEMS, storeIsOpen } from "@/lib/tienda";
 import { useNetwork } from "./shell";
 
 /** Recordatorio en INICIO: la tienda y las funciones que se desbloquean con la racha. */
-export function UpcomingCard() {
+export function UpcomingCard({ compact = false }: { compact?: boolean }) {
   const n = useNetwork();
   const [open, setOpen] = useState(() => storeIsOpen());
   useEffect(() => {
@@ -15,6 +15,20 @@ export function UpcomingCard() {
   }, [open]);
   const streak = n.streaks[n.user.id] ?? 0;
   const soon = STORE_ITEMS.filter((i) => !i.live).slice(0, 5);
+  if (compact)
+    return (
+      <Link to="/tienda" className="upcoming-chip">
+        <Flame size={15} aria-hidden="true" />
+        <span>
+          {open ? "Tienda de rachas abierta" : "Esta noche abre la tienda"}
+          <small>
+            {" "}
+            · {streak} {streak === 1 ? "día" : "días"} de racha
+          </small>
+        </span>
+        <DoorOpen size={15} aria-hidden="true" />
+      </Link>
+    );
   return (
     <section className="upcoming panel" aria-label="Próximas funciones">
       <header>

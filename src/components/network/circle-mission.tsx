@@ -64,20 +64,29 @@ export function CircleMission() {
       data-complete={complete || undefined}
       aria-label="Misión diaria del círculo"
     >
-      <header>
-        <Target size={16} aria-hidden="true" />
-        <h2>{complete ? "Misión cumplida" : "Misión del círculo"}</h2>
+      <div className="mission-top">
+        <div
+          className="mission-ring"
+          style={{ "--p": pct } as React.CSSProperties}
+          aria-label={`${done.size} de ${need}`}
+        >
+          <b>{done.size}</b>
+          <small>/{need}</small>
+        </div>
+        <div className="mission-text">
+          <h2>
+            <Target size={14} aria-hidden="true" />{" "}
+            {complete ? "Misión cumplida" : "Misión del círculo"}
+          </h2>
+          <p className="mission-goal">
+            {complete
+              ? `Racha del círculo: ${streak} ${streak === 1 ? "día" : "días"}. ¡Seguid así!`
+              : `Hoy ${need} de ${members.length} tienen que subir DUMP.`}
+          </p>
+        </div>
         <span className="mission-streak" title="Días seguidos cumpliendo la misión">
           <Flame size={14} aria-hidden="true" /> {streak}
         </span>
-      </header>
-      <p className="mission-goal">
-        {complete
-          ? `Hoy habéis subido ${done.size} de ${members.length}. La racha del círculo sigue: ${streak} ${streak === 1 ? "día" : "días"}.`
-          : `Hoy tienen que subir DUMP ${need} de ${members.length}. Van ${done.size}.`}
-      </p>
-      <div className="mission-bar" aria-hidden="true">
-        <i style={{ width: `${pct}%` }} />
       </div>
       <div className="mission-people">
         {members.map((p) => (
