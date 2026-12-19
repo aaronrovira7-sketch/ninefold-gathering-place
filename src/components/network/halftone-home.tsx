@@ -8,10 +8,8 @@ import { MobileHome } from "./mobile-home";
 import { VacationCountdown } from "./vacation-countdown";
 import { SongNotes } from "./song-notes";
 import { UpcomingCard } from "./upcoming-card";
-import { AlertButton } from "./alerts";
 import { CircleMission } from "./circle-mission";
 import { DropChip } from "./drop";
-import { RingButton } from "./ring";
 
 type NetworkSnapshot = ReturnType<typeof useNetwork>;
 
@@ -88,8 +86,6 @@ export function HalftoneHome() {
           <Link to="/settings">Editar perfil</Link>
           <DropChip />
           <CircleMission />
-          <AlertButton />
-          <RingButton />
           <UpcomingCard />
         </aside>
         <div className="social-feed">

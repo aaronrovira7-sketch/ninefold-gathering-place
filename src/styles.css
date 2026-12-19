@@ -10920,3 +10920,24 @@ input[type="checkbox"] {
 .mascota-winner small { display: block; color: var(--muted-foreground); font-size: 10px; letter-spacing: 0.14em; }
 .mascota-winner strong { font-size: 26px; color: var(--primary); }
 .drop-who { display: grid; gap: 4px; text-align: center; font-size: 12px; opacity: 0.85; }
+
+/* Inicio móvil: más compacto y ordenado */
+.home-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -2px; padding: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.home-chips::-webkit-scrollbar { display: none; }
+.home-pill { flex: 1 0 auto; display: flex; align-items: center; gap: 9px; min-width: 150px; padding: 10px 14px; text-align: left; text-decoration: none; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--primary); font: inherit; touch-action: manipulation; }
+.home-pill span { display: grid; line-height: 1.25; }
+.home-pill b { color: var(--foreground); font-size: 13px; }
+.home-pill small { color: var(--muted-foreground); font-size: 11px; font-weight: 500; white-space: nowrap; }
+.home-pill.live { border-color: var(--primary); background: color-mix(in oklch, var(--primary) 16%, var(--card)); animation: drop-pulse 1.1s ease-in-out infinite; }
+.home-pill.wait { opacity: 0.85; border-style: dashed; }
+@media (max-width: 767px) {
+  .mobile-home > .mission { padding: 12px; gap: 8px; }
+  .mobile-home .mission-ring { width: 48px; height: 48px; }
+  .mobile-home .mission-ring::before { inset: 5px; }
+  .mobile-home .mission-ring b { font-size: 15px; }
+  .mobile-home .mission-ring small { padding-bottom: 16px; font-size: 10px; }
+  .mobile-home .mission-people { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; }
+  .mobile-home .mission-people span { zoom: 0.72; flex: none; }
+  .mobile-home .mission .primary-button { min-height: 40px; padding: 8px 14px; font-size: 12px; }
+  .mobile-home .mission-foot { font-size: 11px; }
+}

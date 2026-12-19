@@ -209,3 +209,44 @@ export function DropLayer() {
     </div>
   );
 }
+
+/** Versión pastilla para la fila de accesos del inicio. */
+export function DropPill() {
+  const n = useNetwork();
+  const p = useDropPhase();
+  const seen = dropSeen(n.user.id, p.day);
+  const open = () => window.dispatchEvent(new Event("helvetica-open-drop"));
+  if (p.phase === "live")
+    return (
+      <button type="button" className="home-pill live" onClick={open}>
+        <Sparkles size={15} aria-hidden="true" />
+        <span>
+          <b>¡CAÍDA!</b>
+          <small>quedan {mmss(p.secondsLeft)}</small>
+        </span>
+      </button>
+    );
+  if (p.phase === "after")
+    return (
+      <button type="button" className="home-pill" onClick={open}>
+        {seen === "live" ? (
+          <Eye size={15} aria-hidden="true" />
+        ) : (
+          <EyeOff size={15} aria-hidden="true" />
+        )}
+        <span>
+          <b>{seen === "live" ? "Caída vista" : "Te la perdiste"}</b>
+          <small>salió a las {hhmm(p.at)}</small>
+        </span>
+      </button>
+    );
+  return (
+    <div className="home-pill wait">
+      <Sparkles size={15} aria-hidden="true" />
+      <span>
+        <b>Caída de hoy</b>
+        <small>hora secreta · 15 min</small>
+      </span>
+    </div>
+  );
+}

@@ -26,11 +26,8 @@ import { getVacationCountdown } from "@/lib/vacation-countdown";
 import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { PostCard, PrivateImage } from "./wall";
-import { UpcomingCard } from "./upcoming-card";
-import { AlertButton } from "./alerts";
 import { CircleMission } from "./circle-mission";
-import { DropChip } from "./drop";
-import { RingButton } from "./ring";
+import { HomeChips } from "./home-chips";
 import { useStoreUnlocks } from "@/lib/store-uses";
 const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));
 import { SongComposer, usePlayableUrl, usePreviewPlayer } from "./song-notes";
@@ -799,8 +796,7 @@ export function MobileHome() {
     <div className="mobile-home">
       <MobileStories today={today} />
       <CircleMission />
-      <RingButton />
-      <UpcomingCard compact />
+      <HomeChips />
       {latest ? (
         <PostCard post={latest} />
       ) : (
