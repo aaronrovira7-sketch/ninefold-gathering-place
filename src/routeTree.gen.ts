@@ -19,6 +19,7 @@ import { Route as AuthenticatedChatsRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedConfessionsRouteImport } from './routes/_authenticated/confessions'
 import { Route as AuthenticatedDumpRouteImport } from './routes/_authenticated/dump'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
+import { Route as AuthenticatedMascotaRouteImport } from './routes/_authenticated/mascota'
 import { Route as AuthenticatedMembersRouteImport } from './routes/_authenticated/members'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedPollsRouteImport } from './routes/_authenticated/polls'
@@ -76,6 +77,11 @@ const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMascotaRoute = AuthenticatedMascotaRouteImport.update({
+  id: '/mascota',
+  path: '/mascota',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMembersRoute = AuthenticatedMembersRouteImport.update({
   id: '/members',
   path: '/members',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/confessions': typeof AuthenticatedConfessionsRoute
   '/dump': typeof AuthenticatedDumpRoute
   '/home': typeof AuthenticatedHomeRoute
+  '/mascota': typeof AuthenticatedMascotaRoute
   '/members': typeof AuthenticatedMembersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/polls': typeof AuthenticatedPollsRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/confessions': typeof AuthenticatedConfessionsRoute
   '/dump': typeof AuthenticatedDumpRoute
   '/home': typeof AuthenticatedHomeRoute
+  '/mascota': typeof AuthenticatedMascotaRoute
   '/members': typeof AuthenticatedMembersRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/polls': typeof AuthenticatedPollsRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/_authenticated/confessions': typeof AuthenticatedConfessionsRoute
   '/_authenticated/dump': typeof AuthenticatedDumpRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
+  '/_authenticated/mascota': typeof AuthenticatedMascotaRoute
   '/_authenticated/members': typeof AuthenticatedMembersRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/polls': typeof AuthenticatedPollsRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/confessions'
     | '/dump'
     | '/home'
+    | '/mascota'
     | '/members'
     | '/notifications'
     | '/polls'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/confessions'
     | '/dump'
     | '/home'
+    | '/mascota'
     | '/members'
     | '/notifications'
     | '/polls'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/_authenticated/confessions'
     | '/_authenticated/dump'
     | '/_authenticated/home'
+    | '/_authenticated/mascota'
     | '/_authenticated/members'
     | '/_authenticated/notifications'
     | '/_authenticated/polls'
@@ -294,6 +306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mascota': {
+      id: '/_authenticated/mascota'
+      path: '/mascota'
+      fullPath: '/mascota'
+      preLoaderRoute: typeof AuthenticatedMascotaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/members': {
       id: '/_authenticated/members'
       path: '/members'
@@ -347,6 +366,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedConfessionsRoute: typeof AuthenticatedConfessionsRoute
   AuthenticatedDumpRoute: typeof AuthenticatedDumpRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
+  AuthenticatedMascotaRoute: typeof AuthenticatedMascotaRoute
   AuthenticatedMembersRoute: typeof AuthenticatedMembersRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPollsRoute: typeof AuthenticatedPollsRoute
@@ -363,6 +383,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedConfessionsRoute: AuthenticatedConfessionsRoute,
   AuthenticatedDumpRoute: AuthenticatedDumpRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
+  AuthenticatedMascotaRoute: AuthenticatedMascotaRoute,
   AuthenticatedMembersRoute: AuthenticatedMembersRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPollsRoute: AuthenticatedPollsRoute,

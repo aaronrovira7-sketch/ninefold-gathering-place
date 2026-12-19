@@ -2,7 +2,15 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, X, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { dropPhase, dropPost, dropSeen, hhmm, markDrop, type DropPhase } from "@/lib/drop";
+import {
+  dropPhase,
+  dropPost,
+  dropSeen,
+  dropStreak,
+  hhmm,
+  markDrop,
+  type DropPhase,
+} from "@/lib/drop";
 import { Avatar, useNetwork } from "./shell";
 import { PostCard } from "./wall";
 
@@ -15,6 +23,19 @@ export function useDropPhase() {
   return p;
 }
 
+/** Quién la ha visto en directo hoy (si falta la migración, vacío). */
+function useDropViews(day: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["drop-views", day],
+    enabled,
+    refetchInterval: 10_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("drop_views").select("user_id").eq("day", day);
+      return error ? [] : data.map((r) => r.user_id);
+    },
+  });
+}
+
 const mmss = (s: number) =>
   `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
@@ -23,13 +44,20 @@ export function DropChip() {
   const n = useNetwork();
   const p = useDropPhase();
   const seen = dropSeen(n.user.id, p.day);
+  const views = useDropViews(p.day, p.phase !== "before").data ?? [];
+  const total = n.profiles.length;
+  const streak = dropStreak(n.user.id, p.day);
   const open = () => window.dispatchEvent(new Event("helvetica-open-drop"));
   if (p.phase === "live")
     return (
       <button type="button" className="drop-chip live" onClick={open}>
         <Sparkles size={16} aria-hidden="true" />
         <span>
-          <b>¡CAÍDA EN DIRECTO!</b> <small>solo ahora · quedan {mmss(p.secondsLeft)}</small>
+          <b>¡CAÍDA EN DIRECTO!</b>{" "}
+          <small>
+            quedan {mmss(p.secondsLeft)} · la han visto {views.length} de {total}
+            {streak > 0 ? ` · racha de ${streak}` : ""}
+          </small>
         </span>
       </button>
     );
@@ -43,7 +71,10 @@ export function DropChip() {
         )}
         <span>
           <b>{seen === "live" ? "Caída de hoy vista" : "Te la perdiste"}</b>{" "}
-          <small>salió a las {hhmm(p.at)} · mañana otra, a otra hora</small>
+          <small>
+            salió a las {hhmm(p.at)} · la vieron {views.length} de {total} en directo
+            {streak > 0 ? ` · racha de ${streak}` : ""}
+          </small>
         </span>
       </button>
     );
@@ -75,12 +106,20 @@ export function DropLayer() {
     if (p.phase === "live" && announced !== p.day) {
       setAnnounced(p.day);
       markDrop(n.user.id, p.day, "live");
+      void supabase
+        .from("drop_views")
+        .upsert({ day: p.day, user_id: n.user.id }, { ignoreDuplicates: true });
       setOpen(true);
     }
   }, [p, announced, n.user.id]);
   // Si abres la app con la caída en directo, también cuenta
   useEffect(() => {
-    if (open && p.phase === "live") markDrop(n.user.id, p.day, "live");
+    if (open && p.phase === "live") {
+      markDrop(n.user.id, p.day, "live");
+      void supabase
+        .from("drop_views")
+        .upsert({ day: p.day, user_id: n.user.id }, { ignoreDuplicates: true });
+    }
     if (open && p.phase === "after") markDrop(n.user.id, p.day, "late");
   }, [open, p.phase, p.day, n.user.id]);
 
@@ -100,6 +139,9 @@ export function DropLayer() {
   const post = dropPost(n.posts, p.day);
   const live = p.phase === "live";
   const was = dropSeen(n.user.id, p.day) === "live";
+  const viewers = useDropViews(p.day, true).data ?? [];
+  const sawProfiles = viewers.map((id) => n.profiles.find((x) => x.id === id)).filter(Boolean);
+  const missed = n.profiles.filter((x) => !viewers.includes(x.id));
   const here = (online.data ?? []).map((id) => n.profiles.find((x) => x.id === id)).filter(Boolean);
 
   return (
@@ -131,6 +173,20 @@ export function DropLayer() {
                 ? `${here.length} dentro ahora mismo`
                 : "Eres el primero en verla. Que se enteren."}
             </small>
+          </div>
+        )}
+        {!live && (
+          <div className="drop-who">
+            <small>
+              {sawProfiles.length > 0
+                ? `La vieron en directo: ${sawProfiles.map((x) => x!.display_name || x!.username).join(", ")}`
+                : "Nadie la vio en directo."}
+            </small>
+            {missed.length > 0 && (
+              <small>
+                Se la perdieron: {missed.map((x) => x.display_name || x.username).join(", ")}
+              </small>
+            )}
           </div>
         )}
         <div className="drop-memory" data-locked={!live && !was ? true : undefined}>

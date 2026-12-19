@@ -76,3 +76,16 @@ export function markDrop(uid: string, day: string, value: "live" | "late") {
     /* ignorar */
   }
 }
+
+/** Caídas vistas en directo seguidas (hasta hoy o ayer), guardado en el móvil. */
+export function dropStreak(uid: string, today: string) {
+  let count = 0;
+  const d = new Date(`${today}T12:00:00Z`);
+  const live = () => dropSeen(uid, d.toISOString().slice(0, 10)) === "live";
+  if (!live()) d.setUTCDate(d.getUTCDate() - 1);
+  while (count < 60 && live()) {
+    count += 1;
+    d.setUTCDate(d.getUTCDate() - 1);
+  }
+  return count;
+}

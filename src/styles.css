@@ -10892,3 +10892,31 @@ input[type="checkbox"] {
 .drop-memory[data-locked] > :first-child { filter: blur(18px) saturate(0.6); pointer-events: none; }
 .drop-veil { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; background: rgb(0 0 0 / 0.45); }
 .drop-empty { padding: 24px; text-align: center; opacity: 0.8; }
+
+/* Elecciones de mascota */
+.mascota { display: grid; gap: 12px; padding-bottom: 96px; }
+.mascota-head { display: flex; align-items: center; gap: 12px; padding: 14px; color: var(--primary); }
+.mascota-head strong { display: block; color: var(--foreground); font-size: 16px; }
+.mascota-head small, .mascota-hint, .mascota-foot { color: var(--muted-foreground); font-size: 12px; }
+.mascota-hint { margin: 0; }
+.mascota-form { display: grid; gap: 8px; padding: 14px; }
+.mascota-form label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
+.mascota-form div { display: flex; gap: 8px; }
+.mascota-form input { flex: 1; min-width: 0; }
+.mascota-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mascota-tap { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; text-align: left; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--foreground); font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 0.08s; }
+.mascota-tap:active:not(:disabled) { transform: scale(0.97); }
+.mascota-list li[data-lead] .mascota-tap { border-color: var(--primary); }
+.mascota-rank { display: grid; place-items: center; width: 28px; color: var(--primary); font-weight: 800; }
+.mascota-name { flex: 1; min-width: 0; display: grid; }
+.mascota-name b { font-size: 17px; }
+.mascota-name small { color: var(--muted-foreground); font-size: 11px; }
+.mascota-total { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); }
+.mascota-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--primary); transition: width 0.4s; }
+.mascota-plus { position: absolute; top: 8px; color: var(--primary); font-style: normal; font-weight: 800; pointer-events: none; animation: mascota-up 0.9s ease-out forwards; }
+@keyframes mascota-up { to { transform: translateY(-34px); opacity: 0; } }
+.mascota-empty { padding: 20px; text-align: center; color: var(--muted-foreground); }
+.mascota-winner { display: flex; align-items: center; gap: 12px; padding: 16px; border-color: var(--primary); }
+.mascota-winner small { display: block; color: var(--muted-foreground); font-size: 10px; letter-spacing: 0.14em; }
+.mascota-winner strong { font-size: 26px; color: var(--primary); }
+.drop-who { display: grid; gap: 4px; text-align: center; font-size: 12px; opacity: 0.85; }

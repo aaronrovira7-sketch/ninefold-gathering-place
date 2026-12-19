@@ -8,6 +8,7 @@ const TITLES: Record<string, string> = {
   "/home": "INICIO",
   "/members": "MIEMBROS",
   "/tienda": "TIENDA",
+  "/mascota": "MASCOTA",
   "/settings": "AJUSTES",
   "/wall": "EL MURO",
   "/ausencias": "AUSENCIAS",

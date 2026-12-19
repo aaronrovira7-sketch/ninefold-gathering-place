@@ -974,6 +974,69 @@ export type Database = {
         }
         Relationships: []
       }
+      drop_views: {
+        Row: {
+          created_at: string
+          day: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mascot_names: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          proposed_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name?: string
+          proposed_by?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          proposed_by?: string
+        }
+        Relationships: []
+      }
+      mascot_taps: {
+        Row: {
+          name_id: string
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          name_id?: string
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          name_id?: string
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       store_unlocks: {
         Row: {
           created_at: string
@@ -1149,6 +1212,8 @@ export type Database = {
       store_post_anonymous: { Args: { p_body: string }; Returns: string }
       store_remove_absence: { Args: { p_id: string }; Returns: undefined }
       send_alert: { Args: { p_note: string }; Returns: undefined }
+      propose_mascot: { Args: { p_name: string }; Returns: string }
+      tap_mascot: { Args: { p_name_id: string; n: number }; Returns: number }
       store_unlock: { Args: { p_item: string }; Returns: undefined }
     }
     Enums: {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  PawPrint,
   Home,
   Camera,
   Sun,
@@ -56,6 +57,7 @@ export const navItems = [
   { to: "/apuntes", label: "APUNTES", icon: BookOpen },
   { to: "/ausencias", label: "AUSENCIAS", icon: ClipboardList },
   { to: "/tienda", label: "TIENDA", icon: DoorClosed },
+  { to: "/mascota", label: "MASCOTA", icon: PawPrint },
   { to: "/settings", label: "AJUSTES", icon: Settings },
 ] as const;
 /** Interruptor DUMP · CHATS: las dos pantallas funcionan como una sola sección. */

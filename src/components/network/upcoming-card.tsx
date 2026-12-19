@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { DoorOpen, Flame } from "lucide-react";
+import { DoorOpen, Flame, PawPrint } from "lucide-react";
 import { STORE_ITEMS, storeIsOpen } from "@/lib/tienda";
 import { useNetwork } from "./shell";
 
@@ -17,17 +17,26 @@ export function UpcomingCard({ compact = false }: { compact?: boolean }) {
   const soon = STORE_ITEMS.filter((i) => !i.live).slice(0, 5);
   if (compact)
     return (
-      <Link to="/tienda" className="upcoming-chip">
-        <Flame size={15} aria-hidden="true" />
-        <span>
-          {open ? "Tienda de rachas abierta" : "Esta noche abre la tienda"}
-          <small>
-            {" "}
-            · {streak} {streak === 1 ? "día" : "días"} de racha
-          </small>
-        </span>
-        <DoorOpen size={15} aria-hidden="true" />
-      </Link>
+      <>
+        <Link to="/mascota" className="upcoming-chip">
+          <PawPrint size={15} aria-hidden="true" />
+          <span>
+            Elecciones: nombre de la mascota
+            <small> · cierran el 25</small>
+          </span>
+        </Link>
+        <Link to="/tienda" className="upcoming-chip">
+          <Flame size={15} aria-hidden="true" />
+          <span>
+            {open ? "Tienda de rachas abierta" : "Esta noche abre la tienda"}
+            <small>
+              {" "}
+              · {streak} {streak === 1 ? "día" : "días"} de racha
+            </small>
+          </span>
+          <DoorOpen size={15} aria-hidden="true" />
+        </Link>
+      </>
     );
   return (
     <section className="upcoming panel" aria-label="Próximas funciones">
