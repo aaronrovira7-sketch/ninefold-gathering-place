@@ -10971,3 +10971,29 @@ input[type="checkbox"] {
 .susurros-rank h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 11px; letter-spacing: 0.12em; color: var(--primary); }
 .susurros-rank ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .susurros-rank li { display: flex; justify-content: space-between; font-size: 14px; }
+
+/* Mascota viva */
+.pet { display: grid; gap: 12px; padding: 16px; }
+.pet header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pet h2 { margin: 0; font-size: 22px; }
+.pet header small, .pet-last { color: var(--muted-foreground); font-size: 12px; }
+.pet-mood { font-size: 12px; color: var(--primary); text-align: right; }
+.pet[data-mood="sick"] .pet-mood, .pet[data-mood="fainted"] .pet-mood { color: #ff6b6b; }
+.pet-stage { position: relative; display: grid; place-items: center; padding: 8px 0; background: radial-gradient(circle at 50% 70%, color-mix(in oklch, var(--primary) 16%, transparent), transparent 65%); border-radius: 18px; }
+.pet-svg { width: min(220px, 70%); height: auto; overflow: visible; }
+.pet-body { transform-origin: 80px 150px; animation: pet-bob 2.4s ease-in-out infinite; }
+.pet[data-mood="hungry"] .pet-body { animation-duration: 3.6s; }
+.pet[data-mood="sick"] .pet-body, .pet[data-mood="fainted"] .pet-body { animation: none; }
+.pet[data-mood="fainted"] .pet-svg { transform: rotate(-12deg); filter: grayscale(0.6); }
+@keyframes pet-bob { 50% { transform: translateY(-6px) scale(1.02, 0.98); } }
+.pet-bubble { position: absolute; top: 6px; right: 22%; font-size: 26px; animation: pet-bob 1.6s ease-in-out infinite; }
+.pet-meter { position: relative; height: 22px; border-radius: 99px; background: var(--secondary); overflow: hidden; }
+.pet-meter i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #ff6b6b, #ffd166 45%, #6be585); transition: width 0.6s; }
+.pet-meter span { position: relative; display: block; text-align: center; font-size: 12px; font-weight: 800; line-height: 22px; mix-blend-mode: difference; color: #fff; }
+.pet-actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.pet-msg { margin: 0; font-size: 13px; color: var(--primary); }
+.pet-last { margin: 0; }
+.pet-top { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pet-top li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.pet-top li > span { width: 14px; color: var(--primary); font-weight: 800; }
+.pet-top small { margin-left: auto; color: var(--muted-foreground); }

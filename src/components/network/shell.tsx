@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Ghost,
   PawPrint,
   Home,
   Camera,
@@ -55,7 +54,6 @@ export const navItems = [
   { to: "/apuntes", label: "APUNTES", icon: BookOpen },
   { to: "/ausencias", label: "AUSENCIAS", icon: ClipboardList },
   { to: "/tienda", label: "TIENDA", icon: DoorClosed },
-  { to: "/susurros", label: "SUSURROS", icon: Ghost },
   { to: "/mascota", label: "MASCOTA", icon: PawPrint },
   { to: "/settings", label: "AJUSTES", icon: Settings },
 ] as const;

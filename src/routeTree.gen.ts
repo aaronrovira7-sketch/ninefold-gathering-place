@@ -24,7 +24,6 @@ import { Route as AuthenticatedMembersRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedPollsRouteImport } from './routes/_authenticated/polls'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedSusurrosRouteImport } from './routes/_authenticated/susurros'
 import { Route as AuthenticatedTiendaRouteImport } from './routes/_authenticated/tienda'
 import { Route as AuthenticatedWallRouteImport } from './routes/_authenticated/wall'
 
@@ -104,11 +103,6 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedSusurrosRoute = AuthenticatedSusurrosRouteImport.update({
-  id: '/susurros',
-  path: '/susurros',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedTiendaRoute = AuthenticatedTiendaRouteImport.update({
   id: '/tienda',
   path: '/tienda',
@@ -135,7 +129,6 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/polls': typeof AuthenticatedPollsRoute
   '/settings': typeof AuthenticatedSettingsRoute
-  '/susurros': typeof AuthenticatedSusurrosRoute
   '/tienda': typeof AuthenticatedTiendaRoute
   '/wall': typeof AuthenticatedWallRoute
 }
@@ -154,7 +147,6 @@ export interface FileRoutesByTo {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/polls': typeof AuthenticatedPollsRoute
   '/settings': typeof AuthenticatedSettingsRoute
-  '/susurros': typeof AuthenticatedSusurrosRoute
   '/tienda': typeof AuthenticatedTiendaRoute
   '/wall': typeof AuthenticatedWallRoute
 }
@@ -175,7 +167,6 @@ export interface FileRoutesById {
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/polls': typeof AuthenticatedPollsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
-  '/_authenticated/susurros': typeof AuthenticatedSusurrosRoute
   '/_authenticated/tienda': typeof AuthenticatedTiendaRoute
   '/_authenticated/wall': typeof AuthenticatedWallRoute
 }
@@ -196,7 +187,6 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/polls'
     | '/settings'
-    | '/susurros'
     | '/tienda'
     | '/wall'
   fileRoutesByTo: FileRoutesByTo
@@ -215,7 +205,6 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/polls'
     | '/settings'
-    | '/susurros'
     | '/tienda'
     | '/wall'
   id:
@@ -235,7 +224,6 @@ export interface FileRouteTypes {
     | '/_authenticated/notifications'
     | '/_authenticated/polls'
     | '/_authenticated/settings'
-    | '/_authenticated/susurros'
     | '/_authenticated/tienda'
     | '/_authenticated/wall'
   fileRoutesById: FileRoutesById
@@ -353,13 +341,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/susurros': {
-      id: '/_authenticated/susurros'
-      path: '/susurros'
-      fullPath: '/susurros'
-      preLoaderRoute: typeof AuthenticatedSusurrosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/tienda': {
       id: '/_authenticated/tienda'
       path: '/tienda'
@@ -390,7 +371,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPollsRoute: typeof AuthenticatedPollsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
-  AuthenticatedSusurrosRoute: typeof AuthenticatedSusurrosRoute
   AuthenticatedTiendaRoute: typeof AuthenticatedTiendaRoute
   AuthenticatedWallRoute: typeof AuthenticatedWallRoute
 }
@@ -408,7 +388,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPollsRoute: AuthenticatedPollsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
-  AuthenticatedSusurrosRoute: AuthenticatedSusurrosRoute,
   AuthenticatedTiendaRoute: AuthenticatedTiendaRoute,
   AuthenticatedWallRoute: AuthenticatedWallRoute,
 }

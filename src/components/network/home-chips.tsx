@@ -1,30 +1,56 @@
+import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
-import { Ghost, DoorOpen, PawPrint } from "lucide-react";
-import { mascotClosed } from "@/lib/mascot";
+import { DoorOpen, PawPrint } from "lucide-react";
+import { energyNow, moodOf, MOOD_TEXT } from "@/lib/pet";
 import { storeIsOpen } from "@/lib/tienda";
 import { useNetwork } from "./shell";
-import { useWhisperInbox } from "./susurros";
+import { usePet } from "./pet";
 
-/** Fila de accesos del inicio: caída, elecciones y tienda en pastillas que se deslizan. */
+/** Fila de accesos del inicio: la mascota viva y la tienda. */
 export function HomeChips() {
   const n = useNetwork();
-  const whispers = useWhisperInbox().data ?? [];
-  const pending = whispers.filter((w) => !w.solved && w.tries < 3).length;
+  const pet = usePet().data?.pet;
   const streak = n.streaks[n.user.id] ?? 0;
+  const energy = pet ? energyNow(pet) : null;
+  const mood = energy === null ? null : moodOf(energy);
+  const urgent = mood === "hungry" || mood === "sick" || mood === "fainted";
+
+  // Un aviso suave cuando la mascota necesita ayuda (como mucho cada 6 h)
+  useEffect(() => {
+    if (!urgent || energy === null) return;
+    const key = `helvetica-pet-aviso:${n.user.id}`;
+    try {
+      const last = Number(localStorage.getItem(key) ?? 0);
+      if (Date.now() - last < 6 * 3_600_000) return;
+      localStorage.setItem(key, String(Date.now()));
+    } catch {
+      return;
+    }
+    window.dispatchEvent(
+      new CustomEvent("helvetica-toast", {
+        detail: {
+          title: "TU MASCOTA",
+          body:
+            mood === "fainted"
+              ? "Se ha desmayado. ¡Reanimadla!"
+              : `Está al ${Math.round(energy)}%. Necesita comer.`,
+          url: "/mascota",
+        },
+      }),
+    );
+  }, [urgent, energy, mood, n.user.id]);
+
   return (
     <div className="home-chips" role="list">
-      <Link to="/susurros" className={`home-pill${pending ? " live" : ""}`} role="listitem">
-        <Ghost size={15} aria-hidden="true" />
-        <span>
-          <b>Susurros</b>
-          <small>{pending ? `${pending} por descubrir` : "mensajes anónimos"}</small>
-        </span>
-      </Link>
-      <Link to="/mascota" className="home-pill" role="listitem">
+      <Link to="/mascota" className={`home-pill${urgent ? " live" : ""}`} role="listitem">
         <PawPrint size={15} aria-hidden="true" />
         <span>
           <b>Mascota</b>
-          <small>{mascotClosed() ? "elecciones cerradas" : "vota · cierra el 22"}</small>
+          <small>
+            {mood && energy !== null
+              ? `${MOOD_TEXT[mood]} · ${Math.round(energy)}%`
+              : "cuídala entre todos"}
+          </small>
         </span>
       </Link>
       <Link to="/tienda" className="home-pill" role="listitem">

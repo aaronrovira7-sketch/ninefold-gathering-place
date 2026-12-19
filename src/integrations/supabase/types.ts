@@ -1037,6 +1037,53 @@ export type Database = {
         }
         Relationships: []
       }
+      pet: {
+        Row: {
+          alive_since: string
+          best_hours: number
+          energy: number
+          id: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alive_since?: string
+          best_hours?: number
+          energy?: number
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          alive_since?: string
+          best_hours?: number
+          energy?: number
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pet_care: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       store_unlocks: {
         Row: {
           created_at: string
@@ -1212,6 +1259,7 @@ export type Database = {
       store_post_anonymous: { Args: { p_body: string }; Returns: string }
       store_remove_absence: { Args: { p_id: string }; Returns: undefined }
       send_alert: { Args: { p_note: string }; Returns: undefined }
+      care_pet: { Args: { p_kind: string }; Returns: number }
       send_whisper: { Args: { p_to: string; p_body: string }; Returns: string }
       guess_whisper: { Args: { p_id: string; p_guess: string }; Returns: boolean }
       hide_whisper: { Args: { p_id: string }; Returns: undefined }

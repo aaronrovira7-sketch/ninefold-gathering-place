@@ -1,0 +1,68 @@
+/** La energía de la mascota baja 100 puntos cada 36 h y se recupera entre todos. */
+export const DECAY_PER_HOUR = 100 / 36;
+export const FEED_WAIT_MS = 6 * 3_600_000;
+export const PLAY_WAIT_MS = 3_600_000;
+
+export type PetRow = {
+  energy: number;
+  updated_at: string;
+  alive_since: string;
+  best_hours: number;
+};
+
+export function energyNow(p: PetRow, now = Date.now()) {
+  const hours = (now - new Date(p.updated_at).getTime()) / 3_600_000;
+  return Math.max(0, Math.min(100, Number(p.energy) - hours * DECAY_PER_HOUR));
+}
+
+export type Mood = "radiant" | "happy" | "hungry" | "sick" | "fainted";
+export function moodOf(energy: number): Mood {
+  if (energy <= 0) return "fainted";
+  if (energy < 15) return "sick";
+  if (energy < 40) return "hungry";
+  if (energy < 70) return "happy";
+  return "radiant";
+}
+export const MOOD_TEXT: Record<Mood, string> = {
+  radiant: "Radiante",
+  happy: "Contenta",
+  hungry: "Con hambre",
+  sick: "Enferma, ¡ayudadla!",
+  fainted: "Desmayada",
+};
+
+export type Stage = "egg" | "baby" | "young" | "adult" | "legend";
+export function stageOf(aliveHours: number): Stage {
+  const d = aliveHours / 24;
+  if (d < 1) return "egg";
+  if (d < 5) return "baby";
+  if (d < 10) return "young";
+  if (d < 20) return "adult";
+  return "legend";
+}
+export const STAGE_TEXT: Record<Stage, string> = {
+  egg: "Huevo",
+  baby: "Bebé",
+  young: "Joven",
+  adult: "Adulta",
+  legend: "Legendaria",
+};
+
+/** Tiempo que falta (ms) hasta poder repetir una acción. */
+export function cooldownLeft(lastAt: string | undefined, waitMs: number, now = Date.now()) {
+  if (!lastAt) return 0;
+  return Math.max(0, new Date(lastAt).getTime() + waitMs - now);
+}
+
+export function fmtWait(ms: number) {
+  const m = Math.ceil(ms / 60_000);
+  return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min` : `${m} min`;
+}
+
+export function ago(iso: string, now = Date.now()) {
+  const m = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
+  if (m < 1) return "ahora mismo";
+  if (m < 60) return `hace ${m} min`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `hace ${h} h` : `hace ${Math.floor(h / 24)} d`;
+}

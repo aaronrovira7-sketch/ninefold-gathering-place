@@ -8,7 +8,6 @@ export function notificationDestination(body: string) {
     return "/chats";
   if (lower.includes("poll") || lower.includes("encuesta")) return "/polls";
   if (lower.includes("helvetica ya")) return "/home";
-  if (lower.includes("susurro")) return "/susurros";
   if (lower.includes("dump")) return "/dump";
   return "/wall";
 }
