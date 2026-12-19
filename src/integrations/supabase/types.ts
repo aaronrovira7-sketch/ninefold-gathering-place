@@ -979,6 +979,25 @@ export type Database = {
           },
         ]
       }
+      knocks: {
+        Row: {
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       rings: {
         Row: {
           created_at: string
@@ -1093,6 +1112,7 @@ export type Database = {
         Returns: undefined
       }
       my_conversations: { Args: Record<PropertyKey, never>; Returns: string[] }
+      add_knocks: { Args: { n: number }; Returns: number }
       ring_circle: { Args: Record<PropertyKey, never>; Returns: undefined }
       my_streak: { Args: Record<PropertyKey, never>; Returns: number }
       open_conversation: {
