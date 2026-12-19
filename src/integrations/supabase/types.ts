@@ -952,6 +952,28 @@ export type Database = {
           },
         ]
       }
+      alerts: {
+        Row: {
+          created_at: string
+          id: string
+          note: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       store_unlocks: {
         Row: {
           created_at: string
@@ -1126,6 +1148,7 @@ export type Database = {
       spotify_week_chart: { Args: Record<PropertyKey, never>; Returns: Json }
       store_post_anonymous: { Args: { p_body: string }; Returns: string }
       store_remove_absence: { Args: { p_id: string }; Returns: undefined }
+      send_alert: { Args: { p_note: string }; Returns: undefined }
       store_unlock: { Args: { p_item: string }; Returns: undefined }
     }
     Enums: {

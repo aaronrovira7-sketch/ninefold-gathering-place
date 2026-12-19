@@ -27,6 +27,7 @@ import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { PostCard, PrivateImage } from "./wall";
 import { UpcomingCard } from "./upcoming-card";
+import { AlertButton } from "./alerts";
 import { CircleMission } from "./circle-mission";
 import { RingButton } from "./ring";
 import { useStoreUnlocks } from "@/lib/store-uses";

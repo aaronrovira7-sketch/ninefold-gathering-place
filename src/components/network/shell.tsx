@@ -30,6 +30,7 @@ import { streakTier } from "@/lib/streak";
 import { storeIsOpen } from "@/lib/tienda";
 import { PLAYLIST_URL } from "@/lib/playlist";
 import { useMobileGestures } from "@/lib/motion";
+import { AlertListener } from "./alerts";
 import { InAppToasts } from "./in-app-toasts";
 import { RingOverlay } from "./ring";
 import { UpdatePopup } from "./update-popup";
@@ -470,6 +471,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       className={`network-app halftone-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "halftone-light" : "halftone-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""} ${navidad ? "navidad-theme" : ""}`}
     >
       <InAppToasts />
+      <AlertListener />
       <RingOverlay />
       <UpdatePopup userId={n.user.id} name={me?.display_name || me?.username || "Hola"} />
       {navidad && (

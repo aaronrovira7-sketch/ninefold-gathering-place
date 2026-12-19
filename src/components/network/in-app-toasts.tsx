@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Bell } from "lucide-react";
 
-type Toast = { id: number; title: string; body: string; url: string };
+type Toast = { id: number; title: string; body: string; url: string; alarm?: boolean };
 
 /** Avisos dentro de la app: salen arriba cuando llega una notificación con la app abierta. */
 export function InAppToasts() {
@@ -10,7 +10,8 @@ export function InAppToasts() {
   const navigate = useNavigate();
   useEffect(() => {
     const onToast = (e: Event) => {
-      const d = (e as CustomEvent<{ title: string; body: string; url: string }>).detail;
+      const d = (e as CustomEvent<{ title: string; body: string; url: string; alarm?: boolean }>)
+        .detail;
       const id = Date.now() + Math.random();
       setToasts((t) => [...t.slice(-2), { id, ...d }]);
       setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 5500);
@@ -25,7 +26,7 @@ export function InAppToasts() {
         <button
           key={t.id}
           type="button"
-          className="in-app-toast"
+          className={`in-app-toast${t.alarm ? " alarm" : ""}`}
           onClick={() => {
             setToasts((all) => all.filter((x) => x.id !== t.id));
             void navigate({ to: t.url as "/home" });

@@ -10862,3 +10862,12 @@ input[type="checkbox"] {
 @keyframes ring-in { from { opacity: 0; transform: scale(1.08); } }
 @keyframes ring-shake { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .ring-button, .ring-overlay h2 { animation: none; } }
+
+/* Llamada general */
+.alert-chip { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; font-weight: 800; letter-spacing: 0.1em; font-size: 13px; color: #fff; background: linear-gradient(135deg, #e5393b, #b3122a); box-shadow: 0 6px 20px rgb(229 57 59 / 0.35); }
+.alert-chip:disabled { opacity: 0.5; box-shadow: none; letter-spacing: 0.02em; font-weight: 600; }
+.alert-chip:not(:disabled):active { transform: scale(0.98); }
+.in-app-toast.alarm { border-color: #e5393b; background: linear-gradient(135deg, #3a0c12, var(--card)); animation: toast-in 0.25s both, alarm-pulse 0.9s ease-in-out 3; }
+.in-app-toast.alarm b { color: #ff6b6e; }
+.in-app-toast.alarm span { font-weight: 700; }
+@keyframes alarm-pulse { 50% { box-shadow: 0 0 0 6px rgb(229 57 59 / 0.35); } }
