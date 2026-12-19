@@ -29,6 +29,7 @@ import { PostCard, PrivateImage } from "./wall";
 import { UpcomingCard } from "./upcoming-card";
 import { AlertButton } from "./alerts";
 import { CircleMission } from "./circle-mission";
+import { DropChip } from "./drop";
 import { RingButton } from "./ring";
 import { useStoreUnlocks } from "@/lib/store-uses";
 const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));

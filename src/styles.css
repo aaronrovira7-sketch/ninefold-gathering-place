@@ -10871,3 +10871,24 @@ input[type="checkbox"] {
 .in-app-toast.alarm b { color: #ff6b6e; }
 .in-app-toast.alarm span { font-weight: 700; }
 @keyframes alarm-pulse { 50% { box-shadow: 0 0 0 6px rgb(229 57 59 / 0.35); } }
+
+/* Caída diaria */
+.drop-chip { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; text-align: left; border: 1px dashed color-mix(in oklch, var(--primary) 50%, transparent); border-radius: 14px; background: transparent; color: var(--primary); font: inherit; font-size: 13px; }
+.drop-chip small { color: var(--muted-foreground); font-weight: 500; }
+.drop-chip.live { border-style: solid; background: color-mix(in oklch, var(--primary) 16%, var(--card)); animation: drop-pulse 1.1s ease-in-out infinite; }
+.drop-chip.over { opacity: 0.8; }
+@keyframes drop-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in oklch, var(--primary) 22%, transparent); } }
+.drop-layer { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: radial-gradient(circle at 50% 20%, color-mix(in oklch, var(--primary) 30%, #000), #000 75%); animation: drop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes drop-in { from { opacity: 0; transform: scale(1.08); filter: brightness(3); } }
+.drop-close { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.12); color: #fff; }
+.drop-card { display: grid; gap: 12px; width: min(440px, 100%); margin: auto; color: #fff; }
+.drop-kicker { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.2em; color: var(--primary); }
+.drop-timer { margin: 0; text-align: center; font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.drop-card h2 { margin: 0; text-align: center; font-size: 22px; }
+.drop-here { display: grid; gap: 6px; justify-items: center; }
+.drop-here-faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.drop-here small { opacity: 0.8; }
+.drop-memory { position: relative; border-radius: 18px; overflow: hidden; }
+.drop-memory[data-locked] > :first-child { filter: blur(18px) saturate(0.6); pointer-events: none; }
+.drop-veil { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; background: rgb(0 0 0 / 0.45); }
+.drop-empty { padding: 24px; text-align: center; opacity: 0.8; }
