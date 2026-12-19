@@ -265,53 +265,6 @@ export type Database = {
           },
         ]
       }
-      snap_reactions: {
-        Row: {
-          created_at: string
-          snap_id: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          snap_id: string
-          user_id?: string
-        }
-        Update: {
-          created_at?: string
-          snap_id?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      snaps: {
-        Row: {
-          created_at: string
-          expires_at: string
-          filter: string
-          id: string
-          image_path: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          expires_at?: string
-          filter?: string
-          id?: string
-          image_path: string
-          user_id?: string
-        }
-        Update: {
-          created_at?: string
-          expires_at?: string
-          filter?: string
-          id?: string
-          image_path?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       dump_reactions: {
         Row: {
           created_at: string
@@ -339,99 +292,6 @@ export type Database = {
           },
           {
             foreignKeyName: "dump_reactions_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      store_unlocks: {
-        Row: {
-          created_at: string
-          item: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          item: string
-          user_id?: string
-        }
-        Update: {
-          created_at?: string
-          item?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      store_uses: {
-        Row: {
-          created_at: string
-          id: string
-          kind: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          kind: string
-          user_id?: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          kind?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      knocks: {
-        Row: {
-          total: number
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          total?: number
-          updated_at?: string
-          user_id?: string
-        }
-        Update: {
-          total?: number
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      moods: {
-        Row: {
-          day: string
-          state: string
-          subject: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          day?: string
-          state: string
-          subject?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Update: {
-          day?: string
-          state?: string
-          subject?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "moods_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -558,6 +418,39 @@ export type Database = {
           },
           {
             foreignKeyName: "messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      moods: {
+        Row: {
+          day: string
+          state: string
+          subject: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day?: string
+          state: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          day?: string
+          state?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moods_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -908,6 +801,76 @@ export type Database = {
           },
         ]
       }
+      snap_reactions: {
+        Row: {
+          created_at: string
+          snap_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          snap_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          snap_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "snap_reactions_snap_id_fkey"
+            columns: ["snap_id"]
+            isOneToOne: false
+            referencedRelation: "snaps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "snap_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      snaps: {
+        Row: {
+          created_at: string
+          expires_at: string
+          filter: string
+          id: string
+          image_path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          filter?: string
+          id?: string
+          image_path: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          filter?: string
+          id?: string
+          image_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "snaps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spotify_accounts: {
         Row: {
           avatar_url: string | null
@@ -989,6 +952,63 @@ export type Database = {
           },
         ]
       }
+      store_unlocks: {
+        Row: {
+          created_at: string
+          item: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          item: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          item?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_unlocks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_uses: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_uses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -1013,13 +1033,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      add_knocks: { Args: { n: number }; Returns: number }
-      store_unlock: { Args: { p_item: string }; Returns: undefined }
-      has_unlock: { Args: { p_item: string }; Returns: boolean }
-      my_streak: { Args: Record<PropertyKey, never>; Returns: number }
-      store_post_anonymous: { Args: { p_body: string }; Returns: string }
-      store_remove_absence: { Args: { p_id: string }; Returns: undefined }
-      purge_expired_snaps: { Args: Record<PropertyKey, never>; Returns: undefined }
       can_access_apunte: { Args: { _apunte_id: string }; Returns: boolean }
       can_download_apunte: { Args: { _apunte_id: string }; Returns: boolean }
       create_apunte: {
@@ -1054,17 +1067,26 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_unlock: { Args: { p_item: string }; Returns: boolean }
       is_network_member: { Args: Record<PropertyKey, never>; Returns: boolean }
       manage_room: {
         Args: { member_id: string; remove_member?: boolean; room_id: string }
         Returns: undefined
       }
       my_conversations: { Args: Record<PropertyKey, never>; Returns: string[] }
+      my_streak: { Args: Record<PropertyKey, never>; Returns: number }
       open_conversation: {
         Args: { member_ids: string[]; room?: boolean; title: string }
         Returns: string
       }
+      purge_expired_snaps: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       spotify_week_chart: { Args: Record<PropertyKey, never>; Returns: Json }
+      store_post_anonymous: { Args: { p_body: string }; Returns: string }
+      store_remove_absence: { Args: { p_id: string }; Returns: undefined }
+      store_unlock: { Args: { p_item: string }; Returns: undefined }
     }
     Enums: {
       app_role: "moderator"
