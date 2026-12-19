@@ -31,6 +31,7 @@ import { storeIsOpen } from "@/lib/tienda";
 import { PLAYLIST_URL } from "@/lib/playlist";
 import { useMobileGestures } from "@/lib/motion";
 import { InAppToasts } from "./in-app-toasts";
+import { RingOverlay } from "./ring";
 import { UpdatePopup } from "./update-popup";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
@@ -362,6 +363,15 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
               payload.new && typeof payload.new === "object" && "id" in payload.new
                 ? payload.new["id"]
                 : undefined;
+            if (
+              rawBody.includes("METEROS A HELVETICA YA") &&
+              document.visibilityState === "visible"
+            ) {
+              window.dispatchEvent(
+                new CustomEvent("helvetica-ring", { detail: { from: rawBody.split(":")[0] } }),
+              );
+              return;
+            }
             void showPwaNotification({
               title: "HELVETICA",
               body: formatPushBody(rawBody),
@@ -460,6 +470,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       className={`network-app halftone-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "halftone-light" : "halftone-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""} ${navidad ? "navidad-theme" : ""}`}
     >
       <InAppToasts />
+      <RingOverlay />
       <UpdatePopup userId={n.user.id} name={me?.display_name || me?.username || "Hola"} />
       {navidad && (
         <div className="navidad-snow" aria-hidden="true">

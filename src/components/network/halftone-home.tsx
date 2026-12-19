@@ -9,6 +9,7 @@ import { VacationCountdown } from "./vacation-countdown";
 import { SongNotes } from "./song-notes";
 import { UpcomingCard } from "./upcoming-card";
 import { CircleMission } from "./circle-mission";
+import { RingButton } from "./ring";
 
 type NetworkSnapshot = ReturnType<typeof useNetwork>;
 
@@ -84,6 +85,7 @@ export function HalftoneHome() {
           </dl>
           <Link to="/settings">Editar perfil</Link>
           <CircleMission />
+          <RingButton />
           <UpcomingCard />
         </aside>
         <div className="social-feed">

@@ -10846,3 +10846,19 @@ input[type="checkbox"] {
 .upcoming-chip span { flex: 1; }
 .upcoming-chip small { font-weight: 500; color: var(--muted-foreground); }
 .mobile-home > .mission { margin-top: 2px; }
+
+/* Llamada a todos */
+.ring-card { display: grid; gap: 6px; }
+.ring-card small { text-align: center; color: var(--muted-foreground); font-size: 12px; }
+.ring-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; border: 0; border-radius: 18px; font-weight: 900; letter-spacing: 0.08em; font-size: 15px; color: #1a0c00; background: linear-gradient(135deg, #ffcf5a, #ff7a3d); box-shadow: 0 8px 26px rgb(255 122 61 / 0.35); animation: ring-pulse 2.4s ease-in-out infinite; }
+.ring-button:active { transform: scale(0.97); }
+.ring-button:disabled { opacity: 0.6; animation: none; }
+@keyframes ring-pulse { 50% { box-shadow: 0 8px 36px rgb(255 122 61 / 0.6); transform: scale(1.015); } }
+.ring-overlay { position: fixed; inset: 0; z-index: 120; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: #1a0c00; background: radial-gradient(circle at 50% 40%, #ffcf5a, #ff5a3d 80%); animation: ring-in 0.3s ease-out both; }
+.ring-overlay h2 { margin: 0; font-size: clamp(30px, 10vw, 54px); line-height: 1; font-weight: 900; animation: ring-shake 0.5s ease-in-out infinite; }
+.ring-overlay p { margin: 0; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ring-overlay .primary-button { background: #1a0c00; color: #ffcf5a; padding-inline: 48px; }
+.ring-overlay .text-button { color: #1a0c00; }
+@keyframes ring-in { from { opacity: 0; transform: scale(1.08); } }
+@keyframes ring-shake { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .ring-button, .ring-overlay h2 { animation: none; } }

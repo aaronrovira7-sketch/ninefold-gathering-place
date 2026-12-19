@@ -28,6 +28,7 @@ import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { PostCard, PrivateImage } from "./wall";
 import { UpcomingCard } from "./upcoming-card";
 import { CircleMission } from "./circle-mission";
+import { RingButton } from "./ring";
 import { useStoreUnlocks } from "@/lib/store-uses";
 const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));
 import { SongComposer, usePlayableUrl, usePreviewPlayer } from "./song-notes";
@@ -796,6 +797,7 @@ export function MobileHome() {
     <div className="mobile-home">
       <MobileStories today={today} />
       <CircleMission />
+      <RingButton />
       <UpcomingCard compact />
       {latest ? (
         <PostCard post={latest} />

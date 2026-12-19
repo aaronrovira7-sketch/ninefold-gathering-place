@@ -979,6 +979,25 @@ export type Database = {
           },
         ]
       }
+      rings: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       store_uses: {
         Row: {
           created_at: string
@@ -1074,6 +1093,7 @@ export type Database = {
         Returns: undefined
       }
       my_conversations: { Args: Record<PropertyKey, never>; Returns: string[] }
+      ring_circle: { Args: Record<PropertyKey, never>; Returns: undefined }
       my_streak: { Args: Record<PropertyKey, never>; Returns: number }
       open_conversation: {
         Args: { member_ids: string[]; room?: boolean; title: string }
