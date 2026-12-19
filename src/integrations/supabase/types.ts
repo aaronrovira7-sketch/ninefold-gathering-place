@@ -1212,6 +1212,36 @@ export type Database = {
       store_post_anonymous: { Args: { p_body: string }; Returns: string }
       store_remove_absence: { Args: { p_id: string }; Returns: undefined }
       send_alert: { Args: { p_note: string }; Returns: undefined }
+      send_whisper: { Args: { p_to: string; p_body: string }; Returns: string }
+      guess_whisper: { Args: { p_id: string; p_guess: string }; Returns: boolean }
+      hide_whisper: { Args: { p_id: string }; Returns: undefined }
+      mod_whisper_sender: { Args: { p_id: string }; Returns: string }
+      inbox_whispers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          body: string
+          created_at: string
+          tries: number
+          solved: boolean
+          sender: string | null
+        }[]
+      }
+      sent_whispers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          to_user: string
+          body: string
+          created_at: string
+          tries: number
+          solved: boolean
+        }[]
+      }
+      whisper_scores: {
+        Args: Record<PropertyKey, never>
+        Returns: { user_id: string; solved: number; total: number }[]
+      }
       propose_mascot: { Args: { p_name: string }; Returns: string }
       tap_mascot: { Args: { p_name_id: string; n: number }; Returns: number }
       store_unlock: { Args: { p_item: string }; Returns: undefined }
