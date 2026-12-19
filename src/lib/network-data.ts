@@ -2,6 +2,13 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { madridDay } from "./dump";
 
+/** YYYY-MM-DD de hace `n` días (hora de Madrid). */
+export function daysAgo(n: number) {
+  const d = new Date(`${madridDay()}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
 function computeCurrentStreaks(dumps: Array<{ user_id: string; day: string }>, today: string) {
   const yesterdayDate = new Date(`${today}T12:00:00Z`);
   yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
@@ -87,10 +94,7 @@ export function networkQuery() {
         supabase.from("poll_votes").select("*"),
         supabase.from("post_owners").select("*"),
         supabase.from("user_roles").select("*"),
-        supabase
-          .from("dumps")
-          .select("user_id,day")
-          .gte("day", `${madridDay().slice(0, 7)}-01`),
+        supabase.from("dumps").select("user_id,day").gte("day", daysAgo(45)),
       ]);
       for (const r of results) if (r.error) throw new Error(r.error.message);
       const today = madridDay();
@@ -109,6 +113,7 @@ export function networkQuery() {
         votes: results[10].data ?? [],
         owners: results[11].data ?? [],
         roles: results[12].data ?? [],
+        dumpDays: (results[13].data ?? []) as Array<{ user_id: string; day: string }>,
         streaks: computeCurrentStreaks(
           (results[13].data ?? []) as Array<{ user_id: string; day: string }>,
           today,
