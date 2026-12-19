@@ -16,7 +16,7 @@ REVOKE ALL ON public.drop_views FROM anon, authenticated;
 GRANT SELECT, INSERT ON public.drop_views TO authenticated;
 GRANT ALL ON public.drop_views TO service_role;
 
--- Elecciones de mascota del círculo (cierran el 25-dic-2026 a medianoche)
+-- Elecciones de mascota del círculo (cierran el 22-dic-2026 a las 23:59)
 CREATE TABLE IF NOT EXISTS public.mascot_names (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL CHECK (char_length(btrim(name)) BETWEEN 2 AND 24),
@@ -38,7 +38,10 @@ CREATE POLICY mascot_names_read ON public.mascot_names FOR SELECT TO authenticat
   USING ((select public.is_network_member()));
 DROP POLICY IF EXISTS mascot_taps_read ON public.mascot_taps;
 CREATE POLICY mascot_taps_read ON public.mascot_taps FOR SELECT TO authenticated
-  USING ((select public.is_network_member()));
+  USING ((select public.is_network_member()) AND (
+    user_id = (select auth.uid())
+    OR now() < timestamptz '2026-12-22 00:00:00+01'
+    OR now() >= timestamptz '2026-12-23 00:00:00+01'));
 REVOKE ALL ON public.mascot_names, public.mascot_taps FROM anon, authenticated;
 GRANT SELECT ON public.mascot_names, public.mascot_taps TO authenticated;
 GRANT ALL ON public.mascot_names, public.mascot_taps TO service_role;
@@ -48,7 +51,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE v_id uuid;
 BEGIN
   IF NOT public.is_network_member() THEN RAISE EXCEPTION 'No autorizado'; END IF;
-  IF now() >= timestamptz '2026-12-26 00:00:00+01' THEN RAISE EXCEPTION 'Las elecciones ya cerraron'; END IF;
+  IF now() >= timestamptz '2026-12-23 00:00:00+01' THEN RAISE EXCEPTION 'Las elecciones ya cerraron'; END IF;
   IF (SELECT count(*) FROM public.mascot_names WHERE proposed_by = auth.uid()) >= 3 THEN
     RAISE EXCEPTION 'Ya propusiste tus 3 nombres';
   END IF;
@@ -65,7 +68,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE result integer;
 BEGIN
   IF NOT public.is_network_member() THEN RAISE EXCEPTION 'No autorizado'; END IF;
-  IF now() >= timestamptz '2026-12-26 00:00:00+01' THEN RAISE EXCEPTION 'Las elecciones ya cerraron'; END IF;
+  IF now() >= timestamptz '2026-12-23 00:00:00+01' THEN RAISE EXCEPTION 'Las elecciones ya cerraron'; END IF;
   INSERT INTO public.mascot_taps(name_id, user_id, total)
   VALUES (p_name_id, auth.uid(), least(greatest(n, 0), 50))
   ON CONFLICT (name_id, user_id) DO UPDATE

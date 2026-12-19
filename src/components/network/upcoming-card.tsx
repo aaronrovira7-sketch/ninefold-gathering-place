@@ -22,7 +22,7 @@ export function UpcomingCard({ compact = false }: { compact?: boolean }) {
           <PawPrint size={15} aria-hidden="true" />
           <span>
             Elecciones: nombre de la mascota
-            <small> · cierran el 25</small>
+            <small> · cierran el 22</small>
           </span>
         </Link>
         <Link to="/tienda" className="upcoming-chip">

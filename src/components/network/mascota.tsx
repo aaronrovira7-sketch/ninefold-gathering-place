@@ -3,7 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PawPrint, Crown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { haptic } from "@/lib/motion";
-import { MASCOT_CLOSES_AT, MAX_PROPOSALS, mascotClosed, mascotLeft } from "@/lib/mascot";
+import {
+  MASCOT_CLOSES_AT,
+  MAX_PROPOSALS,
+  mascotClosed,
+  mascotHidden,
+  mascotLeft,
+} from "@/lib/mascot";
 import { Avatar, useNetwork } from "./shell";
 
 type Pending = Record<string, number>;
@@ -22,6 +28,7 @@ export function MascotaPage() {
   const [mine, setMine] = useState<Pending>({}); // toques aún no reflejados en la base de datos
   const storeKey = `helvetica-mascot-pending:${n.user.id}`;
   const closed = mascotClosed(now);
+  const hidden = mascotHidden(now);
 
   const names = useQuery({
     queryKey: ["mascot-names"],
@@ -132,7 +139,9 @@ export function MascotaPage() {
       return { ...r, total, mineTotal, by: n.profiles.find((p) => p.id === r.proposed_by) };
     })
     .sort((a, b) => b.total - a.total);
-  const top = rows[0]?.total ?? 0;
+  // El día 22 no se ve quién va ganando: orden fijo por antigüedad y sin totales
+  if (hidden) rows.sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const top = hidden ? 0 : (rows[0]?.total ?? 0);
   const myProposals = rows.filter((r) => r.proposed_by === n.user.id).length;
   const left = mascotLeft(now);
 
@@ -145,7 +154,7 @@ export function MascotaPage() {
           <small>
             {closed
               ? "El nombre ganador ya está elegido."
-              : `Cierran el 25 de diciembre · ${left.d}d ${String(left.h).padStart(2, "0")}:${String(left.m).padStart(2, "0")}:${String(left.s).padStart(2, "0")}`}
+              : `Cierran el 22 de diciembre a las 23:59 · ${left.d}d ${String(left.h).padStart(2, "0")}:${String(left.m).padStart(2, "0")}:${String(left.s).padStart(2, "0")}`}
           </small>
         </div>
       </section>
@@ -185,11 +194,13 @@ export function MascotaPage() {
       <p className="mascota-hint">
         {closed
           ? ""
-          : "Pulsa el nombre las veces que quieras: cada tap suma y nunca se pierde. Gana el que más taps junte."}
+          : hidden
+            ? "ÚLTIMO DÍA · el ranking está oculto hasta que cierren las elecciones. Sigue tapeando a ciegas."
+            : "Pulsa el nombre las veces que quieras: cada tap suma y nunca se pierde. Gana el que más taps junte."}
       </p>
       <ul className="mascota-list">
         {rows.map((r, i) => (
-          <li key={r.id} data-lead={i === 0 && top > 0 ? true : undefined}>
+          <li key={r.id} data-lead={!hidden && i === 0 && top > 0 ? true : undefined}>
             <button
               type="button"
               className="mascota-tap"
@@ -206,7 +217,7 @@ export function MascotaPage() {
                   {r.mineTotal}
                 </small>
               </span>
-              <span className="mascota-total">{r.total}</span>
+              <span className="mascota-total">{hidden ? "???" : r.total}</span>
               <span
                 className="mascota-bar"
                 style={{ width: `${top ? (r.total / top) * 100 : 0}%` }}
