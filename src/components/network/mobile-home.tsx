@@ -27,6 +27,7 @@ import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { PostCard, PrivateImage } from "./wall";
 import { CircleMission } from "./circle-mission";
+import { PetHero } from "./pet";
 import { HomeChips } from "./home-chips";
 import { useStoreUnlocks } from "@/lib/store-uses";
 const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));
@@ -795,6 +796,7 @@ export function MobileHome() {
   return (
     <div className="mobile-home">
       <MobileStories today={today} />
+      <PetHero />
       <CircleMission />
       <HomeChips />
       {latest ? (

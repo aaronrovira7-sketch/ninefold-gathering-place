@@ -2,6 +2,7 @@
 export const DECAY_PER_HOUR = 100 / 36;
 export const FEED_WAIT_MS = 6 * 3_600_000;
 export const PLAY_WAIT_MS = 3_600_000;
+export const WARM_WAIT_MS = 3 * 3_600_000;
 
 export type PetRow = {
   energy: number;
@@ -66,3 +67,7 @@ export function ago(iso: string, now = Date.now()) {
   const h = Math.floor(m / 60);
   return h < 24 ? `hace ${h} h` : `hace ${Math.floor(h / 24)} d`;
 }
+
+/** Cuánto falta para eclosionar (el huevo se abre tras 24 h vivo): 0-100. */
+export const hatchPercent = (aliveHours: number) =>
+  Math.min(100, Math.round((aliveHours / 24) * 100));

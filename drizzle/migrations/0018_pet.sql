@@ -10,7 +10,7 @@ INSERT INTO public.pet (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 CREATE TABLE IF NOT EXISTS public.pet_care (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL DEFAULT auth.uid() REFERENCES public.profiles(id) ON DELETE CASCADE,
-  kind text NOT NULL CHECK (kind IN ('feed','play')),
+  kind text NOT NULL CHECK (kind IN ('feed','play','warm')),
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS pet_care_user_idx ON public.pet_care (user_id, kind, created_at DESC);
@@ -29,10 +29,10 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE p public.pet%ROWTYPE; e numeric; gain numeric; wait interval; fainted_at timestamptz;
 BEGIN
   IF NOT public.is_network_member() THEN RAISE EXCEPTION 'No autorizado'; END IF;
-  IF p_kind NOT IN ('feed','play') THEN RAISE EXCEPTION 'Acción desconocida'; END IF;
+  IF p_kind NOT IN ('feed','play','warm') THEN RAISE EXCEPTION 'Acción desconocida'; END IF;
   SELECT * INTO p FROM public.pet WHERE id = 1 FOR UPDATE;
-  gain := CASE p_kind WHEN 'feed' THEN 20 ELSE 6 END;
-  wait := CASE p_kind WHEN 'feed' THEN interval '6 hours' ELSE interval '1 hour' END;
+  gain := CASE p_kind WHEN 'feed' THEN 20 WHEN 'warm' THEN 10 ELSE 6 END;
+  wait := CASE p_kind WHEN 'feed' THEN interval '6 hours' WHEN 'warm' THEN interval '3 hours' ELSE interval '1 hour' END;
   IF EXISTS (SELECT 1 FROM public.pet_care WHERE user_id = auth.uid() AND kind = p_kind AND created_at > now() - wait) THEN
     RAISE EXCEPTION 'Aún no puedes repetir eso, espera un rato';
   END IF;
