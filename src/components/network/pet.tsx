@@ -99,7 +99,7 @@ export function Creature({
     fainted: "#8a8f98",
   };
   const aura: Record<Mood, string> = {
-    radiant: "#5ee6ff",
+    radiant: "#f0c27a",
     happy: "#7dffb0",
     hungry: "#6aa8ff",
     sick: "#b48cff",
@@ -163,7 +163,7 @@ export function Creature({
         <circle cx="38" cy="134" r="1.8" />
       </g>
       <ellipse cx="100" cy="196" rx="58" ry="10" fill="rgb(0 0 0 / 0.3)" />
-      <g stroke="#5b6b8c" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.9">
+      <g stroke="#a8704f" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.9">
         <path d="M44 182c20 16 92 16 112 0M40 172c22 14 98 14 120 0M52 190c18 8 78 8 96 0" />
         <path d="M60 176c-10-6-14-14-8-18M140 176c10-6 14-14 8-18" />
       </g>
