@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { madridDay } from "./dump";
 
 /** YYYY-MM-DD de hace `n` días (hora de Madrid). */
-export function daysAgo(n: number) {
-  const d = new Date(`${madridDay()}T12:00:00Z`);
+export function daysAgo(n: number, from = madridDay()) {
+  const d = new Date(`${from}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() - n);
   return d.toISOString().slice(0, 10);
 }

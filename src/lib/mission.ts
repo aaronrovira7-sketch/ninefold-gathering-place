@@ -17,7 +17,7 @@ export function circleStreak(dumps: DumpDay[], members: number, today = madridDa
   const ok = (day: string) => (byDay.get(day)?.size ?? 0) >= need;
   let count = 0;
   let back = ok(today) ? 0 : 1;
-  while (back <= 44 && ok(daysAgo(back))) {
+  while (back <= 44 && ok(daysAgo(back, today))) {
     count += 1;
     back += 1;
   }
