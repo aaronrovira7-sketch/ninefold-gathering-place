@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
+  ChevronLeft,
   Crown,
   Drumstick,
   Flame,
@@ -415,6 +417,9 @@ export function PetCard() {
   return (
     <section className="pet-screen" data-mood={mood} data-stage={stage}>
       <div className="pet-top-row">
+        <Link to="/home" className="pet-back" aria-label="Volver al inicio">
+          <ChevronLeft size={22} />
+        </Link>
         <span className="pet-title">
           <PawPrint size={16} aria-hidden="true" /> MASCOTA
         </span>
@@ -544,4 +549,26 @@ export function PetHero() {
       </div>
     </Link>
   );
+}
+
+/** Página completa: en móvil ocupa toda la pantalla (por encima de la cabecera, debajo del dock). */
+export function PetPage({ children }: { children?: React.ReactNode }) {
+  const [mobile, setMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
+  );
+  const [host, setHost] = useState<Element | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const on = () => setMobile(mq.matches);
+    mq.addEventListener("change", on);
+    setHost(document.querySelector(".network-app"));
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const body = (
+    <div className="pet-full">
+      <PetCard />
+      {children}
+    </div>
+  );
+  return mobile && host ? createPortal(body, host) : body;
 }
