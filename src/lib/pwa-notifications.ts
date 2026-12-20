@@ -46,8 +46,8 @@ export async function showPwaNotification({
   if (!canUsePwaNotifications() || Notification.permission !== "granted") return false;
   const options: NotificationOptions = {
     body,
-    icon: "/app-icon-192.png",
-    badge: "/app-icon-192.png",
+    icon: "/app-icon-v2-192.png",
+    badge: "/app-icon-v2-192.png",
     tag: tag ?? `helvetica-${Date.now()}`,
     data: { url },
   };

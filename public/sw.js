@@ -1,4 +1,4 @@
-const CACHE = "helvetica-offline-v2";
+const CACHE = "helvetica-offline-v3";
 const ASSETS = "helvetica-assets-v1";
 const OFFLINE = "/offline.html";
 
