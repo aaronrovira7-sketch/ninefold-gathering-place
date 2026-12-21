@@ -84,8 +84,6 @@ export function HalftoneHome() {
             </div>
           </dl>
           <Link to="/settings">Editar perfil</Link>
-          <PetHero />
-          <CircleMission />
           <UpcomingCard />
         </aside>
         <div className="social-feed">
@@ -108,6 +106,8 @@ export function HalftoneHome() {
         </div>
         <aside className="social-rail" aria-label="En el círculo">
           <VacationCountdown name={me?.username ?? "tú"} />
+          <PetHero />
+          <CircleMission />
           <DumpPreview />
           <ApuntesPreview />
         </aside>

@@ -11224,3 +11224,15 @@ input[type="checkbox"] {
 .dump-podium-grid { grid-auto-flow: row; }
 .dump-friend-card { overflow: visible; }
 @media (min-width: 900px) { .dump-podium-grid { grid-template-rows: repeat(3, auto); grid-auto-flow: column; } }
+@media (min-width: 1101px) {
+  .social-profile { max-height: none; overflow: hidden; }
+  .social-rail .pet-hero { flex-direction: row; text-align: left; }
+  .social-rail .mission .avatar { width: 34px; height: 34px; margin: 0; border: 0; outline: 0; }
+  .social-rail .mission-people { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .social-rail .mission-people > span { width: 34px; height: 34px; }
+  .social-stories, .stories-row, .social-stories ul { scrollbar-width: none; }
+  .social-stories::-webkit-scrollbar, .stories-row::-webkit-scrollbar { display: none; }
+  .social-stories { overflow-x: auto; }
+}
+.social-stories { scrollbar-width: none; -ms-overflow-style: none; }
+.social-stories::-webkit-scrollbar { display: none; }
