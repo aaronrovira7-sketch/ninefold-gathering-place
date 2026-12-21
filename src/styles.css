@@ -11177,3 +11177,50 @@ input[type="checkbox"] {
   --primary: oklch(0.82 0.1 82);
   --primary-foreground: oklch(0.2 0.05 20);
 }
+
+/* ===== Escritorio: pulido ===== */
+@media (min-width: 1101px) {
+  .social-profile > .avatar { position: relative; z-index: 2; }
+  .social-profile-cover { position: relative; z-index: 0; flex: none; }
+  .social-profile > .pet-hero,
+  .social-profile > .mission,
+  .social-profile > .upcoming-card,
+  .social-profile > section,
+  .social-profile > article {
+    justify-self: stretch;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    text-align: left;
+  }
+  .social-profile > .pet-hero { flex-direction: column; text-align: center; gap: 8px; }
+  .social-profile > .pet-hero .pet-hero-art { width: 120px; }
+  .social-profile > .pet-hero .pet-hero-info { justify-items: center; }
+  .social-profile > .pet-hero .pet-meter { width: 100%; }
+  .social-profile .mission { margin-top: 10px; }
+  .social-profile .mission-top { flex-wrap: wrap; }
+  .social-profile .mission-text { flex: 1 1 100px; }
+  .social-profile .mission-text h2 { font-size: 13px; }
+  .social-profile .mission-people { justify-content: flex-start; }
+  .social-profile > a.pet-hero { color: #fbeee6; font-size: inherit; }
+  .social-profile .pet-hero * { font-size: revert-layer; }
+  .main-container, .social-home { padding-bottom: 130px; }
+  .social-profile {
+    max-height: calc(100dvh - 240px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .social-profile::-webkit-scrollbar { display: none; }
+}
+@media (min-width: 1101px) {
+  .social-profile .pet-hero .pet-vital { width: 100%; min-width: 120px; justify-self: stretch; }
+}
+.tienda-sign { justify-self: start; width: fit-content; max-width: 100%; animation: none; transform: none; margin-bottom: 14px; }
+@media (min-width: 1101px) {
+  .tienda, .tienda-page, .main-container > section { min-width: 0; }
+}
+.dump-friend-avatar-wrap { position: relative; display: inline-flex; }
+.dump-friend-streak-badge { position: absolute; top: -8px; right: -14px; z-index: 2; display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 800; line-height: 1.2; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 0 0 2px var(--card); }
+.dump-podium-grid { grid-auto-flow: row; }
+.dump-friend-card { overflow: visible; }
+@media (min-width: 900px) { .dump-podium-grid { grid-template-rows: repeat(3, auto); grid-auto-flow: column; } }
