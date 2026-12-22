@@ -328,7 +328,6 @@ export function PetCard() {
           </ol>
         </div>
       )}
-}
     </section>
   );
 }
