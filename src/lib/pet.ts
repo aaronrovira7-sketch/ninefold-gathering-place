@@ -1,7 +1,7 @@
 /** La energía de la mascota baja 100 puntos cada 36 h y se recupera entre todos. */
 export const DECAY_PER_HOUR = 100 / 36;
-export const FEED_WAIT_MS = 6 * 3_600_000;
-export const PLAY_WAIT_MS = 3_600_000;
+export const FEED_WAIT_MS = 4 * 3_600_000;
+export const PLAY_WAIT_MS = 2 * 3_600_000;
 export const WARM_WAIT_MS = 3 * 3_600_000;
 export const WASH_WAIT_MS = 3 * 3_600_000;
 export const TRAIN_WAIT_MS = 8 * 3_600_000;
@@ -19,6 +19,7 @@ export type PetRow = {
   health: number;
   xp: number;
   level: number;
+  coins: number;
 };
 
 export function energyNow(p: PetRow, now = Date.now()) {
@@ -26,7 +27,7 @@ export function energyNow(p: PetRow, now = Date.now()) {
   return Math.max(0, Math.min(100, Number(p.energy) - hours * DECAY_PER_HOUR));
 }
 
-export type PetStats = { hunger: number; happiness: number; cleanliness: number; health: number; xp: number; level: number };
+export type PetStats = { hunger: number; happiness: number; cleanliness: number; health: number; xp: number; level: number; coins: number };
 
 export function petStatsNow(p: PetRow, now = Date.now()): PetStats {
   const hours = Math.max(0, (now - new Date(p.updated_at).getTime()) / 3_600_000);
@@ -34,7 +35,7 @@ export function petStatsNow(p: PetRow, now = Date.now()): PetStats {
   const happiness = Math.max(0, Number(p.happiness) - hours * 1.25);
   const cleanliness = Math.max(0, Number(p.cleanliness) - hours * 1.1);
   const health = Math.max(0, Math.min(100, Number(p.health) + (Math.min(hunger, happiness, cleanliness) < 20 ? -hours * 1.5 : Math.min(hunger, happiness, cleanliness) > 65 ? hours * 0.35 : 0)));
-  return { hunger, happiness, cleanliness, health, xp: Number(p.xp), level: Number(p.level) };
+  return { hunger, happiness, cleanliness, health, xp: Number(p.xp), level: Number(p.level), coins: Number(p.coins) };
 }
 
 export type Mood = "radiant" | "happy" | "hungry" | "sick" | "fainted";
