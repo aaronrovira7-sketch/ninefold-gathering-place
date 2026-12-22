@@ -14,7 +14,7 @@ type Stage = "circle" | "sweep" | "all" | "share" | "done";
 export function WrappedGate() {
   const n = useNetwork();
   const qc = useQueryClient();
-  const doneKey = `helvetica-wrapped-dic26:${n.user.id}`;
+  const doneKey = `helvetica-wrapped-dic26-v2:${n.user.id}`;
   const favKey = `${doneKey}:fav`;
   const today = madridDay();
   const active = today >= WRAPPED_FROM;

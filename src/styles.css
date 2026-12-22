@@ -11290,3 +11290,8 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
 @keyframes wrapped-sweep { to { left: 120%; } }
 @keyframes wrapped-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 767px) { .wrapped-mosaic { grid-template-columns: repeat(4, 1fr); } }
+.wrapped-all { grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; height: 100dvh; box-sizing: border-box; }
+.wrapped-mosaic { min-height: 0; max-height: 100%; -webkit-overflow-scrolling: touch; }
+.wrapped-all footer { padding-bottom: env(safe-area-inset-bottom, 0); position: relative; z-index: 2; }
+.wrapped-all footer .primary-button { min-width: 220px; }
+.wrapped-share-screen { height: 100%; min-height: 0; }
