@@ -204,7 +204,7 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
 
         const { error: uploadError } = await bucket.upload(file.path, optimized, {
           contentType: "image/webp",
-          cacheControl: "31536000",
+          cacheControl: "3600",
           upsert: true,
         });
         if (uploadError) {
