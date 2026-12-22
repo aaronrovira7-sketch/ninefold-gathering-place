@@ -814,6 +814,24 @@ export function MobileHome() {
         </Link>
       </header>
 
+      <section className="aurora-launch" aria-label="HELVETICA en movimiento">
+        <div className="aurora-launch-copy">
+          <span className="aurora-kicker">UN LUGAR PARA ESTAR</span>
+          <strong>NO TE LO<br /><em>PIERDAS.</em></strong>
+          <span className="aurora-launch-foot">TU CÍRCULO ESTÁ AQUÍ <ArrowRight size={14} /></span>
+        </div>
+        <div className="aurora-orbit" aria-hidden="true">
+          <span className="aurora-orbit-ring aurora-orbit-ring-one" />
+          <span className="aurora-orbit-ring aurora-orbit-ring-two" />
+          <span className="aurora-orbit-core">H.</span>
+          <i className="aurora-orbit-dot aurora-orbit-dot-one" />
+          <i className="aurora-orbit-dot aurora-orbit-dot-two" />
+        </div>
+        <div className="aurora-marquee" aria-hidden="true">
+          <div><span>HELVETICA ✳ TU GENTE ✳ TUS MOMENTOS ✳ SIN FILTROS ✳ </span><span>HELVETICA ✳ TU GENTE ✳ TUS MOMENTOS ✳ SIN FILTROS ✳ </span></div>
+        </div>
+      </section>
+
       <section className="aurora-stories" aria-label="Historias del círculo">
         <div className="aurora-section-heading">
           <h2>Momentos</h2>
@@ -846,7 +864,7 @@ export function MobileHome() {
         {posts.length > 0 ? (
           <div className="aurora-post-list">
             {posts.map((post, index) => (
-              <div className="aurora-post-item" key={post.id} data-post-number={index + 1}>
+              <div className="aurora-post-item" key={post.id} data-post-number={index + 1} style={{ "--post-index": index } as React.CSSProperties}>
                 <FeedPost post={post} />
               </div>
             ))}
