@@ -45,6 +45,7 @@ export function PrivateImage({
   eager?: boolean;
   backdrop?: boolean;
 }) {
+  const qc = useQueryClient();
   const { data: url = "" } = useQuery({
     queryKey: ["signed-private-image", path],
     queryFn: async () => {
@@ -54,9 +55,10 @@ export function PrivateImage({
       if (error) throw error;
       return data.signedUrl;
     },
-    staleTime: 50 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    refetchOnWindowFocus: false,
+    staleTime: 35 * 60 * 1000,
+    gcTime: 45 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    retry: 2,
   });
   return url ? (
     <img
@@ -67,6 +69,7 @@ export function PrivateImage({
       decoding="async"
       {...(eager ? {} : { width: 700, height: 450 })}
       loading={eager ? "eager" : "lazy"}
+      onError={() => void qc.invalidateQueries({ queryKey: ["signed-private-image", path] })}
     />
   ) : null;
 }
