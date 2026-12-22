@@ -92,18 +92,18 @@ export function Creature({
   progress?: number;
 }) {
   const fill: Record<Mood, string> = {
-    radiant: "#ffd166",
-    happy: "#9be37a",
-    hungry: "#7dd3fc",
-    sick: "#b9b3d4",
-    fainted: "#8a8f98",
+    radiant: "#f4f4f4",
+    happy: "#d8d8d8",
+    hungry: "#a7a7a7",
+    sick: "#777777",
+    fainted: "#444444",
   };
   const aura: Record<Mood, string> = {
-    radiant: "#f0c27a",
-    happy: "#7dffb0",
-    hungry: "#6aa8ff",
-    sick: "#b48cff",
-    fainted: "#6b7280",
+    radiant: "#ffffff",
+    happy: "#d7d7d7",
+    hungry: "#a5a5a5",
+    sick: "#777777",
+    fainted: "#555555",
   };
   const body = fill[mood];
   const egg = stage === "egg";
@@ -163,7 +163,7 @@ export function Creature({
         <circle cx="38" cy="134" r="1.8" />
       </g>
       <ellipse cx="100" cy="196" rx="58" ry="10" fill="rgb(0 0 0 / 0.3)" />
-      <g stroke="#a8704f" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.9">
+      <g stroke="#777777" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.9">
         <path d="M44 182c20 16 92 16 112 0M40 172c22 14 98 14 120 0M52 190c18 8 78 8 96 0" />
         <path d="M60 176c-10-6-14-14-8-18M140 176c10-6 14-14 8-18" />
       </g>
@@ -313,6 +313,8 @@ export function Creature({
   );
 }
 
+function daysLabel(hours: number) { const days = Math.floor(hours / 24); return `${days}D ${Math.floor(hours % 24)}H`; }
+
 /** Datos derivados de la mascota para PetCard y PetHero. */
 function usePetView() {
   const n = useNetwork();
@@ -447,13 +449,19 @@ export function PetCard() {
           </span>
         )}
       </div>
-      <div className="pet-stage">
-        <Creature mood={mood} stage={stage} progress={hatch} />
-        {(mood === "hungry" || mood === "sick") && <span className="pet-bubble">🍖</span>}
+      <div className="pet-console">
+        <div className="pet-console-label"><span>H. PET SYSTEM</span><span>NO. 001 · LIVE</span></div>
+        <div className="pet-stage" onClick={() => haptic(8)}>
+          <span className="pet-room-sign">{stage === "egg" ? "INCUBADORA" : "MI PEQUEÑO MUNDO"}</span>
+          <Creature mood={mood} stage={stage} progress={hatch} />
+          {(mood === "hungry" || mood === "sick") && <span className="pet-bubble">♡</span>}
+          <span className="pet-room-floor" aria-hidden="true" />
+        </div>
+        <div className="pet-console-footer"><span>ESTADO: {MOOD_TEXT[mood].toUpperCase()}</span><span>{daysLabel(aliveHours)}</span></div>
       </div>
-      <div className="pet-vital" aria-label={`Vitalidad ${Math.round(energy)}%`}>
-        <i style={{ width: `${energy}%` }} />
-        <span>{Math.round(energy)}% VITALIDAD</span>
+      <div className="pet-status-grid">
+        <div className="pet-status-item"><span>♡</span><small>VITALIDAD</small><b>{Math.round(energy)}%</b><div className="pet-status-track"><i style={{ width: `${energy}%` }} /></div></div>
+        <div className="pet-status-item"><span>◷</span><small>EDAD</small><b>{days} {days === 1 ? "DÍA" : "DÍAS"}</b><div className="pet-status-track"><i style={{ width: `${Math.min(100, (aliveHours / 480) * 100)}%` }} /></div></div>
       </div>
       <p className="pet-hint">
         {stage === "egg"
@@ -462,6 +470,7 @@ export function PetCard() {
             ? `Récord de vida: ${Math.floor(Number(pet.best_hours) / 24)} días`
             : "Que no baje de 0, es cosa de todos"}
       </p>
+      <div className="pet-actions-heading"><span>QUÉ HACEMOS HOY</span><small>ELIGE UNA ACCIÓN</small></div>
       <div className="pet-grid">
         {btn("feed", "COMER", "Nutrición +20", Drumstick, "green")}
         {btn("play", "JUGAR", "Diversión +6", Gamepad2, "blue")}
@@ -477,6 +486,7 @@ export function PetCard() {
         </Link>
       </div>
       {msg && <p className="pet-msg">{msg}</p>}
+      <div className="pet-care-log"><span className="pet-care-dot" /><span><b>DIARIO DE CUIDADOS</b><small>{last ? `Última visita: ${lastBy?.display_name || lastBy?.username || "alguien"} · ${ago(last.created_at, now)}` : "Todavía no ha recibido cuidados"}</small></span></div>
       <div className="pet-pair">
         <div className="pet-mini">
           <Heart size={16} aria-hidden="true" />
