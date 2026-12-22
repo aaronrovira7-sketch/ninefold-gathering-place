@@ -16,7 +16,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
 import { notifyMember } from "@/lib/pwa-notifications";
 import { compressImage } from "@/lib/image-compress";
-import { WrappedCard } from "./wrapped";
 import { useNetwork, SectionTitle, Avatar, DumpChatsSwitch } from "./shell";
 function Photo({ path, onClick }: { path: string; onClick?: (url: string) => void }) {
   const qc = useQueryClient();
@@ -215,7 +214,6 @@ export function DumpPage() {
   return (
     <>
       <DumpChatsSwitch />
-      <WrappedCard />
       <SectionTitle title="DUMP." description="Tu día, sin filtro. Una fotografía. Un círculo." />
       <section className="dump-friends-section" aria-label="Rachas con amigos">
         <div className="dump-friends-header">
