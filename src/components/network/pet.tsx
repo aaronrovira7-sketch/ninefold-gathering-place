@@ -168,11 +168,11 @@ function usePetView() {
   }, []);
   const pet = q.data?.pet;
   const energy = pet ? energyNow(pet, now) : 0;
-  const mood = moodOf(energy);
+  const stats = pet ? petStatsNow(pet, now) : { hunger: 0, happiness: 0, cleanliness: 0, health: 0, xp: 0, level: 1, coins: 0 };
+  const mood = moodOf(energy, stats);
   const aliveHours =
     pet && mood !== "fainted" ? (now - new Date(pet.alive_since).getTime()) / 3_600_000 : 0;
   const stage = stageOf(aliveHours);
-  const stats = pet ? petStatsNow(pet, now) : { hunger: 0, happiness: 0, cleanliness: 0, health: 0, xp: 0, level: 1 };
   const name = winner.data ?? (mascotClosed(now) ? "Mascota" : "Sin nombre");
   return { n, q, pet, now, energy, mood, aliveHours, stage, name, stats };
 }
