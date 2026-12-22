@@ -19,8 +19,6 @@ import {
   X,
   Lock,
   ArrowRight,
-  Snowflake,
-  TreePine,
   MoreHorizontal,
   BookOpen,
   Flame,
@@ -43,10 +41,6 @@ import {
   showPwaNotification,
 } from "@/lib/pwa-notifications";
 import type { Profile } from "@/lib/network";
-function isChristmasSeason(date = new Date()) {
-  return date.getMonth() === 11 || (date.getMonth() === 0 && date.getDate() <= 6);
-}
-
 export const navItems = [
   { to: "/home", label: "INICIO", icon: Home },
   { to: "/wall", label: "EL MURO", icon: Rows3 },
@@ -174,16 +168,6 @@ export function Avatar({
     </span>
   );
 }
-const SNOWFLAKES = Array.from({ length: 14 }, (_, i) => ({
-  id: i,
-  x: `${((i * 41) % 96) + 2}%`,
-  size: `${3 + (i % 4) * 1.3}px`,
-  dur: `${8 + (i % 6) * 1.8}s`,
-  delay: `${-((i * 1.4) % 9)}s`,
-  drift: `${(i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 10)}px`,
-  opacity: 0.42 + (i % 4) * 0.14,
-}));
-
 export function Shell({ children, title }: { children: ReactNode; title: string }) {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
@@ -223,40 +207,15 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     preferences && typeof preferences === "object" && !Array.isArray(preferences)
       ? preferences
       : {};
-  const navidad =
-    typeof prefRecord["navidad"] === "boolean" ? prefRecord["navidad"] : isChristmasSeason();
-  async function toggleNavidad() {
-    const nextNavidad = !navidad;
-    qc.setQueryData(["network"], (prev: typeof n | undefined) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        profiles: prev.profiles.map((p) =>
-          p.id === n.user.id ? { ...p, preferences: { ...prefRecord, navidad: nextNavidad } } : p,
-        ),
-      };
-    });
-    await supabase
-      .from("profiles")
-      .update({ preferences: { ...prefRecord, navidad: nextNavidad } })
-      .eq("id", n.user.id);
-  }
   const showPresence = Boolean(
     preferences &&
     typeof preferences === "object" &&
     !Array.isArray(preferences) &&
     preferences["presence"] !== false,
   );
-  const themeMode = (prefRecord["theme"] === "light" ? 0 : 1) + (navidad ? 2 : 0);
-  const THEME_MODES = [
-    { name: "Claro", theme: "light", navidad: false, Icon: Sun },
-    { name: "Oscuro", theme: "dark", navidad: false, Icon: MoonStar },
-    { name: "Navideño claro", theme: "light", navidad: true, Icon: TreePine },
-    { name: "Navideño oscuro", theme: "dark", navidad: true, Icon: Snowflake },
-  ] as const;
-  async function cycleTheme() {
-    const next = THEME_MODES[(themeMode + 1) % THEME_MODES.length]!;
-    const nextPrefs = { ...prefRecord, theme: next.theme, navidad: next.navidad };
+  async function toggleTheme() {
+    const nextTheme = prefRecord["theme"] === "light" ? "dark" : "light";
+    const nextPrefs = { ...prefRecord, theme: nextTheme };
     qc.setQueryData(["network"], (prev: typeof n | undefined) =>
       prev
         ? {
@@ -461,32 +420,12 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   }
   return (
     <div
-      className={`network-app halftone-theme ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "light" ? "halftone-light" : "halftone-dark"} ${preferences && typeof preferences === "object" && !Array.isArray(preferences) && preferences["theme"] === "contrast" ? "contrast-theme" : ""} ${navidad ? "navidad-theme" : ""}`}
+      className={`network-app halftone-theme ${prefRecord["theme"] === "light" ? "halftone-light" : "halftone-dark"}`}
     >
       <InAppToasts />
       <IconPopup />
       <WrappedGate />
       <UpdatePopup userId={n.user.id} name={me?.display_name || me?.username || "Hola"} />
-      {navidad && (
-        <div className="navidad-snow" aria-hidden="true">
-          {SNOWFLAKES.map((flake) => (
-            <span
-              key={flake.id}
-              className="snowflake"
-              style={
-                {
-                  "--x": flake.x,
-                  "--size": flake.size,
-                  "--dur": flake.dur,
-                  "--delay": flake.delay,
-                  "--drift": flake.drift,
-                  "--opacity": flake.opacity,
-                } as React.CSSProperties
-              }
-            />
-          ))}
-        </div>
-      )}
       <nav className="mobile-tabs" aria-label="Navegación móvil" ref={dockRef}>
         {navItems
           .filter(({ to }) => ["/home", "/wall", "/chats", "/dump"].includes(to))
@@ -623,35 +562,9 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           </div>
           <div className="topbar-right">
             <button
-              className="icon-button navidad-toggle"
-              aria-label={navidad ? "Quitar modo navideño" : "Activar modo navideño"}
-              aria-pressed={navidad}
-              title={navidad ? "Quitar modo navideño" : "Modo navideño"}
-              onClick={toggleNavidad}
-            >
-              <Snowflake size={18} />
-            </button>
-            <button
-              className="icon-button"
+              className="icon-button desktop-theme-toggle"
               aria-label="Cambiar modo claro y oscuro"
-              onClick={async () => {
-                const nextTheme = prefRecord["theme"] === "light" ? "dark" : "light";
-                qc.setQueryData(["network"], (prev: typeof n | undefined) => {
-                  if (!prev) return prev;
-                  return {
-                    ...prev,
-                    profiles: prev.profiles.map((p) =>
-                      p.id === n.user.id
-                        ? { ...p, preferences: { ...prefRecord, theme: nextTheme } }
-                        : p,
-                    ),
-                  };
-                });
-                await supabase
-                  .from("profiles")
-                  .update({ preferences: { ...prefRecord, theme: nextTheme } })
-                  .eq("id", n.user.id);
-              }}
+              onClick={toggleTheme}
             >
               {preferences &&
               typeof preferences === "object" &&
@@ -674,14 +587,11 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
             </button>
             <button
               className="icon-button mobile-theme-cycle"
-              aria-label={`Tema: ${THEME_MODES[themeMode]!.name}. Pulsa para cambiar`}
-              title={THEME_MODES[themeMode]!.name}
-              onClick={cycleTheme}
+              aria-label="Cambiar modo claro y oscuro"
+              title={prefRecord["theme"] === "light" ? "Cambiar a oscuro" : "Cambiar a claro"}
+              onClick={toggleTheme}
             >
-              {(() => {
-                const ThemeIcon = THEME_MODES[themeMode]!.Icon;
-                return <ThemeIcon size={18} />;
-              })()}
+              {prefRecord["theme"] === "light" ? <MoonStar size={18} /> : <Sun size={18} />}
             </button>
             <Link to="/notifications" className="icon-button bell-link" aria-label="Notificaciones">
               <Bell size={18} />
