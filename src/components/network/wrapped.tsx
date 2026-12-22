@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Check, Download } from "lucide-react";
+import { ArrowRight, Camera, Check, Download, Images, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
 import { compressImage } from "@/lib/image-compress";
@@ -290,42 +290,74 @@ export function WrappedGate() {
       {hasToday && stage === "sweep" && <div className="wrapped-sweep" />}
 
       {hasToday && (view === "all" || view === "share") && (
-        <div className="wrapped-all">
+        <div className={`wrapped-all ${view === "share" ? "is-sharing" : "is-gallery"}`}>
           {view === "all" && (
-            <>
-              <header>
-                <span className="wrapped-kicker">TU ARCHIVO DEL MES</span>
-                <h1>Los momentos se quedan.</h1>
-                <p>Recorre diciembre y elige la imagen que mejor lo representa.</p>
+            <section className="recap-mobile-layout" aria-label="Tu resumen de diciembre">
+              <header className="recap-header">
+                <div className="recap-brandline">
+                  <span className="wrapped-kicker">HELVETICA / RECAP 2026</span>
+                  <span className="recap-edition">VOL. 12 — DICIEMBRE</span>
+                </div>
+                <h1>Un mes que<br /><em>merece quedarse.</em></h1>
+                <p>Todos esos pequeños momentos, reunidos en un solo lugar.</p>
+                <div className="recap-progress">
+                  <span><b>{everyone.length}</b> DUMPS EN EL ARCHIVO</span>
+                  <span>{fav ? "01 / 01 SELECCIONADO" : "ELIGE TU FAVORITO"}</span>
+                </div>
               </header>
-              <div className="wrapped-mosaic">
+
+              <div className="recap-feature-wrap">
+                <div className="recap-feature-label"><Sparkles size={13} /> TU MOMENTO DESTACADO</div>
+                {favPhoto ? (
+                  <button type="button" className="recap-feature" onClick={() => setStage("share")} aria-label="Ver y compartir tu momento destacado">
+                    <img src={thumb(favPhoto.image_path, urls, true) || urls[favPhoto.image_path] || ""} alt="Tu DUMP destacado" />
+                    <span className="recap-feature-shade" />
+                    <span className="recap-feature-caption">
+                      <small>EL DUMP QUE DEFINE TU DICIEMBRE</small>
+                      <strong>Este momento.<br />Esta historia.</strong>
+                      <span className="recap-feature-cta">PREPARAR MI RECAP <ArrowRight size={15} /></span>
+                    </span>
+                    <span className="recap-feature-mark"><Check size={17} /></span>
+                  </button>
+                ) : (
+                  <div className="recap-feature-empty">
+                    <Images size={30} />
+                    <strong>Tu historia empieza aquí</strong>
+                    <span>Elige una foto de la colección para destacarla.</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="recap-gallery-heading">
+                <div><span className="wrapped-kicker">EL ÁLBUM</span><h2>Momentos del mes</h2></div>
+                <span>{everyone.length} FOTOS</span>
+              </div>
+              <div className="recap-gallery" role="group" aria-label="Selecciona tu foto favorita">
                 {everyone.map((p, i) => (
                   <button
                     type="button"
                     key={p.id}
-                    className={`wrapped-tile ${fav === p.id ? "is-fav" : ""}`}
-                    style={{ animationDelay: `${Math.min(i, 30) * 40}ms` }}
+                    className={`recap-thumb ${fav === p.id ? "is-selected" : ""}`}
+                    style={{ animationDelay: `${Math.min(i, 30) * 35}ms` }}
                     onClick={() => pick(p.id)}
                     aria-pressed={fav === p.id}
+                    aria-label={`Seleccionar foto ${i + 1}`}
                   >
-                    {thumb(p.image_path, urls) && (
-                      <img src={thumb(p.image_path, urls)} alt="" decoding="async" />
-                    )}
-                    {fav === p.id && <Check size={18} className="wrapped-check" />}
+                    {thumb(p.image_path, urls) && <img src={thumb(p.image_path, urls)} alt="" decoding="async" />}
+                    <span className="recap-thumb-check"><Check size={14} /></span>
                   </button>
                 ))}
               </div>
-              <footer>
-                <button
-                  type="button"
-                  className="primary-button"
-                  disabled={!fav}
-                  onClick={() => setStage("share")}
-                >
-                  {fav ? "ESTE ES EL MÍO" : "ELIGE UNO"}
+              <footer className="recap-bottom-bar">
+                <div className="recap-bottom-copy">
+                  <span>{fav ? "TU ELECCIÓN" : "TU RECAP"}</span>
+                  <strong>{fav ? "Ya tienes tu momento." : "Elige una foto para empezar."}</strong>
+                </div>
+                <button type="button" className="primary-button recap-continue" disabled={!fav} onClick={() => setStage("share")}>
+                  CONTINUAR <ArrowRight size={16} />
                 </button>
               </footer>
-            </>
+            </section>
           )}
           {view === "share" && favPhoto && (
             <div className="wrapped-share-screen">
@@ -342,28 +374,17 @@ export function WrappedGate() {
                   {everyone.map((p) => (
                     <i key={p.id} className={p.id === fav ? "is-fav" : ""}>
                       {thumb(p.image_path, urls, p.id === fav) && (
-                        <img
-                          src={thumb(p.image_path, urls, p.id === fav)}
-                          alt=""
-                          decoding="async"
-                        />
+                        <img src={thumb(p.image_path, urls, p.id === fav)} alt="" decoding="async" />
                       )}
                     </i>
                   ))}
                 </div>
                 <span className="wrapped-story-bottom">Un diciembre para guardar.</span>
               </div>
-              <p className="wrapped-hint">
-                <Download size={14} /> Haz captura de pantalla y compártelo en tu historia de
-                Instagram.
-              </p>
+              <p className="wrapped-hint"><Download size={14} /> Haz una captura y compártela en tu historia de Instagram.</p>
               <div className="wrapped-actions">
-                <button type="button" className="secondary-button" onClick={() => setStage("all")}>
-                  CAMBIAR
-                </button>
-                <button type="button" className="primary-button" onClick={finish}>
-                  ENTRAR A HELVETICA
-                </button>
+                <button type="button" className="secondary-button" onClick={() => setStage("all")}>VOLVER AL ÁLBUM</button>
+                <button type="button" className="primary-button" onClick={finish}>ENTRAR A HELVETICA</button>
               </div>
             </div>
           )}
