@@ -219,9 +219,13 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
       }
     }
 
-    const nextCursor = batch.at(-1)?.path ?? cursor;
+    const nextCursor = batch[batch.length - 1]?.path ?? cursor;
     const done = !candidates.some((file) => file.path > nextCursor);
     return {
+      total: candidates.length,
+      totalBytes: candidates.reduce((sum, file) => sum + file.size, 0),
+      webpCount,
+      gifCount,
       cursor: nextCursor,
       processed: batch.length,
       converted,
