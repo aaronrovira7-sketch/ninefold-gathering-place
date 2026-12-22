@@ -14681,3 +14681,148 @@ body:has(.network-app.halftone-light) {
   .pet-page-layout .pet-needs-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .pet-page-layout .pet-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+
+/* ===== ARIAL — identidad y temas reales por preferencia ===== */
+.network-app .mascota-identity {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-height:94px;
+  padding:18px;
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:var(--card);
+  color:var(--foreground);
+}
+.network-app .mascota-identity-mark {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:48px;
+  height:48px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:var(--secondary);
+  color:var(--foreground);
+}
+.network-app .mascota-identity-copy { display:grid; gap:3px; min-width:0; }
+.network-app .mascota-identity-copy small { color:var(--muted-foreground); font:800 9px ui-monospace,monospace; letter-spacing:.16em; }
+.network-app .mascota-identity-copy h2 { margin:0; color:var(--foreground); font-size:22px; line-height:1; letter-spacing:-.06em; }
+.network-app .mascota-identity-copy p { margin:2px 0 0; color:var(--muted-foreground); font-size:12px; }
+.network-app .mascota-identity-spark { margin-left:auto; flex:none; color:var(--muted-foreground); }
+
+.network-app .pet-page-layout {
+  background:var(--background) !important;
+  color:var(--foreground) !important;
+}
+.network-app .pet-page-layout .pet-screen {
+  --pet-surface:var(--card);
+  --pet-soft:var(--secondary);
+  --pet-line:var(--border);
+  --pet-text:var(--foreground);
+  --pet-muted:var(--muted-foreground);
+  color:var(--pet-text) !important;
+}
+.network-app .pet-page-layout .pet-title,
+.network-app .pet-page-layout .pet-chip,
+.network-app .pet-page-layout .pet-chip b,
+.network-app .pet-page-layout .pet-info-row,
+.network-app .pet-page-layout .pet-state,
+.network-app .pet-page-layout .pet-hint,
+.network-app .pet-page-layout .pet-actions-heading,
+.network-app .pet-page-layout .pet-console-label,
+.network-app .pet-page-layout .pet-console-footer,
+.network-app .pet-page-layout .pet-status-item,
+.network-app .pet-page-layout .pet-level-row,
+.network-app .pet-page-layout .pet-daily-quest,
+.network-app .pet-page-layout .pet-care-log,
+.network-app .pet-page-layout .pet-mini,
+.network-app .pet-page-layout .pet-rank {
+  color:var(--pet-text) !important;
+}
+.network-app .pet-page-layout .pet-chip,
+.network-app .pet-page-layout .pet-status-item,
+.network-app .pet-page-layout .pet-level-row,
+.network-app .pet-page-layout .pet-daily-quest,
+.network-app .pet-page-layout .pet-mini,
+.network-app .pet-page-layout .pet-act,
+.network-app .pet-page-layout .pet-care-log,
+.network-app .pet-page-layout .pet-rank {
+  background:var(--pet-surface) !important;
+  border-color:var(--pet-line) !important;
+}
+.network-app .pet-page-layout .pet-chip.gold,
+.network-app .pet-page-layout .pet-act-icon {
+  background:var(--pet-soft) !important;
+  color:var(--pet-text) !important;
+  border-color:var(--pet-line) !important;
+}
+.network-app .pet-page-layout .pet-status-item small,
+.network-app .pet-page-layout .pet-level-row small,
+.network-app .pet-page-layout .pet-daily-copy small,
+.network-app .pet-page-layout .pet-daily-copy span,
+.network-app .pet-page-layout .pet-daily-message,
+.network-app .pet-page-layout .pet-console-label,
+.network-app .pet-page-layout .pet-console-footer,
+.network-app .pet-page-layout .pet-hint,
+.network-app .pet-page-layout .pet-actions-heading small,
+.network-app .pet-page-layout .pet-mini,
+.network-app .pet-page-layout .pet-care-log small,
+.network-app .pet-page-layout .pet-rank small {
+  color:var(--pet-muted) !important;
+}
+.network-app .pet-page-layout .pet-status-track,
+.network-app .pet-page-layout .pet-xp-track,
+.network-app .pet-page-layout .pet-daily-progress > div {
+  background:var(--pet-line) !important;
+}
+.network-app .pet-page-layout .pet-status-track i,
+.network-app .pet-page-layout .pet-xp-track i,
+.network-app .pet-page-layout .pet-daily-progress i {
+  background:var(--pet-text) !important;
+}
+.network-app .pet-page-layout .pet-daily-copy b,
+.network-app .pet-page-layout .pet-daily-progress b,
+.network-app .pet-page-layout .pet-level-row b,
+.network-app .pet-page-layout .pet-act-text b {
+  color:var(--pet-text) !important;
+}
+.network-app .pet-page-layout .pet-daily-quest button {
+  background:var(--primary) !important;
+  color:var(--primary-foreground) !important;
+  border-color:var(--border) !important;
+}
+.network-app .pet-page-layout .pet-daily-quest button:disabled {
+  background:var(--secondary) !important;
+  color:var(--muted-foreground) !important;
+}
+.network-app .pet-page-layout .pet-console {
+  background:var(--card) !important;
+  border-color:var(--border) !important;
+}
+.network-app .pet-page-layout .pet-stage {
+  background:var(--secondary) !important;
+}
+.network-app .pet-page-layout .pet-room-sign,
+.network-app .pet-page-layout .pet-room-floor {
+  color:var(--muted-foreground) !important;
+  border-color:var(--border) !important;
+}
+.network-app .pet-page-layout .pet-act:disabled { opacity:.45; }
+.network-app .pet-page-layout .pet-top-row .pet-back { color:var(--foreground) !important; }
+.network-app.halftone-dark .pet-page-layout {
+  background:var(--background) !important;
+}
+.network-app.halftone-light .pet-page-layout {
+  background:var(--background) !important;
+}
+.network-app.halftone-light .pet-page-layout .pet-svg .pet-body path:first-child {
+  stroke:#333;
+}
+@media (max-width:767px) {
+  .network-app .mascota-identity { min-height:82px; padding:14px; border-radius:17px; }
+  .network-app .pet-page-layout { gap:16px !important; }
+}
