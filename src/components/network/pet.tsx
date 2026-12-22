@@ -6,11 +6,15 @@ import {
   ChevronLeft,
   Crown,
   Drumstick,
+  Droplets,
+  Dumbbell,
   Flame,
   Gamepad2,
   Heart,
   HeartHandshake,
   PawPrint,
+  Pill,
+  Moon,
   Sparkles,
   Store,
 } from "lucide-react";
@@ -23,6 +27,11 @@ import {
   energyNow,
   fmtWait,
   FEED_WAIT_MS,
+  WASH_WAIT_MS,
+  TRAIN_WAIT_MS,
+  REST_WAIT_MS,
+  MEDICINE_WAIT_MS,
+  petStatsNow,
   hatchPercent,
   WARM_WAIT_MS,
   MOOD_TEXT,
@@ -161,15 +170,20 @@ function usePetView() {
   const aliveHours =
     pet && mood !== "fainted" ? (now - new Date(pet.alive_since).getTime()) / 3_600_000 : 0;
   const stage = stageOf(aliveHours);
+  const stats = pet ? petStatsNow(pet, now) : { hunger: 0, happiness: 0, cleanliness: 0, health: 0, xp: 0, level: 1 };
   const name = winner.data ?? (mascotClosed(now) ? "Mascota" : "Sin nombre");
-  return { n, q, pet, now, energy, mood, aliveHours, stage, name };
+  return { n, q, pet, now, energy, mood, aliveHours, stage, name, stats };
 }
 
-type Kind = "feed" | "play" | "warm";
+type Kind = "feed" | "play" | "warm" | "wash" | "train" | "rest" | "medicine";
 const DONE: Record<Kind, string> = {
   feed: "¡Ñam! Le has dado de comer.",
   play: "¡Ha jugado contigo!",
   warm: "Le has dado calor. Se siente querida.",
+  wash: "Está limpia y reluciente.",
+  train: "Entrenamiento completado. Ha ganado experiencia.",
+  rest: "Ha descansado y recuperado energía.",
+  medicine: "Tratamiento aplicado. Su salud ha mejorado.",
 };
 
 function useCare() {
@@ -193,7 +207,7 @@ function useCare() {
 
 /** Pantalla completa e inmersiva de la mascota. */
 export function PetCard() {
-  const { n, q, pet, now, energy, mood, aliveHours, stage, name } = usePetView();
+  const { n, q, pet, now, energy, mood, aliveHours, stage, name, stats } = usePetView();
   const { care, msg } = useCare();
   const data = q.data;
   const streak = n.streaks[n.user.id] ?? 0;
@@ -203,6 +217,10 @@ export function PetCard() {
     feed: cooldownLeft(lastOf("feed"), FEED_WAIT_MS, now),
     play: cooldownLeft(lastOf("play"), PLAY_WAIT_MS, now),
     warm: cooldownLeft(lastOf("warm"), WARM_WAIT_MS, now),
+    wash: cooldownLeft(lastOf("wash"), WASH_WAIT_MS, now),
+    train: cooldownLeft(lastOf("train"), TRAIN_WAIT_MS, now),
+    rest: cooldownLeft(lastOf("rest"), REST_WAIT_MS, now),
+    medicine: cooldownLeft(lastOf("medicine"), MEDICINE_WAIT_MS, now),
   };
   const last = data?.care[0];
   const lastBy = n.profiles.find((p) => p.id === last?.user_id);
@@ -232,7 +250,7 @@ export function PetCard() {
         type="button"
         className="pet-act"
         data-tone={tone}
-        disabled={wait > 0 || care.isPending || (kind !== "feed" && mood === "fainted")}
+        disabled={wait > 0 || care.isPending || (kind !== "feed" && kind !== "medicine" && mood === "fainted") || (kind === "medicine" && stats.health > 92)}
         onClick={() => care.mutate(kind)}
       >
         <span className="pet-act-icon">
@@ -289,9 +307,18 @@ export function PetCard() {
         </div>
         <div className="pet-console-footer"><span>ESTADO: {MOOD_TEXT[mood].toUpperCase()}</span><span>{daysLabel(aliveHours)}</span></div>
       </div>
-      <div className="pet-status-grid">
-        <div className="pet-status-item"><span>♡</span><small>VITALIDAD</small><b>{Math.round(energy)}%</b><div className="pet-status-track"><i style={{ width: `${energy}%` }} /></div></div>
-        <div className="pet-status-item"><span>◷</span><small>EDAD</small><b>{days} {days === 1 ? "DÍA" : "DÍAS"}</b><div className="pet-status-track"><i style={{ width: `${Math.min(100, (aliveHours / 480) * 100)}%` }} /></div></div>
+      <div className="pet-status-grid pet-needs-grid">
+        {([["VITALIDAD", energy, "♡"], ["HAMBRE", stats.hunger, "◒"], ["ÁNIMO", stats.happiness, "✳"], ["HIGIENE", stats.cleanliness, "◇"], ["SALUD", stats.health, "+" ]] as const).map(([label, value, symbol]) => (
+          <div className="pet-status-item" key={label} data-low={value < 25 || undefined}>
+            <span>{symbol}</span><small>{label}</small><b>{Math.round(value)}%</b>
+            <div className="pet-status-track"><i style={{ width: `${value}%` }} /></div>
+          </div>
+        ))}
+      </div>
+      <div className="pet-level-row">
+        <div><small>NIVEL</small><b>{stats.level}</b></div>
+        <div className="pet-xp-track"><i style={{ width: `${stats.xp % 100}%` }} /></div>
+        <small>{stats.xp % 100}/100 XP</small>
       </div>
       <p className="pet-hint">
         {stage === "egg"
@@ -300,19 +327,18 @@ export function PetCard() {
             ? `Récord de vida: ${Math.floor(Number(pet.best_hours) / 24)} días`
             : "Que no baje de 0, es cosa de todos"}
       </p>
-      <div className="pet-actions-heading"><span>QUÉ HACEMOS HOY</span><small>ELIGE UNA ACCIÓN</small></div>
+      <div className="pet-actions-heading"><span>ACCIONES Y RUTINAS</span><small>GESTIONA SUS NECESIDADES</small></div>
       <div className="pet-grid">
-        {btn("feed", "COMER", "Nutrición +20", Drumstick, "green")}
-        {btn("play", "JUGAR", "Diversión +6", Gamepad2, "blue")}
-        {btn("warm", "CUIDAR", "Calor vital +10", HeartHandshake, "orange")}
+        {btn("feed", "ALIMENTAR", "Hambre +34 · 4 h", Drumstick, "green")}
+        {btn("play", "JUGAR", "Ánimo +24 · 2 h", Gamepad2, "blue")}
+        {btn("wash", "BAÑAR", "Higiene +38 · 3 h", Droplets, "blue")}
+        {btn("train", "ENTRENAR", "18 XP · 8 h", Dumbbell, "orange")}
+        {btn("rest", "DORMIR", "Energía +28 · 4 h", Moon, "purple")}
+        {btn("medicine", "MEDICINA", "Salud +28 · 12 h", Pill, "orange")}
+        {btn("warm", "MIMAR", "Ánimo +12 · 3 h", HeartHandshake, "green")}
         <Link to="/tienda" className="pet-act" data-tone="purple">
-          <span className="pet-act-icon">
-            <Store size={22} />
-          </span>
-          <span className="pet-act-text">
-            <b>TIENDA</b>
-            <small>Funciones por racha</small>
-          </span>
+          <span className="pet-act-icon"><Store size={22} /></span>
+          <span className="pet-act-text"><b>TIENDA</b><small>Funciones por racha</small></span>
         </Link>
       </div>
       {msg && <p className="pet-msg">{msg}</p>}
