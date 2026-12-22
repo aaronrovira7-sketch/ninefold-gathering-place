@@ -14826,3 +14826,18 @@ body:has(.network-app.halftone-light) {
   .network-app .mascota-identity { min-height:82px; padding:14px; border-radius:17px; }
   .network-app .pet-page-layout { gap:16px !important; }
 }
+
+
+/* The page shell previously forced a dark radial canvas with !important. */
+.network-app.halftone-dark:has(.pet-page-layout) .pet-page-layout {
+  background:var(--background) !important;
+  color:var(--foreground) !important;
+}
+.network-app.halftone-light:has(.pet-page-layout) .pet-page-layout {
+  background:var(--background) !important;
+  color:var(--foreground) !important;
+}
+.network-app:has(.pet-page-layout) .pet-page-layout .pet-screen {
+  background:transparent !important;
+  color:var(--foreground) !important;
+}
