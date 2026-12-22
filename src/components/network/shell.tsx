@@ -32,7 +32,6 @@ import { useMobileGestures } from "@/lib/motion";
 import { InAppToasts } from "./in-app-toasts";
 import { IconPopup } from "./icon-popup";
 import { UpdatePopup } from "./update-popup";
-import { WrappedGate } from "./wrapped";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
 import {
@@ -426,7 +425,6 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     >
       <InAppToasts />
       <IconPopup />
-      <WrappedGate />
       <UpdatePopup userId={n.user.id} name={me?.display_name || me?.username || "Hola"} />
       <nav className="mobile-tabs" aria-label="Navegación móvil" ref={dockRef}>
         {navItems
