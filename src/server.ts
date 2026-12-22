@@ -141,7 +141,7 @@ function renderMaintenancePage(): string {
 function maintenanceResponse(request: Request, now = Date.now()): Response | null {
   if (now >= MAINTENANCE_END) return null;
   var cookie = request.headers.get("cookie") || "";
-  if (/(?:^|;\\s*)helvetica-preview=1(?:;|$)/.test(cookie)) return null;
+  if (cookie.split(";").some((part) => part.trim() === "helvetica-preview=1")) return null;
   return new Response(renderMaintenancePage(), {
     status: 503,
     headers: {
