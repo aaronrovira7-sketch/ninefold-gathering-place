@@ -14431,3 +14431,197 @@ body {
 @media (min-width: 768px) {
   .network-app .main-container { width: calc(100% - 248px); }
 }
+
+
+/* ===== FINAL SHELL FIX: safe-area masthead + real light/dark themes ===== */
+/* Keep the document canvas in sync with the active preference, not the OS. */
+:root:has(.network-app.halftone-dark),
+html:has(.network-app.halftone-dark),
+body:has(.network-app.halftone-dark) {
+  background: #090909 !important;
+  color: #f5f5f5 !important;
+}
+:root:has(.network-app.halftone-light),
+html:has(.network-app.halftone-light),
+body:has(.network-app.halftone-light) {
+  background: #f7f7f7 !important;
+  color: #171717 !important;
+}
+#root:has(.network-app.halftone-dark) {
+  background: #090909 !important;
+  color: #f5f5f5 !important;
+}
+#root:has(.network-app.halftone-light) {
+  background: #f7f7f7 !important;
+  color: #171717 !important;
+}
+
+/* Explicitly scope every semantic token to the selected app theme. */
+.network-app.halftone-dark {
+  color-scheme: dark !important;
+  --background: #090909 !important;
+  --foreground: #f5f5f5 !important;
+  --card: #141414 !important;
+  --card-foreground: #f5f5f5 !important;
+  --popover: #181818 !important;
+  --popover-foreground: #f5f5f5 !important;
+  --primary: #f5f5f5 !important;
+  --primary-foreground: #090909 !important;
+  --secondary: #202020 !important;
+  --secondary-foreground: #f5f5f5 !important;
+  --muted: #1b1b1b !important;
+  --muted-foreground: #a4a4a0 !important;
+  --accent: #252525 !important;
+  --accent-foreground: #f5f5f5 !important;
+  --border: #303030 !important;
+  --input: #292929 !important;
+  --ring: #c8c8c8 !important;
+  --sidebar: #111111 !important;
+  --sidebar-foreground: #f5f5f5 !important;
+  --sidebar-primary: #f5f5f5 !important;
+  --sidebar-primary-foreground: #090909 !important;
+  --sidebar-accent: #222222 !important;
+  --sidebar-accent-foreground: #f5f5f5 !important;
+  --sidebar-border: #303030 !important;
+  --aurora-bg: #101010 !important;
+  --aurora-surface: #1b1b1b !important;
+  --aurora-soft: #252525 !important;
+  --aurora-line: #303030 !important;
+  --aurora-ink: #f5f5f3 !important;
+  --aurora-muted: #a4a4a0 !important;
+  background: #090909 !important;
+  color: #f5f5f5 !important;
+}
+.network-app.halftone-light {
+  color-scheme: light !important;
+  --background: #f7f7f7 !important;
+  --foreground: #171717 !important;
+  --card: #ffffff !important;
+  --card-foreground: #171717 !important;
+  --popover: #ffffff !important;
+  --popover-foreground: #171717 !important;
+  --primary: #171717 !important;
+  --primary-foreground: #ffffff !important;
+  --secondary: #ededed !important;
+  --secondary-foreground: #171717 !important;
+  --muted: #eeeeee !important;
+  --muted-foreground: #707070 !important;
+  --accent: #e8e8e8 !important;
+  --accent-foreground: #171717 !important;
+  --border: #dedede !important;
+  --input: #e7e7e7 !important;
+  --ring: #777777 !important;
+  --sidebar: #ffffff !important;
+  --sidebar-foreground: #171717 !important;
+  --sidebar-primary: #171717 !important;
+  --sidebar-primary-foreground: #ffffff !important;
+  --sidebar-accent: #ededed !important;
+  --sidebar-accent-foreground: #171717 !important;
+  --sidebar-border: #dedede !important;
+  --aurora-bg: #f7f7f5 !important;
+  --aurora-surface: #ffffff !important;
+  --aurora-soft: #efefed !important;
+  --aurora-line: #e8e8e5 !important;
+  --aurora-ink: #171717 !important;
+  --aurora-muted: #777777 !important;
+  background: #f7f7f7 !important;
+  color: #171717 !important;
+}
+
+/* No fixed dark canvas may leak through the light theme. */
+.network-app.halftone-light .main-container,
+.network-app.halftone-light .main-content,
+.network-app.halftone-light .main-footer,
+.network-app.halftone-light .sidebar,
+.network-app.halftone-light .topbar,
+.network-app.halftone-light .mobile-tabs {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+.network-app.halftone-light .main-container {
+  background-image: none !important;
+}
+.network-app.halftone-light .topbar,
+.network-app.halftone-light .mobile-tabs {
+  border-color: var(--border) !important;
+}
+.network-app.halftone-light .topbar .wordmark,
+.network-app.halftone-light .topbar .mobile-topbar-logo,
+.network-app.halftone-light .topbar .icon-button,
+.network-app.halftone-light .mobile-tabs a,
+.network-app.halftone-light .mobile-tabs button {
+  color: var(--foreground) !important;
+}
+.network-app.halftone-light .panel,
+.network-app.halftone-light .post-card,
+.network-app.halftone-light .composer,
+.network-app.halftone-light .tile,
+.network-app.halftone-light .mood-card,
+.network-app.halftone-light .settings-card,
+.network-app.halftone-light .profile-card {
+  background: var(--card) !important;
+  color: var(--card-foreground) !important;
+  border-color: var(--border) !important;
+}
+
+/* The wordmark was sitting in the iPhone's status-bar safe area.
+   Give the whole masthead real breathing room below the Dynamic Island. */
+@media (max-width: 767px) {
+  .network-app .main-container > header.topbar,
+  .network-app.halftone-theme .main-container > header.topbar {
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    align-items: center !important;
+    height: auto !important;
+    min-height: calc(66px + env(safe-area-inset-top, 0px)) !important;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 14px 12px !important;
+    margin: 0 !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 120 !important;
+    overflow: visible !important;
+    background: var(--background) !important;
+    background-color: var(--background) !important;
+    background-image: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .network-app .main-container > header.topbar .mobile-topbar-logo {
+    position: relative !important;
+    align-self: center !important;
+    justify-self: center !important;
+    display: inline-flex !important;
+    line-height: 1.25 !important;
+    min-height: 24px !important;
+    margin: 0 !important;
+    padding: 2px 0 !important;
+    overflow: visible !important;
+    color: var(--foreground) !important;
+    z-index: 1 !important;
+  }
+  .network-app .main-container > header.topbar .mobile-topbar-left {
+    align-self: center !important;
+    justify-self: start !important;
+    display: inline-flex !important;
+    overflow: visible !important;
+  }
+  .network-app .main-container > header.topbar .topbar-right {
+    align-self: center !important;
+    justify-self: end !important;
+    overflow: visible !important;
+  }
+  .network-app.halftone-light .main-container > header.topbar {
+    background: #f7f7f7 !important;
+    background-color: #f7f7f7 !important;
+    border-bottom-color: #dedede !important;
+  }
+  .network-app.halftone-dark .main-container > header.topbar {
+    background: #090909 !important;
+    background-color: #090909 !important;
+    border-bottom-color: #303030 !important;
+  }
+}
