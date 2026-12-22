@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/mascota")({
   },
   errorComponent: PageError,
   notFoundComponent: () => <p>Página no encontrada.</p>,
-  pendingComponent: () => <p className="loading-text">ABRIENDO ELECCIONES…</p>,
+  pendingComponent: () => <p className="loading-text">CARGANDO A ARIAL…</p>,
   component: () => (
     <PetPage>
       <MascotaPage />
