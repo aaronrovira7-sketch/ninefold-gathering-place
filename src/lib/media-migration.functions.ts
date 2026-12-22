@@ -44,7 +44,7 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
       action: z.enum(["scan", "batch"]),
-      cursor: z.number().int().min(0).max(MAX_FILES).optional(),
+      cursor: z.string().max(1024).optional(),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -84,10 +84,6 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
             metadata?: { mimetype?: string; size?: number } | null;
           };
           const path = prefix ? `${prefix}/${entry.name}` : entry.name;
-
-          if (path === BACKUP_PREFIX || path.startsWith(`${BACKUP_PREFIX}/`)) {
-            if (entry.id === null) continue;
-          }
 
           if (entry.id === null) {
             await walk(path, depth + 1);
@@ -149,8 +145,10 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
       };
     }
 
-    const cursor = data.cursor ?? 0;
-    const batch = candidates.slice(cursor, cursor + BATCH_SIZE);
+    const cursor = data.cursor ?? "";
+    // A path cursor stays stable even as converted files change their MIME type to WebP.
+    const remaining = candidates.filter((file) => file.path > cursor);
+    const batch = remaining.slice(0, BATCH_SIZE);
     let converted = 0;
     let skipped = 0;
     let failed = 0;
@@ -217,18 +215,15 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
       }
     }
 
-    const nextCursor = cursor + batch.length;
+    const nextCursor = batch.at(-1)?.path ?? cursor;
+    const done = !candidates.some((file) => file.path > nextCursor);
     return {
-      total: candidates.length,
-      totalBytes: candidates.reduce((sum, file) => sum + file.size, 0),
-      webpCount,
-      gifCount,
       cursor: nextCursor,
       processed: batch.length,
       converted,
       skipped,
       failed,
-      done: nextCursor >= candidates.length,
+      done,
       errors,
     };
   });
