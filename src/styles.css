@@ -14644,3 +14644,40 @@ body:has(.network-app.halftone-light) {
   .pet-full .pet-needs-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .pet-full .pet-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+
+/* H. PET: HUD de necesidades y progresión aplicado a la estructura actual. */
+.pet-page-layout .pet-screen { background:radial-gradient(120% 70% at 50% 18%,#303030 0%,#171717 48%,#080808 100%); color:#f5f5f5; }
+.pet-page-layout .pet-title { color:#fff; }
+.pet-page-layout .pet-chip.gold { color:#fff; border-color:#ffffff40; background:#ffffff12; }
+.pet-page-layout .pet-chip b { color:#fff; }
+.pet-page-layout .pet-needs-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.pet-page-layout .pet-needs-grid .pet-status-item { min-width:0; padding:11px 10px; border:1px solid #ffffff20; border-radius:14px; background:#ffffff08; }
+.pet-page-layout .pet-needs-grid .pet-status-item[data-low] { border-color:#ffffff70; background:#ffffff12; }
+.pet-page-layout .pet-needs-grid .pet-status-item[data-low] .pet-status-track i { background:#fff; }
+.pet-page-layout .pet-level-row { display:grid; grid-template-columns:auto minmax(50px,1fr) auto; align-items:center; gap:10px; padding:10px 12px; border:1px solid #ffffff20; border-radius:13px; background:#ffffff08; }
+.pet-page-layout .pet-level-row > div:first-child { display:grid; gap:2px; }
+.pet-page-layout .pet-level-row small { color:#aaa; font:800 9px ui-monospace,monospace; letter-spacing:.12em; white-space:nowrap; }
+.pet-page-layout .pet-level-row b { color:#fff; font:900 17px ui-monospace,monospace; }
+.pet-page-layout .pet-xp-track { height:7px; overflow:hidden; border-radius:99px; background:#ffffff20; }
+.pet-page-layout .pet-xp-track i { display:block; height:100%; background:#fff; transition:width .35s ease; }
+.pet-page-layout .pet-daily-quest { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; padding:13px; border:1px solid #ffffff30; border-radius:16px; background:#ffffff0b; }
+.pet-page-layout .pet-daily-copy { display:grid; gap:4px; min-width:0; }
+.pet-page-layout .pet-daily-copy small { color:#aaa; font:900 9px ui-monospace,monospace; letter-spacing:.15em; }
+.pet-page-layout .pet-daily-copy b { color:#fff; font-size:12px; }
+.pet-page-layout .pet-daily-copy span { color:#aaa; font-size:10px; }
+.pet-page-layout .pet-daily-progress { display:grid; justify-items:end; gap:5px; }
+.pet-page-layout .pet-daily-progress b { color:#fff; font:900 13px ui-monospace,monospace; }
+.pet-page-layout .pet-daily-progress > div { width:68px; height:5px; overflow:hidden; border-radius:99px; background:#ffffff20; }
+.pet-page-layout .pet-daily-progress i { display:block; height:100%; background:#fff; }
+.pet-page-layout .pet-daily-quest button { grid-column:1/-1; min-height:36px; border:1px solid #ffffff35; border-radius:10px; background:#fff; color:#111; font:900 10px ui-monospace,monospace; letter-spacing:.1em; }
+.pet-page-layout .pet-daily-quest button:disabled { background:#ffffff12; color:#888; }
+.pet-page-layout .pet-daily-message { grid-column:1/-1; color:#ccc; font-size:11px; }
+.pet-page-layout .pet-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.pet-page-layout .pet-act { min-width:0; min-height:76px; }
+.pet-page-layout .pet-act[data-tone] { --c:#ffffff12; border-color:#ffffff24; }
+.pet-page-layout .pet-act-icon { background:#ffffff12!important; color:#fff; }
+@media (min-width:620px) {
+  .pet-page-layout .pet-needs-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .pet-page-layout .pet-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
