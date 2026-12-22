@@ -39,11 +39,12 @@ export function petStatsNow(p: PetRow, now = Date.now()): PetStats {
 }
 
 export type Mood = "radiant" | "happy" | "hungry" | "sick" | "fainted";
-export function moodOf(energy: number): Mood {
+export function moodOf(energy: number, stats?: PetStats): Mood {
   if (energy <= 0) return "fainted";
-  if (energy < 15) return "sick";
-  if (energy < 40) return "hungry";
-  if (energy < 70) return "happy";
+  if (stats && stats.health < 20) return "sick";
+  if (energy < 15 || (stats && stats.cleanliness < 12)) return "sick";
+  if (energy < 40 || (stats && stats.hunger < 25)) return "hungry";
+  if (energy < 70 || (stats && (stats.happiness < 35 || stats.health < 55))) return "happy";
   return "radiant";
 }
 export const MOOD_TEXT: Record<Mood, string> = {
