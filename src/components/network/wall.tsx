@@ -621,6 +621,21 @@ export function Wall({ confession = false }: { confession?: boolean }) {
             : "Lo bueno, lo malo y lo que nadie más debería saber."
         }
       />
+      <section className="wall-showcase" aria-label="El muro de HELVETICA">
+        <div className="wall-showcase-top">
+          <span>HELVETICA SOCIAL CLUB</span>
+          <span>EST. 2026 · SOLO TU CÍRCULO</span>
+        </div>
+        <div className="wall-showcase-title">
+          <h2>LO QUE<br /><i>ESTÁ PASANDO.</i></h2>
+          <div className="wall-showcase-stamp"><b>{posts.length.toString().padStart(2, "0")}</b><span>EN EL<br />MURO</span></div>
+        </div>
+        <div className="wall-showcase-bottom">
+          <span>HISTORIAS REALES. GENTE REAL.</span>
+          <span>{n.profiles.length} PERSONAS · UNA RED</span>
+        </div>
+        <div className="wall-showcase-ticker" aria-hidden="true"><div><span>PUBLICA · REACCIONA · COMENTA · COMPARTE · </span><span>PUBLICA · REACCIONA · COMENTA · COMPARTE · </span></div></div>
+      </section>
       <div className="wall-layout">
         <div>
           <Composer confession={confession} />
