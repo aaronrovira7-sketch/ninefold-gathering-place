@@ -6,6 +6,7 @@ import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
 import { compressImage } from "@/lib/image-compress";
 import { useNetwork } from "./shell";
 
+const memo: Record<string, Stage | null> = {};
 const WRAPPED_FROM = "2026-12-22";
 const MONTH = "2026-12";
 type Stage = "circle" | "sweep" | "all" | "share" | "done";
@@ -14,7 +15,7 @@ type Stage = "circle" | "sweep" | "all" | "share" | "done";
 export function WrappedGate() {
   const n = useNetwork();
   const qc = useQueryClient();
-  const doneKey = `helvetica-wrapped-dic26-v2:${n.user.id}`;
+  const doneKey = `helvetica-wrapped-dic26-v3:${n.user.id}`;
   const favKey = `${doneKey}:fav`;
   const today = madridDay();
   const active = today >= WRAPPED_FROM;
@@ -25,8 +26,12 @@ export function WrappedGate() {
       return false;
     }
   });
-  const [stage, setStage] = useState<Stage | null>(null);
-  const [fav, setFav] = useState<string | null>(() => {
+  const [stage, setStageRaw] = useState<Stage | null>(() => memo[n.user.id] ?? null);
+  const setStage = (next: Stage | null) => {
+    memo[n.user.id] = next;
+    setStageRaw(next);
+  };
+  const [favRaw, setFav] = useState<string | null>(() => {
     try {
       return localStorage.getItem(favKey);
     } catch {
@@ -134,7 +139,9 @@ export function WrappedGate() {
     }
   }
   const circle = mine.slice(-14);
-  const favPhoto = everyone.find((p) => p.id === fav) ?? null;
+  const favPhoto = everyone.find((p) => p.id === favRaw) ?? null;
+  const fav = favPhoto ? favPhoto.id : null;
+  const view = stage === "share" && !favPhoto ? "all" : stage;
 
   return (
     <div className="wrapped" role="dialog" aria-modal="true" aria-label="Wrapped Helvetica">
@@ -183,9 +190,9 @@ export function WrappedGate() {
 
       {hasToday && stage === "sweep" && <div className="wrapped-sweep" />}
 
-      {hasToday && (stage === "all" || stage === "share") && (
+      {hasToday && (view === "all" || view === "share") && (
         <div className="wrapped-all">
-          {stage === "all" && (
+          {view === "all" && (
             <>
               <header>
                 <h1>WRAPPED HELVETICA: DIC/26</h1>
@@ -218,7 +225,7 @@ export function WrappedGate() {
               </footer>
             </>
           )}
-          {stage === "share" && favPhoto && (
+          {view === "share" && favPhoto && (
             <div className="wrapped-share-screen">
               <div className="wrapped-story" ref={shareRef}>
                 <span className="wrapped-story-top">WRAPPED HELVETICA: DIC/26</span>
