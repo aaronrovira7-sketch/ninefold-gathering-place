@@ -14231,3 +14231,46 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
   .network-app .topbar::before,
   .network-app .topbar::after { backdrop-filter:none !important; filter:none !important; opacity:1 !important; }
 }
+
+
+/* FINAL OVERRIDE — the mobile masthead must never become translucent or blurred.
+   Keep this block last: older AURORA / halftone rules set blur further up. */
+@media (max-width: 767px) {
+  .network-app .main-container > header.topbar,
+  .network-app.halftone-theme .main-container > header.topbar {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 120 !important;
+    isolation: isolate !important;
+    opacity: 1 !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--background) !important;
+    background-color: var(--background) !important;
+    background-image: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+  .network-app .main-container > header.topbar::before,
+  .network-app .main-container > header.topbar::after,
+  .network-app.halftone-theme .main-container > header.topbar::before,
+  .network-app.halftone-theme .main-container > header.topbar::after {
+    content: none !important;
+    display: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .network-app .main-container > header.topbar .mobile-topbar-left,
+  .network-app .main-container > header.topbar .mobile-topbar-logo,
+  .network-app .main-container > header.topbar .mobile-topbar-left *,
+  .network-app .main-container > header.topbar .mobile-topbar-logo * {
+    opacity: 1 !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
