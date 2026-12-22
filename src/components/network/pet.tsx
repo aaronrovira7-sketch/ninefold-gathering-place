@@ -170,14 +170,32 @@ function useCare() {
   const [msg, setMsg] = useState("");
   const m = useMutation({
     mutationFn: async (kind: Kind) => {
+      // Read the persisted XP before and after the RPC. This catches a stale
+      // database function instead of silently reporting a successful action.
+      const before = await supabase.from("pet").select("xp,level").eq("id", 1).maybeSingle();
+      if (before.error) throw new Error(`No se pudo leer la experiencia: ${before.error.message}`);
+
       const { error } = await supabase.rpc("care_pet", { p_kind: kind });
       if (error) throw new Error(error.message);
-      return kind;
+
+      const after = await supabase.from("pet").select("*").eq("id", 1).maybeSingle();
+      if (after.error || !after.data) {
+        throw new Error(`El cuidado se ha registrado, pero no se pudo actualizar la mascota: ${after.error?.message ?? "sin datos"}`);
+      }
+      const gained = Number(after.data.xp ?? 0) - Number(before.data?.xp ?? 0);
+      if (gained <= 0) {
+        throw new Error("El cuidado se ha registrado, pero Supabase no ha sumado XP. La función care_pet de la base de datos necesita actualizarse.");
+      }
+      return { kind, pet: after.data as PetRow };
     },
-    onSuccess: async (kind) => {
+    onSuccess: async ({ kind, pet }) => {
       haptic(kind === "feed" ? [15, 40, 15] : 12);
-      setMsg(DONE[kind]);
-      await qc.invalidateQueries({ queryKey: ["pet"] });
+      setMsg(`${DONE[kind]} +XP actualizado.`);
+      // Update the visible pet immediately, then refresh care history and claims.
+      qc.setQueryData(["pet"], (current: { pet: PetRow; care: CareRow[]; claims: DailyClaimRow[] } | null | undefined) =>
+        current ? { ...current, pet } : current
+      );
+      await qc.refetchQueries({ queryKey: ["pet"], type: "active" });
     },
     onError: (e: Error) => setMsg(e.message),
   });
