@@ -109,206 +109,37 @@ export function Creature({
   const egg = stage === "egg";
   const cracks = Math.min(3, Math.floor(progress / 28));
   return (
-    <svg
-      viewBox="0 0 200 220"
-      className="pet-svg"
-      data-mood={mood}
-      role="img"
-      aria-label={MOOD_TEXT[mood]}
-    >
+    <svg viewBox="0 0 160 160" className="pet-svg" data-mood={mood} role="img" aria-label={MOOD_TEXT[mood]} shapeRendering="crispEdges">
       <defs>
-        <radialGradient id="pet-aura" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor={aura[mood]} stopOpacity="0.55" />
-          <stop offset="1" stopColor={aura[mood]} stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="pet-egg" x1="0.2" y1="0" x2="0.8" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.5" stopColor="#d8ecff" />
-          <stop offset="1" stopColor="#9fb7e8" />
-        </linearGradient>
-        <radialGradient id="pet-shine" cx="35%" cy="30%" r="40%">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
+        <pattern id="pet-pixels" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#111" strokeOpacity=".055" strokeWidth="1"/></pattern>
       </defs>
-      <circle className="pet-aura" cx="100" cy="106" r="92" fill="url(#pet-aura)" />
-      <ellipse
-        className="pet-orbit"
-        cx="100"
-        cy="112"
-        rx="92"
-        ry="26"
-        fill="none"
-        stroke={aura[mood]}
-        strokeOpacity="0.7"
-        strokeWidth="2"
-        strokeDasharray="4 10"
-      />
-      <ellipse
-        className="pet-orbit pet-orbit-2"
-        cx="100"
-        cy="112"
-        rx="78"
-        ry="20"
-        fill="none"
-        stroke="#fff"
-        strokeOpacity="0.35"
-        strokeWidth="1.5"
-        strokeDasharray="2 12"
-      />
-      <g className="pet-sparkles" fill="#fff">
-        <circle cx="28" cy="60" r="2.5" />
-        <circle cx="172" cy="48" r="2" />
-        <circle cx="160" cy="132" r="2.5" />
-        <circle cx="38" cy="134" r="1.8" />
-      </g>
-      <ellipse cx="100" cy="196" rx="58" ry="10" fill="rgb(0 0 0 / 0.3)" />
-      <g stroke="#777777" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.9">
-        <path d="M44 182c20 16 92 16 112 0M40 172c22 14 98 14 120 0M52 190c18 8 78 8 96 0" />
-        <path d="M60 176c-10-6-14-14-8-18M140 176c10-6 14-14 8-18" />
-      </g>
+      <ellipse cx="80" cy="139" rx="39" ry="7" fill="#111" opacity=".18"/>
       <g className="pet-body">
         {egg ? (
-          <>
-            <path
-              d="M100 22c42 0 66 56 66 100 0 36-28 62-66 62s-66-26-66-62c0-44 24-100 66-100z"
-              fill="url(#pet-egg)"
-              stroke={aura[mood]}
-              strokeWidth="2.5"
-              strokeOpacity="0.8"
-            />
-            <path
-              d="M100 22c42 0 66 56 66 100 0 36-28 62-66 62s-66-26-66-62c0-44 24-100 66-100z"
-              fill="url(#pet-shine)"
-            />
-            <g
-              className="pet-cracks"
-              stroke={aura[mood]}
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="none"
-            >
-              {cracks >= 1 && <path d="M78 64l12 14-10 10 14 12" />}
-              {cracks >= 2 && <path d="M126 80l-12 12 12 10-10 14M104 54l6 14" />}
-              {cracks >= 3 && <path d="M60 112l16-8 10 16 14-12 12 16 16-12 14 10" />}
-            </g>
-            <circle cx="76" cy="52" r="3" fill="#fff" opacity="0.9" />
-          </>
+          <g>
+            <path d="M80 24h16v8h12v8h8v16h8v48h-8v16h-8v8H52v-8H40v-16h-8V56h8V40h8v-8h16v-8z" fill="#f3f3f3" stroke="#252525" strokeWidth="4"/>
+            <path d="M80 32h16v8h12v8h8v16h8v40h-8v16h-8v8H52v-8H40v-16h-8V64h8V48h8v-8h16v-8z" fill="url(#pet-pixels)"/>
+            {cracks>0&&<path d="M66 54l8 10-6 8 12 10M102 62l-8 9 8 9" fill="none" stroke="#777" strokeWidth="3" strokeLinecap="square"/>}
+          </g>
         ) : (
-          <>
-            <ellipse
-              cx="100"
-              cy="116"
-              rx="68"
-              ry="62"
-              fill={body}
-              stroke="rgb(0 0 0 / 0.2)"
-              strokeWidth="3"
-            />
-            <ellipse cx="100" cy="116" rx="68" ry="62" fill="url(#pet-shine)" />
-            {stage !== "baby" && (
-              <path
-                d="M72 62c-10-18-4-32 6-36M128 62c10-18 4-32-6-36"
-                stroke={body}
-                strokeWidth="7"
-                strokeLinecap="round"
-                fill="none"
-              />
-            )}
-            {(stage === "adult" || stage === "legend") && (
-              <path
-                d="M66 66l14-8 20 8 20-8 14 8-8 10H74z"
-                fill="#ef6f6c"
-                stroke="rgb(0 0 0 / 0.2)"
-                strokeWidth="2"
-              />
-            )}
-            {stage === "legend" && (
-              <path
-                d="M64 50l10-20 14 12 12-18 12 18 14-12 10 20z"
-                fill="#ffd700"
-                stroke="#b8860b"
-                strokeWidth="2"
-              />
-            )}
-            {mood === "fainted" ? (
-              <>
-                <path
-                  d="M62 106l18 18M80 106l-18 18M120 106l18 18M138 106l-18 18"
-                  stroke="#222"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
-                <path d="M82 150h36" stroke="#222" strokeWidth="5" strokeLinecap="round" />
-              </>
+          <g>
+            <path d="M48 43h16V31h12v12h8V31h12v12h16v12h8v12h8v40h-8v12h-8v8H48v-8H36v-12h-8V67h8V55h12z" fill="#f1f1f1" stroke="#242424" strokeWidth="4" strokeLinejoin="miter"/>
+            <path d="M48 43h16V31h12v12h8V31h12v12h16v12h8v12h8v40h-8v12h-8v8H48v-8H36v-12h-8V67h8V55h12z" fill="url(#pet-pixels)"/>
+            <path d="M44 111v12h12v8h48v-8h12v-12" fill="#c8c8c8" stroke="#242424" strokeWidth="3"/>
+            {stage!=="baby"&&<path d="M56 35h8v-8h8v8h-8v8h-8zM96 35h8v-8h8v8h-8v8h-8z" fill="#777" stroke="#242424" strokeWidth="2"/>}
+            {mood==="fainted" ? (
+              <g stroke="#242424" strokeWidth="4"><path d="M53 76l13 13m0-13L53 89m42-13l13 13m0-13L95 89"/><path d="M67 108h26"/></g>
             ) : (
-              <>
-                {mood === "sick" || mood === "hungry" ? (
-                  <path
-                    d="M60 114q12-10 24 0M116 114q12-10 24 0"
-                    stroke="#222"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                ) : (
-                  <>
-                    <circle cx="74" cy="112" r="11" fill="#222" />
-                    <circle cx="126" cy="112" r="11" fill="#222" />
-                    <circle cx="78" cy="107" r="4" fill="#fff" />
-                    <circle cx="130" cy="107" r="4" fill="#fff" />
-                  </>
-                )}
-                {mood === "radiant" && (
-                  <path
-                    d="M78 140q22 24 44 0z"
-                    fill="#7a1f2b"
-                    stroke="#222"
-                    strokeWidth="3"
-                    strokeLinejoin="round"
-                  />
-                )}
-                {mood === "happy" && (
-                  <path
-                    d="M78 140q22 16 44 0"
-                    stroke="#222"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                )}
-                {mood === "hungry" && (
-                  <ellipse
-                    cx="100"
-                    cy="148"
-                    rx="11"
-                    ry="8"
-                    fill="#7a1f2b"
-                    stroke="#222"
-                    strokeWidth="3"
-                  />
-                )}
-                {mood === "sick" && (
-                  <path
-                    d="M80 152q20-14 40 0"
-                    stroke="#222"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                )}
-                {(mood === "radiant" || mood === "happy") && (
-                  <>
-                    <circle cx="54" cy="134" r="8" fill="#ff8fa3" opacity="0.6" />
-                    <circle cx="146" cy="134" r="8" fill="#ff8fa3" opacity="0.6" />
-                  </>
-                )}
-              </>
+              <g>
+                {mood==="hungry"||mood==="sick" ? <path d="M51 83h15m28 0h15" stroke="#242424" strokeWidth="4"/> : <g fill="#242424"><rect x="53" y="75" width="12" height="16"/><rect x="95" y="75" width="12" height="16"/><rect x="57" y="75" width="4" height="4" fill="#fff"/><rect x="99" y="75" width="4" height="4" fill="#fff"/></g>}
+                {mood==="radiant"||mood==="happy" ? <path d="M66 101h8v4h12v-4h8v8H86v4H74v-4h-8z" fill="#333"/> : <path d="M70 108h20" stroke="#333" strokeWidth="4"/>}
+              </g>
             )}
-          </>
+            <rect x="28" y="91" width="8" height="12" fill="#bdbdbd"/><rect x="124" y="91" width="8" height="12" fill="#bdbdbd"/>
+          </g>
         )}
       </g>
+      <g className="pet-sparkles" fill="#333"><rect x="22" y="42" width="5" height="5"/><rect x="132" y="35" width="5" height="5"/><rect x="132" y="119" width="4" height="4"/></g>
     </svg>
   );
 }
