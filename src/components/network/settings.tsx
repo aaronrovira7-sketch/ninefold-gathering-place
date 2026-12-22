@@ -326,7 +326,7 @@ export function SettingsPage() {
             <label htmlFor="appearance">
               <div>
                 <b>Apariencia</b>
-                <p>Trama de color. Elige luz o sombra.</p>
+                <p>Solo dos opciones. Sin filtros ni paletas extra.</p>
               </div>
               <select
                 id="appearance"
@@ -334,7 +334,7 @@ export function SettingsPage() {
                   prefs &&
                   typeof prefs === "object" &&
                   !Array.isArray(prefs) &&
-                  ["light", "dark", "contrast"].includes(String(prefs["theme"]))
+                  ["light", "dark"].includes(String(prefs["theme"]))
                     ? String(prefs["theme"])
                     : "underground"
                 }
@@ -356,9 +356,8 @@ export function SettingsPage() {
                   setBusy(false);
                 }}
               >
-                <option value="dark">TÉRMICO OSCURO</option>
-                <option value="light">TÉRMICO CLARO</option>
-                <option value="contrast">ALTO CONTRASTE</option>
+                <option value="light">CLARO</option>
+                <option value="dark">OSCURO</option>
               </select>
             </label>
           </section>
