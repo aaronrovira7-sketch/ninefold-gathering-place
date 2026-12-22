@@ -11295,3 +11295,7 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
 .wrapped-all footer { padding-bottom: env(safe-area-inset-bottom, 0); position: relative; z-index: 2; }
 .wrapped-all footer .primary-button { min-width: 220px; }
 .wrapped-share-screen { height: 100%; min-height: 0; }
+.wrapped-story-grid { grid-template-columns: repeat(var(--cols, 6), 1fr); }
+.wrapped-story-grid i.is-fav { grid-column: span var(--fav, 3); grid-row: span var(--fav, 3); }
+.wrapped-tile { content-visibility: auto; contain-intrinsic-size: 90px; will-change: auto; }
+.wrapped-story-grid i { content-visibility: auto; }

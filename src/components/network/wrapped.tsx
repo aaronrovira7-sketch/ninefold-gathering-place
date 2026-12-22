@@ -11,7 +11,7 @@ const thumbListeners = new Set<() => void>();
 let thumbBusy = 0;
 const thumbQueue: Array<() => Promise<void>> = [];
 function pumpThumbs() {
-  while (thumbBusy < 2 && thumbQueue.length) {
+  while (thumbBusy < 3 && thumbQueue.length) {
     const job = thumbQueue.shift()!;
     thumbBusy++;
     void job().finally(() => {
@@ -54,7 +54,7 @@ function requestThumb(key: string, url: string, size: number) {
                 resolve();
               },
               "image/jpeg",
-              0.72,
+              0.6,
             );
           } catch {
             thumbCache.set(key, url);
@@ -84,7 +84,7 @@ function useThumb() {
   return (path: string, urls: Record<string, string>, big = false) => {
     const key = big ? `${path}#big` : path;
     const u = urls[path];
-    if (u) requestThumb(key, u, big ? 520 : 200);
+    if (u) requestThumb(key, u, big ? 480 : 144);
     return thumbCache.get(key) || "";
   };
 }
@@ -130,7 +130,7 @@ export function WrappedGate() {
     [photos, n.user.id],
   );
   const hasToday = mine.some((p) => p.day === today);
-  const everyone = useMemo(() => photos.slice(0, 36), [photos]);
+  const everyone = useMemo(() => photos, [photos]);
   const paths = useMemo(
     () => Array.from(new Set([...mine.slice(-12), ...everyone].map((p) => p.image_path))),
     [mine, everyone],
@@ -314,7 +314,14 @@ export function WrappedGate() {
             <div className="wrapped-share-screen">
               <div className="wrapped-story" ref={shareRef}>
                 <span className="wrapped-story-top">WRAPPED HELVETICA: DIC/26</span>
-                <div className="wrapped-story-grid">
+                <div
+                  className="wrapped-story-grid"
+                  style={{
+                    ["--cols" as string]:
+                      everyone.length <= 36 ? 6 : everyone.length <= 80 ? 9 : 12,
+                    ["--fav" as string]: everyone.length <= 36 ? 3 : everyone.length <= 80 ? 4 : 5,
+                  }}
+                >
                   {everyone.map((p) => (
                     <i key={p.id} className={p.id === fav ? "is-fav" : ""}>
                       {thumb(p.image_path, urls, p.id === fav) && (
