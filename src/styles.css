@@ -12886,3 +12886,451 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
     background: transparent !important;
   }
 }
+
+
+/* AURORA — complete visual reset for the social experience */
+.network-app {
+  --aurora-bg: #f7f7f5;
+  --aurora-surface: #ffffff;
+  --aurora-soft: #efefed;
+  --aurora-line: #e8e8e5;
+  --aurora-ink: #171717;
+  --aurora-muted: #858581;
+  background: var(--aurora-bg) !important;
+  color: var(--aurora-ink) !important;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+.network-app.halftone-dark {
+  --aurora-bg: #101010;
+  --aurora-surface: #1b1b1b;
+  --aurora-soft: #252525;
+  --aurora-line: #303030;
+  --aurora-ink: #f5f5f3;
+  --aurora-muted: #a4a4a0;
+}
+.network-app .main-container,
+.network-app .main-content,
+.network-app .page-enter {
+  background: transparent !important;
+}
+.network-app .main-container { min-width: 0; }
+.network-app .topbar {
+  height: 66px !important;
+  padding: 0 clamp(18px, 4vw, 42px) !important;
+  background: color-mix(in srgb, var(--aurora-bg) 88%, transparent) !important;
+  border-bottom: 1px solid var(--aurora-line) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(18px);
+}
+.network-app .wordmark,
+.network-app .mobile-topbar-logo {
+  color: var(--aurora-ink) !important;
+  font-size: 19px !important;
+  font-weight: 850 !important;
+  letter-spacing: -.075em !important;
+}
+.network-app .breadcrumb,
+.network-app .date-display,
+.network-app .mobile-topbar-left { color: var(--aurora-muted) !important; }
+.network-app .sidebar {
+  background: var(--aurora-surface) !important;
+  border-right: 1px solid var(--aurora-line) !important;
+  box-shadow: none !important;
+}
+.network-app .sidebar-sub,
+.network-app .sidebar-network,
+.network-app .sidebar-manifesto { display: none !important; }
+.network-app .sidebar nav { gap: 5px !important; }
+.network-app .sidebar .nav-link {
+  min-height: 44px;
+  border: 0 !important;
+  border-radius: 13px !important;
+  color: var(--aurora-muted) !important;
+  background: transparent !important;
+}
+.network-app .sidebar .nav-link.active {
+  color: var(--aurora-ink) !important;
+  background: var(--aurora-soft) !important;
+}
+.network-app .main-content {
+  padding: 28px clamp(16px, 4vw, 48px) 120px !important;
+}
+.network-app .main-footer { color: var(--aurora-muted) !important; }
+.network-app .panel,
+.network-app .post-card,
+.network-app .composer,
+.network-app .tile,
+.network-app .mood-card {
+  color: var(--aurora-ink) !important;
+  background: var(--aurora-surface) !important;
+  border: 1px solid var(--aurora-line) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 30px rgb(0 0 0 / .035) !important;
+}
+.network-app .primary-button {
+  background: var(--aurora-ink) !important;
+  color: var(--aurora-bg) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+}
+.network-app .icon-button,
+.network-app .search-trigger {
+  color: var(--aurora-ink) !important;
+  border-color: var(--aurora-line) !important;
+  background: var(--aurora-surface) !important;
+}
+.network-app .mobile-tabs {
+  background: color-mix(in srgb, var(--aurora-surface) 92%, transparent) !important;
+  border: 1px solid var(--aurora-line) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 10px 38px rgb(0 0 0 / .12) !important;
+  backdrop-filter: blur(24px);
+}
+.network-app .mobile-tabs a,
+.network-app .mobile-tabs button {
+  color: var(--aurora-muted) !important;
+}
+.network-app .mobile-tabs a.active,
+.network-app .mobile-tabs button.active {
+  color: var(--aurora-ink) !important;
+  background: var(--aurora-soft) !important;
+  border-radius: 20px !important;
+}
+.network-app .mobile-tabs .mobile-tab-icon { background: transparent !important; }
+.network-app .mobile-tabs span:last-child {
+  font-size: 9px !important;
+  font-weight: 750 !important;
+  letter-spacing: .04em !important;
+}
+.network-app .aurora-home {
+  width: min(100%, 820px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+.network-app .aurora-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 8px 0 4px;
+}
+.network-app .aurora-kicker {
+  display: block;
+  color: var(--aurora-muted);
+  font-size: 9px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.network-app .aurora-welcome h1 {
+  margin: 7px 0 4px;
+  color: var(--aurora-ink);
+  font-size: clamp(32px, 7vw, 48px);
+  line-height: .98;
+  letter-spacing: -.075em;
+  font-weight: 850;
+}
+.network-app .aurora-welcome h1 span { color: var(--aurora-muted); }
+.network-app .aurora-welcome p {
+  margin: 0;
+  color: var(--aurora-muted);
+  font-size: 13px;
+}
+.network-app .aurora-inbox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--aurora-line);
+  border-radius: 50%;
+  color: var(--aurora-ink);
+  background: var(--aurora-surface);
+}
+.network-app .aurora-inbox i {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--aurora-ink);
+}
+.network-app .aurora-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 13px;
+}
+.network-app .aurora-section-heading h2 {
+  margin: 0;
+  color: var(--aurora-ink);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -.055em;
+  font-weight: 800;
+}
+.network-app .aurora-section-heading > span {
+  color: var(--aurora-muted);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+.network-app .aurora-section-heading a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--aurora-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.network-app .aurora-stories .mobile-stories {
+  display: flex;
+  gap: 14px;
+  padding: 4px 2px 8px;
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.network-app .aurora-stories .mobile-stories::-webkit-scrollbar { display: none; }
+.network-app .aurora-stories .story-tile {
+  min-width: 62px;
+  gap: 7px;
+}
+.network-app .aurora-stories .story-ring {
+  width: 58px !important;
+  height: 58px !important;
+  padding: 3px !important;
+  border: 1px solid var(--aurora-line) !important;
+  background: var(--aurora-surface) !important;
+  box-shadow: none !important;
+}
+.network-app .aurora-stories .story-ring .avatar {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+}
+.network-app .aurora-stories .story-name {
+  max-width: 66px;
+  color: var(--aurora-muted);
+  font-size: 10px;
+}
+.network-app .aurora-shortcuts .home-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.network-app .aurora-shortcuts .home-chips > * {
+  flex: 0 0 auto;
+}
+.network-app .aurora-shortcuts a,
+.network-app .aurora-shortcuts button {
+  border-radius: 999px !important;
+  background: var(--aurora-surface) !important;
+  border: 1px solid var(--aurora-line) !important;
+  box-shadow: none !important;
+}
+.network-app .aurora-compose .composer {
+  padding: 14px !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+}
+.network-app .aurora-compose .composer textarea {
+  min-height: 48px;
+  color: var(--aurora-ink);
+  background: transparent;
+  font-size: 14px;
+}
+.network-app .aurora-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.network-app .aurora-feed-heading {
+  align-items: end;
+  margin-bottom: 0;
+}
+.network-app .aurora-feed-heading h2 {
+  margin-top: 5px;
+  font-size: 30px;
+  letter-spacing: -.075em;
+}
+.network-app .aurora-all-posts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 12px;
+  border: 1px solid var(--aurora-line);
+  border-radius: 999px;
+  color: var(--aurora-ink) !important;
+  font-size: 10px !important;
+  background: var(--aurora-surface);
+}
+.network-app .aurora-post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.network-app .aurora-post-item .post-card {
+  display: flex !important;
+  flex-direction: column;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 14px !important;
+  overflow: hidden;
+  border-radius: 22px !important;
+  background: var(--aurora-surface) !important;
+  border: 1px solid var(--aurora-line) !important;
+  box-shadow: 0 7px 28px rgb(0 0 0 / .035) !important;
+}
+.network-app .aurora-post-item .post-card::before,
+.network-app .aurora-post-item .post-card::after { display: none !important; content: none !important; }
+.network-app .aurora-post-item .post-card > header {
+  order: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+}
+.network-app .aurora-post-item .post-card > header .avatar {
+  width: 40px !important;
+  height: 40px !important;
+  flex: 0 0 40px;
+  border-radius: 50% !important;
+}
+.network-app .aurora-post-item .post-author { flex: 1; min-width: 0; }
+.network-app .aurora-post-item .post-author > b {
+  font-size: 13px !important;
+  line-height: 1.2;
+  font-weight: 800 !important;
+  letter-spacing: -.02em;
+  text-transform: none !important;
+}
+.network-app .aurora-post-item .post-author > span {
+  margin-top: 3px !important;
+  color: var(--aurora-muted) !important;
+  font-size: 10px !important;
+}
+.network-app .aurora-post-item .post-body {
+  order: 2;
+  margin: 10px 0 12px !important;
+  padding: 0 !important;
+  color: var(--aurora-ink);
+  font-size: 14px !important;
+  line-height: 1.48 !important;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.network-app .aurora-post-item .post-image {
+  order: 1;
+  display: block;
+  width: calc(100% + 28px) !important;
+  max-width: none !important;
+  max-height: 520px !important;
+  margin: 0 -14px !important;
+  border-radius: 0 !important;
+  object-fit: cover;
+  filter: none !important;
+}
+.network-app .aurora-post-item .h-givers { order: 3; color: var(--aurora-muted); font-size: 11px; }
+.network-app .aurora-post-item .post-actions {
+  order: 4;
+  display: flex !important;
+  align-items: center;
+  gap: 18px !important;
+  min-height: 38px;
+  margin: 4px 0 0 !important;
+  padding: 10px 0 0 !important;
+  border-top: 1px solid var(--aurora-line) !important;
+  background: transparent !important;
+}
+.network-app .aurora-post-item .post-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--aurora-muted) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 11px !important;
+  font-weight: 700;
+}
+.network-app .aurora-post-item .post-actions button.selected { color: var(--aurora-ink) !important; }
+.network-app .aurora-post-item .post-actions .save-post { margin-left: auto !important; }
+.network-app .aurora-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.network-app .aurora-extras .mobile-home-grid { gap: 12px; }
+.network-app .aurora-extras .mobile-home-tiles { gap: 12px; }
+.network-app .aurora-extras .tile,
+.network-app .aurora-extras .mood-card { border-radius: 20px !important; }
+@media (min-width: 768px) {
+  .network-app .main-content { max-width: 1120px; margin: 0 auto; }
+  .network-app .aurora-home { max-width: 760px; }
+}
+@media (max-width: 767px) {
+  .network-app .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 58px !important;
+    padding: 0 16px !important;
+  }
+  .network-app .breadcrumb,
+  .network-app .topbar-right .date-display,
+  .network-app .topbar-right .search-trigger,
+  .network-app .topbar-right .bell-link,
+  .network-app .topbar-right > a { display: none !important; }
+  .network-app .mobile-topbar-logo { display: block !important; }
+  .network-app .mobile-topbar-left { display: flex !important; }
+  .network-app .main-content {
+    padding: 20px 14px calc(118px + env(safe-area-inset-bottom)) !important;
+  }
+  .network-app .aurora-home { gap: 27px; }
+  .network-app .aurora-welcome h1 { font-size: 36px; }
+  .network-app .aurora-stories .story-ring { width: 56px !important; height: 56px !important; }
+  .network-app .mobile-tabs {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: 66px;
+    padding: 6px !important;
+    z-index: 90;
+  }
+  .network-app .mobile-tabs > a,
+  .network-app .mobile-tabs > button {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    border-radius: 19px !important;
+    background: transparent !important;
+  }
+  .network-app .mobile-tabs .mobile-tab-icon { display: grid; place-items: center; }
+  .network-app .mobile-tabs .mobile-tab-icon svg { width: 20px; height: 20px; }
+  .network-app .mobile-tabs span:last-child { font-size: 8px !important; }
+  .network-app .aurora-post-item .post-card { padding: 12px !important; border-radius: 20px !important; }
+  .network-app .aurora-post-item .post-image {
+    width: calc(100% + 24px) !important;
+    margin: 0 -12px !important;
+    max-height: 430px !important;
+  }
+  .network-app .aurora-post-item .post-actions { gap: 16px !important; }
+  .network-app .aurora-compose .composer { padding: 12px !important; }
+}
