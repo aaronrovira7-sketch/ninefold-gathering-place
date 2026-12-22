@@ -1,10 +1,12 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Camera,
+  MessageCircle,
+  Sparkles,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
@@ -25,13 +27,13 @@ import { streakTier } from "@/lib/streak";
 import { getVacationCountdown } from "@/lib/vacation-countdown";
 import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
-import { PostCard, PrivateImage } from "./wall";
+import { Composer, PostCard, PrivateImage } from "./wall";
 import { CircleMission } from "./circle-mission";
 import { PetHero } from "./pet";
 import { HomeChips } from "./home-chips";
 import { useStoreUnlocks } from "@/lib/store-uses";
 const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));
-import { SongComposer, usePlayableUrl, usePreviewPlayer } from "./song-notes";
+import { SongComposer, SongNotes, usePlayableUrl, usePreviewPlayer } from "./song-notes";
 
 type Day = ReturnType<typeof madridDay>;
 
@@ -789,35 +791,86 @@ function CountdownTile() {
 
 /* ───────────── Inicio móvil ───────────── */
 
+const FeedPost = memo(PostCard);
+
 export function MobileHome() {
   const network = useNetwork();
   const today = useToday();
-  const latest = network.posts.find((post) => post.category !== "CONFESSIONS");
+  const posts = network.posts.filter((post) => post.category !== "CONFESSIONS").slice(0, 6);
+  const me = network.profiles.find((profile) => profile.id === network.user.id);
+
   return (
     <div className="mobile-home">
-      <MobileStories today={today} />
-      <PetHero />
-      <CircleMission />
-      <HomeChips />
-      {latest ? (
-        <PostCard post={latest} />
-      ) : (
-        <Empty
-          icon={Camera}
-          title="Todavía no hay publicaciones"
-          detail="Sube la primera desde el muro."
-        />
-      )}
-      <Link className="home-all-posts" to="/wall">
-        Ver más muro <ArrowRight size={16} />
-      </Link>
-      <div className="mobile-home-grid">
-        <div className="mobile-home-tiles">
-          <AbsencesTile today={today} />
-          <CountdownTile />
+      <header className="home-feed-heading">
+        <div>
+          <span className="home-feed-kicker"><Sparkles size={13} /> TU CÍRCULO, EN DIRECTO</span>
+          <h1>Qué pasa, <em>{me?.display_name || me?.username || "tú"}</em>?</h1>
+          <p>Lo que está pasando entre los tuyos.</p>
         </div>
-        <MoodCard today={today} />
+        <Link to="/wall" className="home-feed-see-all" aria-label="Abrir el muro completo">
+          <ArrowRight size={19} />
+        </Link>
+      </header>
+
+      <section className="home-stories-section" aria-label="Historias del círculo">
+        <div className="home-feed-sectionline">
+          <span>AHORA MISMO</span>
+          <span className="home-live-indicator"><i /> CÍRCULO</span>
+        </div>
+        <MobileStories today={today} />
+      </section>
+
+      <HomeChips />
+      <div className="home-feed-composer">
+        <div className="home-feed-sectionline">
+          <span>SUELTA ALGO</span>
+          <span>01 / COMUNIDAD</span>
+        </div>
+        <Composer />
       </div>
+
+      <section className="home-feed-stream" aria-label="Publicaciones recientes">
+        <div className="home-feed-stream-heading">
+          <div>
+            <span className="home-feed-kicker"><MessageCircle size={13} /> EL FEED</span>
+            <h2>De la gente.</h2>
+          </div>
+          <span className="home-feed-count">{posts.length.toString().padStart(2, "0")} POSTS</span>
+        </div>
+        <SongNotes />
+        {posts.length > 0 ? (
+          <div className="home-feed-posts">
+            {posts.map((post, index) => (
+              <div className="home-feed-post-wrap" key={post.id}>
+                {index === 0 && <span className="home-feed-new-label">LO ÚLTIMO</span>}
+                <FeedPost post={post} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <Empty
+            icon={Camera}
+            title="El feed está esperando su primer momentazo"
+            detail="Publica algo y rompe el hielo."
+          />
+        )}
+        <Link className="home-all-posts" to="/wall">
+          VER TODO EL MURO <ArrowRight size={16} />
+        </Link>
+      </section>
+
+      <section className="home-community-extras" aria-label="Tu círculo">
+        <div className="home-feed-sectionline"><span>EXTRAS DEL CÍRCULO</span><span>02 / HOY</span></div>
+        <PetHero />
+        <CircleMission />
+        <div className="mobile-home-grid">
+          <div className="mobile-home-tiles">
+            <AbsencesTile today={today} />
+            <CountdownTile />
+          </div>
+          <MoodCard today={today} />
+        </div>
+      </section>
     </div>
   );
 }
