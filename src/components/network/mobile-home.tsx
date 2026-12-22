@@ -17,6 +17,11 @@ import {
   X,
   Trash2,
   Zap,
+  PawPrint,
+  Store,
+  MessagesSquare,
+  Bell,
+  ArrowUpRight,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay } from "@/lib/dump";
@@ -30,8 +35,9 @@ import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { Composer, PostCard, PrivateImage } from "./wall";
 import { CircleMission } from "./circle-mission";
 import { PetHero } from "./pet";
-import { HomeChips } from "./home-chips";
 import { useStoreUnlocks } from "@/lib/store-uses";
+import { STORE_ITEMS, storeIsOpen } from "@/lib/tienda";
+import { messageActivityQuery } from "@/lib/network-data";
 const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));
 import { SongComposer, SongNotes, usePlayableUrl, usePreviewPlayer } from "./song-notes";
 
@@ -799,6 +805,11 @@ export function MobileHome() {
   const posts = network.posts.filter((post) => post.category !== "CONFESSIONS").slice(0, 6);
   const me = network.profiles.find((profile) => profile.id === network.user.id);
   const firstName = me?.display_name || me?.username || "tú";
+  const storeUnlocks = useStoreUnlocks();
+  const dmActivity = useQuery({ ...messageActivityQuery(), refetchInterval: 20_000 });
+  const streak = network.streaks[network.user.id] ?? 0;
+  const nextStoreItem = STORE_ITEMS.find((item) => !storeUnlocks.has(item.id));
+  const unreadDm = (dmActivity.data ?? []).filter((message) => message.user_id !== network.user.id && network.conversations.some((conversation) => conversation.id === message.conversation_id && conversation.kind !== "room") && network.membership.some((member) => member.conversation_id === message.conversation_id && member.user_id === network.user.id && (!member.last_read_at || message.created_at > member.last_read_at))).length;
 
   return (
     <div className="mobile-home aurora-home">
@@ -832,16 +843,37 @@ export function MobileHome() {
         </div>
       </section>
 
+      <section className="home-dashboard" aria-label="Actividad de tu círculo">
+        <div className="home-dashboard-top">
+          <div className="home-pet-feature">
+            <div className="home-dashboard-label"><PawPrint size={13} /> TU COMPAÑERA</div>
+            <p className="home-pet-greeting">¡Hola! <span>Tu mascota te estaba esperando.</span></p>
+            <PetHero />
+          </div>
+          <Link to="/tienda" className="home-store-feature">
+            <div className="home-dashboard-label"><Store size={13} /> {storeIsOpen() ? "TIENDA ABIERTA" : "TIENDA"}</div>
+            <div className="home-store-visual"><Store size={25} /><ArrowUpRight size={15} /></div>
+            <b>{nextStoreItem ? nextStoreItem.name : "Todo desbloqueado"}</b>
+            <small>{nextStoreItem ? (streak >= nextStoreItem.days ? "Ya puedes desbloquearlo" : "Tu próxima recompensa · " + (nextStoreItem.days - streak) + " días") : "Has conseguido todas las recompensas"}</small>
+          </Link>
+        </div>
+        <Link to="/chats" className={"home-dm-notice" + (unreadDm > 0 ? " has-unread" : "")}>
+          <span className="home-dm-icon"><MessagesSquare size={19} /></span>
+          <span className="home-dm-copy"><b>{unreadDm > 0 ? "Tienes mensajes nuevos" : "Tus mensajes directos"}</b><small>{unreadDm > 0 ? unreadDm + (unreadDm === 1 ? " mensaje sin leer" : " mensajes sin leer") : "No tienes mensajes pendientes"}</small></span>
+          {unreadDm > 0 && <i className="home-dm-count">{unreadDm > 99 ? "99+" : unreadDm}</i>}
+          <ArrowUpRight size={17} />
+        </Link>
+        <section className="home-news-panel" aria-label="Novedades">
+          <div className="home-news-heading"><span><Bell size={14} /> NOVEDADES</span><small>HELVETICA · CÍRCULO</small></div>
+          <div className="home-news-empty"><span className="home-news-mark">H.</span><p>Este espacio está reservado para las próximas novedades.</p></div>
+        </section>
+      </section>
       <section className="aurora-stories" aria-label="Historias del círculo">
         <div className="aurora-section-heading">
           <h2>Momentos</h2>
           <Link to="/dump">Ver todo <ArrowRight size={14} /></Link>
         </div>
         <MobileStories today={today} />
-      </section>
-
-      <section className="aurora-shortcuts" aria-label="Accesos rápidos">
-        <HomeChips />
       </section>
 
       <section className="aurora-compose">
@@ -883,7 +915,6 @@ export function MobileHome() {
           <h2>También por aquí</h2>
           <span>PARA HOY</span>
         </div>
-        <PetHero />
         <CircleMission />
         <div className="mobile-home-grid">
           <div className="mobile-home-tiles">
