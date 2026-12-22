@@ -14150,3 +14150,84 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
 @media(min-width:768px) {
   .network-app:has(.pet-page-layout) .pet-page-layout { width:min(720px,100%) !important; padding:28px 22px 80px !important; }
 }
+
+
+/* ===== HOME DASHBOARD — living circle overview ===== */
+.network-app .home-dashboard { display:grid; gap:12px; }
+.network-app .home-dashboard-top { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); gap:12px; }
+.network-app .home-pet-feature,
+.network-app .home-store-feature {
+  min-width:0; overflow:hidden; border:1px solid var(--aurora-line);
+  border-radius:22px; background:var(--aurora-card); color:var(--aurora-ink);
+}
+.network-app .home-pet-feature { padding:14px 14px 10px; }
+.network-app .home-dashboard-label {
+  display:flex; align-items:center; gap:7px; color:var(--aurora-muted);
+  font-size:9px; font-weight:850; letter-spacing:.16em;
+}
+.network-app .home-pet-greeting { margin:10px 0 2px; font-size:14px; font-weight:850; letter-spacing:-.03em; }
+.network-app .home-pet-greeting span { display:block; margin-top:3px; color:var(--aurora-muted); font-size:10px; font-weight:500; letter-spacing:0; }
+.network-app .home-pet-feature .pet-hero {
+  display:grid; grid-template-columns:88px minmax(0,1fr); align-items:center; gap:9px;
+  min-height:94px; margin:4px -3px 0; padding:5px 3px; border:0; background:transparent;
+}
+.network-app .home-pet-feature .pet-hero-art { width:88px; height:88px; border-radius:19px; background:var(--aurora-soft); }
+.network-app .home-pet-feature .pet-hero-art .pet-svg { width:100%; height:100%; }
+.network-app .home-pet-feature .pet-hero-info { min-width:0; gap:5px; }
+.network-app .home-pet-feature .pet-hero-info > small { font-size:9px; line-height:1.35; }
+.network-app .home-pet-feature .pet-hero-info > b { font-size:15px; line-height:1.1; }
+.network-app .home-pet-feature .pet-vital { margin-top:2px; }
+.network-app .home-store-feature {
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between;
+  padding:14px; text-decoration:none; transition:transform .2s ease,border-color .2s ease;
+}
+.network-app .home-store-visual {
+  display:flex; align-items:center; justify-content:space-between; width:100%;
+  margin:12px 0 10px; color:var(--aurora-ink);
+}
+.network-app .home-store-visual > svg:first-child { width:43px; height:43px; padding:10px; box-sizing:border-box; border-radius:14px; background:var(--aurora-soft); }
+.network-app .home-store-feature > b { font-size:13px; line-height:1.2; letter-spacing:-.03em; }
+.network-app .home-store-feature > small { margin-top:6px; color:var(--aurora-muted); font-size:10px; line-height:1.4; }
+.network-app .home-dm-notice {
+  display:flex; align-items:center; gap:11px; min-height:65px; padding:11px 14px;
+  border:1px solid var(--aurora-line); border-radius:19px; background:var(--aurora-card);
+  color:var(--aurora-ink); text-decoration:none; transition:transform .2s ease,border-color .2s ease;
+}
+.network-app .home-dm-notice.has-unread { border-color:var(--aurora-ink); background:var(--aurora-soft); }
+.network-app .home-dm-icon { display:grid; place-items:center; width:39px; height:39px; flex:none; border-radius:13px; background:var(--aurora-soft); }
+.network-app .home-dm-copy { display:grid; flex:1; min-width:0; gap:3px; }
+.network-app .home-dm-copy b { font-size:12px; }
+.network-app .home-dm-copy small { color:var(--aurora-muted); font-size:10px; }
+.network-app .home-dm-count { display:grid; place-items:center; min-width:24px; height:24px; padding:0 6px; border-radius:99px; background:var(--aurora-ink); color:var(--aurora-bg); font-size:10px; font-style:normal; font-weight:850; }
+.network-app .home-news-panel { overflow:hidden; border:1px solid var(--aurora-line); border-radius:20px; background:var(--aurora-card); }
+.network-app .home-news-heading { display:flex; justify-content:space-between; align-items:center; padding:13px 15px; border-bottom:1px solid var(--aurora-line); }
+.network-app .home-news-heading span { display:flex; align-items:center; gap:7px; font-size:9px; font-weight:900; letter-spacing:.16em; }
+.network-app .home-news-heading small { color:var(--aurora-muted); font-size:8px; letter-spacing:.1em; }
+.network-app .home-news-empty { display:flex; align-items:center; gap:12px; min-height:65px; padding:10px 15px; }
+.network-app .home-news-mark { display:grid; place-items:center; width:35px; height:35px; flex:none; border:1px solid var(--aurora-line); border-radius:12px; font-weight:950; letter-spacing:-.1em; }
+.network-app .home-news-empty p { margin:0; color:var(--aurora-muted); font-size:11px; line-height:1.45; }
+.network-app .home-store-feature:active,.network-app .home-dm-notice:active { transform:scale(.985); }
+@media(max-width:767px) {
+  .network-app .home-dashboard { gap:10px; }
+  .network-app .home-dashboard-top { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:9px; }
+  .network-app .home-pet-feature,.network-app .home-store-feature { border-radius:19px; }
+  .network-app .home-pet-feature { padding:12px 10px 9px; }
+  .network-app .home-pet-feature .pet-hero { grid-template-columns:68px minmax(0,1fr); gap:7px; min-height:78px; }
+  .network-app .home-pet-feature .pet-hero-art { width:68px; height:68px; border-radius:15px; }
+  .network-app .home-pet-feature .pet-hero-info > b { font-size:13px; }
+  .network-app .home-store-feature { padding:12px 10px; }
+  .network-app .home-store-feature > b { font-size:11px; }
+  .network-app .home-store-feature > small { font-size:9px; }
+  .network-app .home-dm-notice { min-height:59px; }
+  .network-app .home-news-empty { min-height:58px; }
+  .network-app .topbar {
+    background:var(--background) !important;
+    background-color:var(--background) !important;
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+    opacity:1 !important;
+    isolation:isolate;
+  }
+  .network-app .topbar::before,
+  .network-app .topbar::after { backdrop-filter:none !important; filter:none !important; opacity:1 !important; }
+}
