@@ -796,14 +796,14 @@ const FeedPost = memo(PostCard);
 export function MobileHome() {
   const network = useNetwork();
   const today = useToday();
-  const posts = network.posts.filter((post) => post.category !== "CONFESSIONS").slice(0, 6);
+  const posts = network.posts.filter((post) => post.category !== "CONFESSIONS").slice(0, 4);
   const me = network.profiles.find((profile) => profile.id === network.user.id);
 
   return (
     <div className="mobile-home">
       <header className="home-feed-heading">
         <div>
-          <span className="home-feed-kicker"><Sparkles size={13} /> TU CÍRCULO, EN DIRECTO</span>
+          <span className="home-feed-kicker"><Sparkles size={13} /> TU CÍRCULO, MÁS CERCA</span>
           <h1>Qué pasa, <em>{me?.display_name || me?.username || "tú"}</em>?</h1>
           <p>Lo que está pasando entre los tuyos.</p>
         </div>
@@ -815,7 +815,7 @@ export function MobileHome() {
       <section className="home-stories-section" aria-label="Historias del círculo">
         <div className="home-feed-sectionline">
           <span>AHORA MISMO</span>
-          <span className="home-live-indicator"><i /> CÍRCULO</span>
+          <span className="home-live-indicator">HISTORIAS</span>
         </div>
         <MobileStories today={today} />
       </section>
