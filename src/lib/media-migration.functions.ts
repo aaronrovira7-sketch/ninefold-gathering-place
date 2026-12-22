@@ -15,6 +15,7 @@ type StorageFile = {
 
 function isJpegOrPng(file: StorageFile) {
   const mime = file.mimeType.toLowerCase();
+  if (mime === "image/webp" || mime === "image/gif" || mime === "image/avif") return false;
   const extension = file.path.toLowerCase().split(".").pop();
   return (
     mime === "image/jpeg" ||
@@ -64,6 +65,7 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
 
     const bucket = supabaseAdmin.storage.from(BUCKET);
     const files: StorageFile[] = [];
+    const backupPaths = new Set<string>();
 
     async function walk(prefix: string, depth: number): Promise<void> {
       if (depth > 8) throw new Error("La estructura del almacenamiento es demasiado profunda.");
@@ -89,6 +91,10 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
             await walk(path, depth + 1);
             continue;
           }
+          if (path.startsWith(`${BACKUP_PREFIX}/`)) {
+            backupPaths.add(path);
+            continue;
+          }
 
           files.push({
             path,
@@ -108,11 +114,6 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
     await walk("", 0);
     files.sort((a, b) => a.path.localeCompare(b.path));
 
-    const backupPaths = new Set(
-      files
-        .filter((file) => file.path.startsWith(`${BACKUP_PREFIX}/`))
-        .map((file) => file.path),
-    );
     const candidates = files.filter(
       (file) =>
         !file.path.startsWith(`${BACKUP_PREFIX}/`) &&
@@ -161,23 +162,26 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
           throw new Error(originalError?.message ?? "No se pudo descargar el original.");
         }
 
-        const { data: optimized, error: transformError } = await bucket.download(file.path, {
-          transform: {
-            width: 1600,
-            height: 1600,
-            resize: "contain",
-            quality: 80,
-            format: "webp",
-          },
-        });
-
-        if (transformError || !optimized) {
-          throw new Error(
-            transformError?.message ??
-              "Supabase no devolvió la versión WebP. Comprueba que Image Transformations está disponible.",
-          );
+        const supabaseUrl = process.env["SUPABASE_URL"];
+        const serviceKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+        if (!supabaseUrl || !serviceKey) {
+          throw new Error("Falta la configuración privada de Supabase en el servidor.");
         }
-
+        const encodedPath = file.path.split("/").map(encodeURIComponent).join("/");
+        const params = new URLSearchParams({ width: "1600", height: "1600", resize: "contain", quality: "80" });
+        const headers = new Headers({ apikey: serviceKey, Accept: "image/webp" });
+        if (!serviceKey.startsWith("sb_secret_") && !serviceKey.startsWith("sb_publishable_")) {
+          headers.set("Authorization", `Bearer ${serviceKey}`);
+        }
+        const response = await fetch(
+          `${supabaseUrl}/storage/v1/render/image/authenticated/${BUCKET}/${encodedPath}?${params}`,
+          { headers },
+        );
+        if (!response.ok) {
+          const detail = (await response.text()).slice(0, 180);
+          throw new Error(`Supabase Image Transformations respondió ${response.status}${detail ? `: ${detail}` : ""}.`);
+        }
+        const optimized = await response.blob();
         const signature = new Uint8Array(await optimized.slice(0, 12).arrayBuffer());
         if (!isWebp(signature)) {
           throw new Error("La transformación no devolvió un archivo WebP válido.");
