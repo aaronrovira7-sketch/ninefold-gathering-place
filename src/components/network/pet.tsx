@@ -46,6 +46,7 @@ import {
 import { Avatar, useNetwork } from "./shell";
 
 type CareRow = { user_id: string; kind: string; created_at: string };
+type DailyClaimRow = { day: string };
 
 /** Estado de la mascota y los últimos cuidados (null si falta la migración). */
 export function usePet() {
@@ -54,16 +55,17 @@ export function usePet() {
     refetchInterval: 15_000,
     staleTime: 8_000,
     queryFn: async () => {
-      const [a, b] = await Promise.all([
+      const [a, b, c] = await Promise.all([
         supabase.from("pet").select("*").eq("id", 1).maybeSingle(),
         supabase
           .from("pet_care")
           .select("user_id,kind,created_at")
           .order("created_at", { ascending: false })
           .limit(200),
+        supabase.from("pet_daily_claims").select("day").order("day", { ascending: false }).limit(10),
       ]);
       if (a.error || !a.data) return null;
-      return { pet: a.data as PetRow, care: (b.data ?? []) as CareRow[] };
+      return { pet: a.data as PetRow, care: (b.data ?? []) as CareRow[], claims: (c.data ?? []) as DailyClaimRow[] };
     },
   });
 }
@@ -209,10 +211,25 @@ function useCare() {
 export function PetCard() {
   const { n, q, pet, now, energy, mood, aliveHours, stage, name, stats } = usePetView();
   const { care, msg } = useCare();
+  const [dailyMsg, setDailyMsg] = useState("");
+  const dailyClaim = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("claim_pet_daily");
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: async () => {
+      setDailyMsg("Recompensa añadida: +25 monedas y +25 XP.");
+      await q.refetch();
+    },
+    onError: (e: Error) => setDailyMsg(e.message),
+  });
   const data = q.data;
   const streak = n.streaks[n.user.id] ?? 0;
   const mine = (data?.care ?? []).filter((c) => c.user_id === n.user.id);
   const lastOf = (k: string) => mine.find((c) => c.kind === k)?.created_at;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(now));
+  const dailyKinds = new Set(mine.filter((c) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(c.created_at)) === today).map((c) => c.kind)).size;
+  const dailyClaimed = (data?.claims ?? []).some((c) => c.day === today);
   const left = {
     feed: cooldownLeft(lastOf("feed"), FEED_WAIT_MS, now),
     play: cooldownLeft(lastOf("play"), PLAY_WAIT_MS, now),
@@ -250,7 +267,7 @@ export function PetCard() {
         type="button"
         className="pet-act"
         data-tone={tone}
-        disabled={wait > 0 || care.isPending || (kind !== "feed" && kind !== "medicine" && mood === "fainted") || (kind === "medicine" && stats.health > 92)}
+        disabled={wait > 0 || care.isPending || (kind !== "feed" && kind !== "medicine" && kind !== "rest" && mood === "fainted") || (kind === "medicine" && stats.health > 92)}
         onClick={() => care.mutate(kind)}
       >
         <span className="pet-act-icon">
@@ -279,6 +296,7 @@ export function PetCard() {
             {streak} {streak === 1 ? "día" : "días"}
           </b>
         </span>
+        <span className="pet-chip">◈ {stats.coins} MONEDAS</span>
         <span className="pet-chip gold">
           {MOOD_TEXT[mood].replace(", ¡ayudadla!", "")} <Sparkles size={12} aria-hidden="true" />
         </span>
@@ -319,6 +337,12 @@ export function PetCard() {
         <div><small>NIVEL</small><b>{stats.level}</b></div>
         <div className="pet-xp-track"><i style={{ width: `${stats.xp % 100}%` }} /></div>
         <small>{stats.xp % 100}/100 XP</small>
+      </div>
+      <div className="pet-daily-quest">
+        <div className="pet-daily-copy"><small>MISIÓN DIARIA</small><b>Cuídala de 3 formas distintas</b><span>Recompensa: 25 monedas + 25 XP</span></div>
+        <div className="pet-daily-progress"><b>{Math.min(3, dailyKinds)}/3</b><div><i style={{ width: `${Math.min(100, dailyKinds / 3 * 100)}%` }} /></div></div>
+        <button type="button" disabled={dailyClaimed || dailyKinds < 3 || dailyClaim.isPending} onClick={() => dailyClaim.mutate()}>{dailyClaimed ? "RECOMPENSA COBRADA" : dailyKinds >= 3 ? "COBRAR RECOMPENSA" : "MISIÓN EN CURSO"}</button>
+        {dailyMsg && <small className="pet-daily-message">{dailyMsg}</small>}
       </div>
       <p className="pet-hint">
         {stage === "egg"
