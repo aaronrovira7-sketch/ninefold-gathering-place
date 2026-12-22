@@ -13906,3 +13906,97 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
 @media(prefers-reduced-motion:reduce) {
   .pet-stage .pet-body,.pet-bubble-float,.pet-bubble { animation:none!important; }
 }
+
+
+/* ===== H. PET / pocket creature — complete mobile rebuild ===== */
+.network-app:has(.pet-full) { background:#080808 !important; }
+.network-app:has(.pet-full) .main-container,
+.network-app:has(.pet-full) .main-content,
+.network-app:has(.pet-full) .topbar { background:#080808 !important; }
+.network-app:has(.pet-full) .mobile-tabs { display:none !important; }
+.network-app:has(.pet-full) .topbar { display:none !important; }
+.network-app:has(.pet-full) .main-content { padding:0 !important; margin:0 !important; }
+.network-app:has(.pet-full) .pet-full {
+  position:fixed; inset:0; z-index:90; display:flex; flex-direction:column; gap:16px;
+  box-sizing:border-box; width:100%; height:100dvh; overflow-y:auto; overflow-x:hidden;
+  padding:calc(14px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 50% 0%,#242424 0%,#101010 42%,#070707 100%) !important;
+  color:#f4f4f4; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+}
+.network-app:has(.pet-full) .pet-screen {
+  display:flex; flex-direction:column; gap:14px; min-height:0; padding:0;
+  overflow:visible; border:0; border-radius:0; background:transparent !important; box-shadow:none;
+}
+.network-app:has(.pet-full) .pet-screen::before { display:none; }
+.network-app:has(.pet-full) .pet-top-row {
+  display:flex; flex-wrap:nowrap; align-items:center; gap:9px; padding:0 0 13px;
+  border-bottom:1px solid #ffffff20;
+}
+.network-app:has(.pet-full) .pet-back {
+  width:40px;height:40px;margin:0;flex:none;border:1px solid #ffffff24;background:#ffffff0b;
+}
+.network-app:has(.pet-full) .pet-title { margin-right:auto;font-size:11px;letter-spacing:.2em;color:#f5f5f5; }
+.network-app:has(.pet-full) .pet-chip { padding:7px 9px;font-size:10px;border-color:#ffffff20;background:#ffffff08;color:#ddd; }
+.network-app:has(.pet-full) .pet-chip.gold { border-color:#ffffff30;background:#ffffff12;color:#fff; }
+.network-app:has(.pet-full) .pet-info-row { display:flex;align-items:center;gap:6px; }
+.network-app:has(.pet-full) .pet-chip.soft { margin:0 7px 0 0;padding:0;border:0;background:transparent;color:#aaa;font-size:10px;letter-spacing:.12em; }
+.network-app:has(.pet-full) .pet-console {
+  width:100%;box-sizing:border-box;padding:12px;border:1px solid #ffffff30;border-radius:26px;
+  background:linear-gradient(145deg,#292929,#111 75%);box-shadow:0 18px 38px #0008,inset 0 1px #ffffff20;
+}
+.network-app:has(.pet-full) .pet-console-label,
+.network-app:has(.pet-full) .pet-console-footer { color:#aaa;font-size:8px;letter-spacing:.14em; }
+.network-app:has(.pet-full) .pet-stage {
+  display:grid;place-items:center;min-height:clamp(210px,30dvh,290px);height:clamp(210px,30dvh,290px);
+  border:5px solid #050505;border-radius:15px;overflow:hidden;
+  background:linear-gradient(145deg,#d7d7d7,#bcbcbc);box-shadow:inset 0 0 0 1px #fff;
+}
+.network-app:has(.pet-full) .pet-stage::before {
+  opacity:.22;background-image:linear-gradient(#777 1px,transparent 1px),linear-gradient(90deg,#777 1px,transparent 1px);
+  background-size:16px 16px;
+}
+.network-app:has(.pet-full) .pet-stage .pet-svg {
+  width:min(190px,58%);height:auto;max-height:88%;filter:drop-shadow(0 8px 3px #0002);
+  image-rendering:pixelated;
+}
+.network-app:has(.pet-full) .pet-stage .pet-aura,
+.network-app:has(.pet-full) .pet-stage .pet-orbit,
+.network-app:has(.pet-full) .pet-stage .pet-orbit-2 { display:none; }
+.network-app:has(.pet-full) .pet-stage .pet-body { animation:pet-bob 2.8s steps(2,end) infinite; }
+.network-app:has(.pet-full) .pet-room-sign { top:10px;left:12px;color:#444;font-size:8px;letter-spacing:.15em; }
+.network-app:has(.pet-full) .pet-room-floor { bottom:16px;left:27%;right:27%;height:8px; }
+.network-app:has(.pet-full) .pet-console-footer { padding:9px 5px 1px; }
+.network-app:has(.pet-full) .pet-status-grid { display:grid;grid-template-columns:1fr 1fr;gap:9px; }
+.network-app:has(.pet-full) .pet-status-item {
+  min-width:0;padding:11px;border:1px solid #ffffff20;border-radius:15px;background:#ffffff08;
+}
+.network-app:has(.pet-full) .pet-status-item > span { font-size:19px;color:#eee; }
+.network-app:has(.pet-full) .pet-status-item small { color:#999;font-size:8px; }
+.network-app:has(.pet-full) .pet-status-item b { font-size:13px; }
+.network-app:has(.pet-full) .pet-status-track { background:#ffffff20;height:4px; }
+.network-app:has(.pet-full) .pet-status-track i { background:#eee; }
+.network-app:has(.pet-full) .pet-hint { margin:0;text-align:center;color:#aaa;font-size:9px;letter-spacing:.08em; }
+.network-app:has(.pet-full) .pet-actions-heading { margin-top:2px;color:#eee;font-size:10px; }
+.network-app:has(.pet-full) .pet-actions-heading small { color:#777;font-size:8px; }
+.network-app:has(.pet-full) .pet-grid { display:grid;grid-template-columns:1fr 1fr;gap:9px; }
+.network-app:has(.pet-full) .pet-act {
+  min-height:62px;padding:10px;border:1px solid #ffffff20;border-radius:15px;
+  background:#ffffff09;color:#f4f4f4;box-shadow:none;
+}
+.network-app:has(.pet-full) .pet-act-icon { width:35px;height:35px;border-radius:11px;border:1px solid #ffffff20;background:#ffffff0d!important; }
+.network-app:has(.pet-full) .pet-act-text b { font-size:10px;letter-spacing:.12em; }
+.network-app:has(.pet-full) .pet-act-text small { font-size:9px;color:#999; }
+.network-app:has(.pet-full) .pet-care-log,
+.network-app:has(.pet-full) .pet-pair,
+.network-app:has(.pet-full) .pet-rank,
+.network-app:has(.pet-full) .pet-cycle { display:none; }
+.network-app:has(.pet-full) .pet-msg { margin:0;padding:9px;border-radius:12px;background:#ffffff0c;color:#eee; }
+@media(min-width:768px) {
+  .network-app:has(.pet-full) .pet-full { position:relative;inset:auto;width:min(760px,100%);height:auto;min-height:100vh;margin:0 auto;padding:32px;background:#0a0a0a !important; }
+  .network-app:has(.pet-full) .pet-screen { padding:20px; }
+  .network-app:has(.pet-full) .pet-stage { height:340px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .network-app:has(.pet-full) .pet-stage .pet-body { animation:none!important; }
+}
