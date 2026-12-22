@@ -6,15 +6,11 @@ import {
   ChevronLeft,
   Crown,
   Drumstick,
-  Droplets,
-  Dumbbell,
   Flame,
   Gamepad2,
   Heart,
   HeartHandshake,
   PawPrint,
-  Pill,
-  Moon,
   Sparkles,
   Store,
 } from "lucide-react";
@@ -26,11 +22,6 @@ import {
   energyNow,
   fmtWait,
   FEED_WAIT_MS,
-  WASH_WAIT_MS,
-  TRAIN_WAIT_MS,
-  REST_WAIT_MS,
-  MEDICINE_WAIT_MS,
-  petStatsNow,
   hatchPercent,
   WARM_WAIT_MS,
   MOOD_TEXT,
@@ -45,7 +36,6 @@ import {
 import { Avatar, useNetwork } from "./shell";
 
 type CareRow = { user_id: string; kind: string; created_at: string };
-type DailyClaimRow = { day: string };
 
 /** Estado de la mascota y los últimos cuidados (null si falta la migración). */
 export function usePet() {
@@ -54,21 +44,19 @@ export function usePet() {
     refetchInterval: 15_000,
     staleTime: 8_000,
     queryFn: async () => {
-      const [a, b, c] = await Promise.all([
+      const [a, b] = await Promise.all([
         supabase.from("pet").select("*").eq("id", 1).maybeSingle(),
         supabase
           .from("pet_care")
           .select("user_id,kind,created_at")
           .order("created_at", { ascending: false })
           .limit(200),
-        supabase.from("pet_daily_claims").select("day").order("day", { ascending: false }).limit(10),
       ]);
       if (a.error || !a.data) return null;
-      return { pet: a.data as PetRow, care: (b.data ?? []) as CareRow[], claims: (c.data ?? []) as DailyClaimRow[] };
+      return { pet: a.data as PetRow, care: (b.data ?? []) as CareRow[] };
     },
   });
 }
-
 
 export function Creature({
   mood,
@@ -145,24 +133,19 @@ function usePetView() {
   }, []);
   const pet = q.data?.pet;
   const energy = pet ? energyNow(pet, now) : 0;
-  const stats = pet ? petStatsNow(pet, now) : { hunger: 0, happiness: 0, cleanliness: 0, health: 0, xp: 0, level: 1, coins: 0 };
-  const mood = moodOf(energy, stats);
+  const mood = moodOf(energy);
   const aliveHours =
     pet && mood !== "fainted" ? (now - new Date(pet.alive_since).getTime()) / 3_600_000 : 0;
   const stage = stageOf(aliveHours);
   const name = "Arial";
-  return { n, q, pet, now, energy, mood, aliveHours, stage, name, stats };
+  return { n, q, pet, now, energy, mood, aliveHours, stage, name };
 }
 
-type Kind = "feed" | "play" | "warm" | "wash" | "train" | "rest" | "medicine";
+type Kind = "feed" | "play" | "warm";
 const DONE: Record<Kind, string> = {
   feed: "¡Ñam! Le has dado de comer.",
   play: "¡Ha jugado contigo!",
   warm: "Le has dado calor. Se siente querida.",
-  wash: "Está limpia y reluciente.",
-  train: "Entrenamiento completado. Ha ganado experiencia.",
-  rest: "Ha descansado y recuperado energía.",
-  medicine: "Tratamiento aplicado. Su salud ha mejorado.",
 };
 
 function useCare() {
@@ -170,32 +153,14 @@ function useCare() {
   const [msg, setMsg] = useState("");
   const m = useMutation({
     mutationFn: async (kind: Kind) => {
-      // Read the persisted XP before and after the RPC. This catches a stale
-      // database function instead of silently reporting a successful action.
-      const before = await supabase.from("pet").select("xp,level").eq("id", 1).maybeSingle();
-      if (before.error) throw new Error(`No se pudo leer la experiencia: ${before.error.message}`);
-
       const { error } = await supabase.rpc("care_pet", { p_kind: kind });
       if (error) throw new Error(error.message);
-
-      const after = await supabase.from("pet").select("*").eq("id", 1).maybeSingle();
-      if (after.error || !after.data) {
-        throw new Error(`El cuidado se ha registrado, pero no se pudo actualizar la mascota: ${after.error?.message ?? "sin datos"}`);
-      }
-      const gained = Number(after.data.xp ?? 0) - Number(before.data?.xp ?? 0);
-      if (gained <= 0) {
-        throw new Error("El cuidado se ha registrado, pero Supabase no ha sumado XP. La función care_pet de la base de datos necesita actualizarse.");
-      }
-      return { kind, pet: after.data as PetRow };
+      return kind;
     },
-    onSuccess: async ({ kind, pet }) => {
+    onSuccess: async (kind) => {
       haptic(kind === "feed" ? [15, 40, 15] : 12);
-      setMsg(`${DONE[kind]} +XP actualizado.`);
-      // Update the visible pet immediately, then refresh care history and claims.
-      qc.setQueryData(["pet"], (current: { pet: PetRow; care: CareRow[]; claims: DailyClaimRow[] } | null | undefined) =>
-        current ? { ...current, pet } : current
-      );
-      await qc.refetchQueries({ queryKey: ["pet"], type: "active" });
+      setMsg(DONE[kind]);
+      await qc.invalidateQueries({ queryKey: ["pet"] });
     },
     onError: (e: Error) => setMsg(e.message),
   });
@@ -204,35 +169,16 @@ function useCare() {
 
 /** Pantalla completa e inmersiva de la mascota. */
 export function PetCard() {
-  const { n, q, pet, now, energy, mood, aliveHours, stage, name, stats } = usePetView();
+  const { n, q, pet, now, energy, mood, aliveHours, stage, name } = usePetView();
   const { care, msg } = useCare();
-  const [dailyMsg, setDailyMsg] = useState("");
-  const dailyClaim = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.rpc("claim_pet_daily");
-      if (error) throw new Error(error.message);
-    },
-    onSuccess: async () => {
-      setDailyMsg("Recompensa añadida: +25 monedas y +25 XP.");
-      await q.refetch();
-    },
-    onError: (e: Error) => setDailyMsg(e.message),
-  });
   const data = q.data;
   const streak = n.streaks[n.user.id] ?? 0;
   const mine = (data?.care ?? []).filter((c) => c.user_id === n.user.id);
   const lastOf = (k: string) => mine.find((c) => c.kind === k)?.created_at;
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(now));
-  const dailyKinds = new Set(mine.filter((c) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(c.created_at)) === today).map((c) => c.kind)).size;
-  const dailyClaimed = (data?.claims ?? []).some((c) => c.day === today);
   const left = {
     feed: cooldownLeft(lastOf("feed"), FEED_WAIT_MS, now),
     play: cooldownLeft(lastOf("play"), PLAY_WAIT_MS, now),
     warm: cooldownLeft(lastOf("warm"), WARM_WAIT_MS, now),
-    wash: cooldownLeft(lastOf("wash"), WASH_WAIT_MS, now),
-    train: cooldownLeft(lastOf("train"), TRAIN_WAIT_MS, now),
-    rest: cooldownLeft(lastOf("rest"), REST_WAIT_MS, now),
-    medicine: cooldownLeft(lastOf("medicine"), MEDICINE_WAIT_MS, now),
   };
   const last = data?.care[0];
   const lastBy = n.profiles.find((p) => p.id === last?.user_id);
@@ -261,7 +207,7 @@ export function PetCard() {
         type="button"
         className="pet-act"
         data-tone={tone}
-        disabled={wait > 0 || care.isPending || (kind !== "feed" && kind !== "medicine" && kind !== "rest" && mood === "fainted") || (kind === "medicine" && stats.health > 92)}
+        disabled={wait > 0 || care.isPending || (kind !== "feed" && mood === "fainted")}
         onClick={() => care.mutate(kind)}
       >
         <span className="pet-act-icon">
@@ -290,7 +236,6 @@ export function PetCard() {
             {streak} {streak === 1 ? "día" : "días"}
           </b>
         </span>
-        <span className="pet-chip">◈ {stats.coins} MONEDAS</span>
         <span className="pet-chip gold">
           {MOOD_TEXT[mood].replace(", ¡ayudadla!", "")} <Sparkles size={12} aria-hidden="true" />
         </span>
@@ -319,24 +264,9 @@ export function PetCard() {
         </div>
         <div className="pet-console-footer"><span>ESTADO: {MOOD_TEXT[mood].toUpperCase()}</span><span>{daysLabel(aliveHours)}</span></div>
       </div>
-      <div className="pet-status-grid pet-needs-grid">
-        {([["VITALIDAD", energy, "♡"], ["HAMBRE", stats.hunger, "◒"], ["ÁNIMO", stats.happiness, "✳"], ["HIGIENE", stats.cleanliness, "◇"], ["SALUD", stats.health, "+" ]] as const).map(([label, value, symbol]) => (
-          <div className="pet-status-item" key={label} data-low={value < 25 || undefined}>
-            <span>{symbol}</span><small>{label}</small><b>{Math.round(value)}%</b>
-            <div className="pet-status-track"><i style={{ width: `${value}%` }} /></div>
-          </div>
-        ))}
-      </div>
-      <div className="pet-level-row">
-        <div><small>NIVEL</small><b>{stats.level}</b></div>
-        <div className="pet-xp-track"><i style={{ width: `${stats.xp % 100}%` }} /></div>
-        <small>{stats.xp % 100}/100 XP</small>
-      </div>
-      <div className="pet-daily-quest">
-        <div className="pet-daily-copy"><small>MISIÓN DIARIA</small><b>Cuídala de 3 formas distintas</b><span>Recompensa: 25 monedas + 25 XP</span></div>
-        <div className="pet-daily-progress"><b>{Math.min(3, dailyKinds)}/3</b><div><i style={{ width: `${Math.min(100, dailyKinds / 3 * 100)}%` }} /></div></div>
-        <button type="button" disabled={dailyClaimed || dailyKinds < 3 || dailyClaim.isPending} onClick={() => dailyClaim.mutate()}>{dailyClaimed ? "RECOMPENSA COBRADA" : dailyKinds >= 3 ? "COBRAR RECOMPENSA" : "MISIÓN EN CURSO"}</button>
-        {dailyMsg && <small className="pet-daily-message">{dailyMsg}</small>}
+      <div className="pet-status-grid">
+        <div className="pet-status-item"><span>♡</span><small>VITALIDAD</small><b>{Math.round(energy)}%</b><div className="pet-status-track"><i style={{ width: `${energy}%` }} /></div></div>
+        <div className="pet-status-item"><span>◷</span><small>EDAD</small><b>{days} {days === 1 ? "DÍA" : "DÍAS"}</b><div className="pet-status-track"><i style={{ width: `${Math.min(100, (aliveHours / 480) * 100)}%` }} /></div></div>
       </div>
       <p className="pet-hint">
         {stage === "egg"
@@ -345,18 +275,19 @@ export function PetCard() {
             ? `Récord de vida: ${Math.floor(Number(pet.best_hours) / 24)} días`
             : "Que no baje de 0, es cosa de todos"}
       </p>
-      <div className="pet-actions-heading"><span>ACCIONES Y RUTINAS</span><small>GESTIONA SUS NECESIDADES</small></div>
+      <div className="pet-actions-heading"><span>QUÉ HACEMOS HOY</span><small>ELIGE UNA ACCIÓN</small></div>
       <div className="pet-grid">
-        {btn("feed", "ALIMENTAR", "Hambre +34 · 4 h", Drumstick, "green")}
-        {btn("play", "JUGAR", "Ánimo +24 · 2 h", Gamepad2, "blue")}
-        {btn("wash", "BAÑAR", "Higiene +38 · 3 h", Droplets, "blue")}
-        {btn("train", "ENTRENAR", "18 XP · 8 h", Dumbbell, "orange")}
-        {btn("rest", "DORMIR", "Energía +28 · 4 h", Moon, "purple")}
-        {btn("medicine", "MEDICINA", "Salud +28 · 12 h", Pill, "orange")}
-        {btn("warm", "MIMAR", "Ánimo +12 · 3 h", HeartHandshake, "green")}
+        {btn("feed", "COMER", "Nutrición +20", Drumstick, "green")}
+        {btn("play", "JUGAR", "Diversión +6", Gamepad2, "blue")}
+        {btn("warm", "CUIDAR", "Calor vital +10", HeartHandshake, "orange")}
         <Link to="/tienda" className="pet-act" data-tone="purple">
-          <span className="pet-act-icon"><Store size={22} /></span>
-          <span className="pet-act-text"><b>TIENDA</b><small>Funciones por racha</small></span>
+          <span className="pet-act-icon">
+            <Store size={22} />
+          </span>
+          <span className="pet-act-text">
+            <b>TIENDA</b>
+            <small>Funciones por racha</small>
+          </span>
         </Link>
       </div>
       {msg && <p className="pet-msg">{msg}</p>}
@@ -397,6 +328,7 @@ export function PetCard() {
           </ol>
         </div>
       )}
+}
     </section>
   );
 }
