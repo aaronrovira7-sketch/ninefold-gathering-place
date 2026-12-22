@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -392,24 +391,12 @@ export function PetHero() {
   );
 }
 
-/** Página completa: en móvil ocupa toda la pantalla (por encima de la cabecera, debajo del dock). */
+/** Página de mascota: flujo normal, sin portal ni capas fixed. */
 export function PetPage({ children }: { children?: React.ReactNode }) {
-  const [mobile, setMobile] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
-  );
-  const [host, setHost] = useState<Element | null>(null);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const on = () => setMobile(mq.matches);
-    mq.addEventListener("change", on);
-    setHost(document.querySelector(".network-app"));
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  const body = (
-    <div className="pet-full">
+  return (
+    <main className="pet-page-layout">
       <PetCard />
-      {children}
-    </div>
+      {children && <div className="pet-elections">{children}</div>}
+    </main>
   );
-  return mobile && host ? createPortal(body, host) : body;
 }
