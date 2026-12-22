@@ -12667,3 +12667,222 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
     display: none !important;
   }
 }
+
+
+/* HELVETICA ZINE — editorial feed direction */
+@media (max-width: 767px) {
+  .network-app .home-feed-stream {
+    gap: 18px !important;
+  }
+  .network-app .home-feed-stream-heading {
+    align-items: flex-end;
+    padding: 0 0 13px !important;
+    border-bottom: 2px solid var(--foreground);
+  }
+  .network-app .home-feed-stream-heading h2 {
+    margin: 0 !important;
+    font-size: clamp(42px, 12vw, 58px) !important;
+    line-height: .86 !important;
+    letter-spacing: -.095em !important;
+    font-weight: 950 !important;
+    text-transform: uppercase;
+  }
+  .network-app .home-feed-stream-heading .home-feed-kicker {
+    font-size: 9px;
+    letter-spacing: .18em;
+  }
+  .network-app .home-feed-count {
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 0 2px !important;
+    background: transparent !important;
+    font-size: 10px !important;
+  }
+  .network-app .home-feed-posts {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0 !important;
+    border-top: 1px solid var(--border);
+  }
+  .network-app .home-feed-post-wrap.feed-zine-item {
+    position: relative;
+    display: block;
+    padding: 22px 0 20px 52px;
+    border-bottom: 1px solid var(--border);
+    min-height: 150px;
+  }
+  .network-app .home-feed-post-wrap.feed-zine-item::before {
+    content: attr(data-index);
+    position: absolute;
+    top: 17px;
+    left: 0;
+    width: 40px;
+    color: var(--foreground);
+    font-size: 32px;
+    line-height: .9;
+    font-weight: 950;
+    letter-spacing: -.1em;
+    font-variant-numeric: tabular-nums;
+    opacity: .24;
+  }
+  .network-app .home-feed-post-wrap .home-feed-new-label {
+    display: block;
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+    font-size: 8px !important;
+    line-height: 1 !important;
+    letter-spacing: .17em !important;
+    font-weight: 900;
+  }
+  .network-app .home-feed-post-wrap .post-card {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .network-app .home-feed-post-wrap .post-card::before,
+  .network-app .home-feed-post-wrap .post-card::after {
+    display: none !important;
+    content: none !important;
+  }
+  .network-app .home-feed-post-wrap .post-card > header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    margin: 0 0 16px !important;
+  }
+  .network-app .home-feed-post-wrap .post-card > header .avatar,
+  .network-app .home-feed-post-wrap .post-card > header [class*="avatar"] {
+    flex: 0 0 42px;
+    width: 42px !important;
+    height: 42px !important;
+  }
+  .network-app .home-feed-post-wrap .post-author {
+    min-width: 0;
+    flex: 1;
+  }
+  .network-app .home-feed-post-wrap .post-author > b {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px !important;
+    line-height: 1.15;
+    letter-spacing: -.025em;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .network-app .home-feed-post-wrap .post-author > span {
+    display: block;
+    margin-top: 4px !important;
+    color: var(--muted-foreground);
+    font-size: 10px !important;
+    letter-spacing: .015em;
+  }
+  .network-app .home-feed-post-wrap .post-body {
+    margin: 0 0 15px !important;
+    padding: 0 !important;
+    color: var(--foreground);
+    font-size: clamp(21px, 6vw, 27px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.065em;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .network-app .home-feed-post-wrap .post-image {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 390px !important;
+    margin: 0 0 14px !important;
+    object-fit: cover;
+    filter: grayscale(1);
+  }
+  .network-app .home-feed-post-wrap .h-givers {
+    margin: 0 0 13px !important;
+    padding: 9px 0 0 !important;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 11px !important;
+    line-height: 1.4;
+  }
+  .network-app .home-feed-post-wrap .post-actions {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 17px !important;
+    width: 100% !important;
+    min-height: 30px !important;
+    margin: 0 !important;
+    padding: 9px 0 0 !important;
+    border-top: 1px solid var(--border) !important;
+    background: transparent !important;
+  }
+  .network-app .home-feed-post-wrap .post-actions > button,
+  .network-app .home-feed-post-wrap .post-actions > .save-post {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    min-height: 28px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: var(--foreground) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 10px !important;
+    font-weight: 800;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .network-app .home-feed-post-wrap .post-actions > button:active {
+    transform: scale(.94);
+  }
+  .network-app .home-feed-post-wrap .post-actions > .save-post {
+    margin-left: auto !important;
+  }
+  .network-app .home-feed-post-wrap .post-actions .selected {
+    color: var(--foreground) !important;
+    opacity: .55;
+  }
+  .network-app .home-feed-post-wrap .post-actions svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.8;
+  }
+  .network-app .home-feed-post-wrap .post-actions .h-mark {
+    font-size: 16px;
+  }
+  .network-app .home-feed-post-wrap .streak-badge {
+    border: 1px solid var(--border) !important;
+    border-radius: 3px !important;
+    padding: 2px 5px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .network-app .home-all-posts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-top: 2px solid var(--foreground);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0 !important;
+    color: var(--foreground);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .13em;
+    background: transparent !important;
+  }
+}
