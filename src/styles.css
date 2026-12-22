@@ -14000,3 +14000,31 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
 @media(prefers-reduced-motion:reduce) {
   .network-app:has(.pet-full) .pet-stage .pet-body { animation:none!important; }
 }
+
+
+/* HOTFIX: keep the actual Tamagotchi display visible inside the console. */
+.network-app:has(.pet-full) .pet-console {
+  display:block !important; height:auto !important; min-height:0 !important;
+  flex:0 0 auto !important; overflow:visible !important;
+}
+.network-app:has(.pet-full) .pet-console > .pet-stage {
+  display:grid !important; position:relative !important; visibility:visible !important;
+  opacity:1 !important; width:100% !important;
+  height:clamp(220px, 31dvh, 290px) !important;
+  min-height:220px !important; max-height:290px !important;
+  flex:0 0 auto !important; overflow:hidden !important;
+  background:linear-gradient(145deg,#dedede,#bdbdbd) !important;
+}
+.network-app:has(.pet-full) .pet-console > .pet-stage > .pet-svg {
+  display:block !important; visibility:visible !important; opacity:1 !important;
+  width:min(190px,58%) !important; height:auto !important; max-height:88% !important;
+  margin:auto !important;
+}
+.network-app:has(.pet-full) .pet-console > .pet-console-footer {
+  display:flex !important; visibility:visible !important; opacity:1 !important;
+}
+.network-app:has(.pet-full) .pet-console-label {
+  display:flex !important; visibility:visible !important; opacity:1 !important;
+}
+.network-app:has(.pet-full) .pet-actions-heading,
+.network-app:has(.pet-full) .pet-grid { position:relative; z-index:1; }
