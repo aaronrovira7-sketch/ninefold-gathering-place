@@ -135,7 +135,7 @@ export const migrateNetworkMediaFn = createServerFn({ method: "POST" })
         totalBytes: candidates.reduce((sum, file) => sum + file.size, 0),
         webpCount,
         gifCount,
-        cursor: 0,
+        cursor: "",
         processed: 0,
         converted: 0,
         skipped: 0,
