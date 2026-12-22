@@ -420,7 +420,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   }
   return (
     <div
-      className={`network-app halftone-theme ${prefRecord["theme"] === "light" ? "halftone-light" : "halftone-dark"}`}
+      className={`network-app aurora-motion halftone-theme ${prefRecord["theme"] === "light" ? "halftone-light" : "halftone-dark"}`}
     >
       <InAppToasts />
       <IconPopup />
