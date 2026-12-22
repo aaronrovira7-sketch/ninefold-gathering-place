@@ -31,11 +31,12 @@ export type PetStats = { hunger: number; happiness: number; cleanliness: number;
 
 export function petStatsNow(p: PetRow, now = Date.now()): PetStats {
   const hours = Math.max(0, (now - new Date(p.updated_at).getTime()) / 3_600_000);
-  const hunger = Math.max(0, Number(p.hunger) - hours * 2);
-  const happiness = Math.max(0, Number(p.happiness) - hours * 1.25);
-  const cleanliness = Math.max(0, Number(p.cleanliness) - hours * 1.1);
-  const health = Math.max(0, Math.min(100, Number(p.health) + (Math.min(hunger, happiness, cleanliness) < 20 ? -hours * 1.5 : Math.min(hunger, happiness, cleanliness) > 65 ? hours * 0.35 : 0)));
-  return { hunger, happiness, cleanliness, health, xp: Number(p.xp), level: Number(p.level), coins: Number(p.coins) };
+  const hunger = Math.max(0, Number(p.hunger ?? 80) - hours * 2);
+  const happiness = Math.max(0, Number(p.happiness ?? 75) - hours * 1.25);
+  const cleanliness = Math.max(0, Number(p.cleanliness ?? 90) - hours * 1.1);
+  const healthBase = Number(p.health ?? 100);
+  const health = Math.max(0, Math.min(100, healthBase + (Math.min(hunger, happiness, cleanliness) < 20 ? -hours * 1.5 : Math.min(hunger, happiness, cleanliness) > 65 ? hours * 0.35 : 0)));
+  return { hunger, happiness, cleanliness, health, xp: Number(p.xp ?? 0), level: Number(p.level ?? 1), coins: Number(p.coins ?? 0) };
 }
 
 export type Mood = "radiant" | "happy" | "hungry" | "sick" | "fainted";
