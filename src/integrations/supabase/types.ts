@@ -1042,6 +1042,13 @@ export type Database = {
           alive_since: string
           best_hours: number
           energy: number
+          hunger: number
+          happiness: number
+          cleanliness: number
+          health: number
+          xp: number
+          level: number
+          coins: number
           id: number
           updated_at: string
         }
@@ -1050,6 +1057,13 @@ export type Database = {
           alive_since?: string
           best_hours?: number
           energy?: number
+          hunger?: number
+          happiness?: number
+          cleanliness?: number
+          health?: number
+          xp?: number
+          level?: number
+          coins?: number
           id?: number
           updated_at?: string
         }
@@ -1057,6 +1071,13 @@ export type Database = {
           alive_since?: string
           best_hours?: number
           energy?: number
+          hunger?: number
+          happiness?: number
+          cleanliness?: number
+          health?: number
+          xp?: number
+          level?: number
+          coins?: number
           id?: number
           updated_at?: string
         }
@@ -1082,6 +1103,12 @@ export type Database = {
           kind: string
           user_id?: string
         }
+        Relationships: []
+      }
+      pet_daily_claims: {
+        Row: { user_id: string; day: string; claimed_at: string }
+        Insert: { user_id?: string; day: string; claimed_at?: string }
+        Update: { user_id?: string; day?: string; claimed_at?: string }
         Relationships: []
       }
       store_unlocks: {
@@ -1260,6 +1287,7 @@ export type Database = {
       store_remove_absence: { Args: { p_id: string }; Returns: undefined }
       send_alert: { Args: { p_note: string }; Returns: undefined }
       care_pet: { Args: { p_kind: string }; Returns: number }
+      claim_pet_daily: { Args: Record<PropertyKey, never>; Returns: number }
       send_whisper: { Args: { p_to: string; p_body: string }; Returns: string }
       guess_whisper: { Args: { p_id: string; p_guess: string }; Returns: boolean }
       hide_whisper: { Args: { p_id: string }; Returns: undefined }
