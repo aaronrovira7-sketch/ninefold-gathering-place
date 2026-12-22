@@ -336,7 +336,7 @@ export function SettingsPage() {
                   !Array.isArray(prefs) &&
                   ["light", "dark"].includes(String(prefs["theme"]))
                     ? String(prefs["theme"])
-                    : "underground"
+                    : "dark"
                 }
                 disabled={busy}
                 onChange={async (e) => {
