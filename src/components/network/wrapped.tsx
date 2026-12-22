@@ -154,6 +154,20 @@ export function WrappedGate() {
   const thumb = useThumb();
 
   useEffect(() => {
+    const open = () => {
+      try {
+        localStorage.removeItem(doneKey);
+      } catch {
+        /* sin almacenamiento */
+      }
+      setStage("circle");
+      setFinished(false);
+    };
+    window.addEventListener("helvetica:open-wrapped", open);
+    return () => window.removeEventListener("helvetica:open-wrapped", open);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doneKey]);
+  useEffect(() => {
     if (!enabled || !data || !hasToday || stage) return;
     setStage("circle");
   }, [enabled, data, hasToday, stage]);
@@ -211,6 +225,8 @@ export function WrappedGate() {
     } catch {
       /* sin almacenamiento */
     }
+    memo[n.user.id] = null;
+    setStageRaw(null);
     setFinished(true);
   }
   function pick(id: string) {
@@ -353,5 +369,20 @@ export function WrappedGate() {
         </div>
       )}
     </div>
+  );
+}
+
+export function WrappedCard() {
+  if (madridDay() < WRAPPED_FROM) return null;
+  return (
+    <button
+      type="button"
+      className="wrapped-card"
+      onClick={() => window.dispatchEvent(new CustomEvent("helvetica:open-wrapped"))}
+    >
+      <span className="wrapped-kicker">NUEVO</span>
+      <b>WRAPPED HELVETICA: DIC/26</b>
+      <small>Tu mes en DUMPS. Elige tu favorito y compártelo.</small>
+    </button>
   );
 }
