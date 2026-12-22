@@ -136,13 +136,17 @@ export function WrappedGate() {
     [mine, everyone],
   );
   const { data: urls = {} } = useQuery({
-    queryKey: ["wrapped-urls", paths.length, paths[0] ?? ""],
+    queryKey: ["wrapped-urls", paths],
     enabled: enabled && paths.length > 0,
-    staleTime: 50 * 60 * 1000,
+    staleTime: 35 * 60 * 1000,
+    refetchInterval: 35 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    retry: 2,
     queryFn: async () => {
-      const { data: signed } = await supabase.storage
+      const { data: signed, error } = await supabase.storage
         .from("network-media")
         .createSignedUrls(paths, 3600);
+      if (error) throw error;
       const map: Record<string, string> = {};
       (signed ?? []).forEach((s) => {
         if (s.path && s.signedUrl) map[s.path] = s.signedUrl;
