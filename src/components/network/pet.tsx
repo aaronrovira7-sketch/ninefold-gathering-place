@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { haptic } from "@/lib/motion";
-import { mascotClosed, mascotLeft } from "@/lib/mascot";
 import {
   ago,
   cooldownLeft,
@@ -70,27 +69,6 @@ export function usePet() {
   });
 }
 
-/** Nombre ganador de las elecciones (solo cuando han cerrado). */
-function useMascotName() {
-  const closed = mascotClosed();
-  return useQuery({
-    queryKey: ["mascot-winner"],
-    enabled: closed,
-    staleTime: 60_000,
-    queryFn: async () => {
-      const [a, b] = await Promise.all([
-        supabase.from("mascot_names").select("id,name"),
-        supabase.from("mascot_taps").select("name_id,total"),
-      ]);
-      if (a.error || b.error || !a.data.length) return null;
-      const sum = new Map<string, number>();
-      for (const t of b.data) sum.set(t.name_id, (sum.get(t.name_id) ?? 0) + t.total);
-      return (
-        [...a.data].sort((x, y) => (sum.get(y.id) ?? 0) - (sum.get(x.id) ?? 0))[0]?.name ?? null
-      );
-    },
-  });
-}
 
 export function Creature({
   mood,
@@ -160,7 +138,6 @@ function daysLabel(hours: number) { const days = Math.floor(hours / 24); return 
 function usePetView() {
   const n = useNetwork();
   const q = usePet();
-  const winner = useMascotName();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -173,7 +150,7 @@ function usePetView() {
   const aliveHours =
     pet && mood !== "fainted" ? (now - new Date(pet.alive_since).getTime()) / 3_600_000 : 0;
   const stage = stageOf(aliveHours);
-  const name = winner.data ?? (mascotClosed(now) ? "Mascota" : "Sin nombre");
+  const name = "Arial";
   return { n, q, pet, now, energy, mood, aliveHours, stage, name, stats };
 }
 
@@ -246,7 +223,6 @@ export function PetCard() {
   for (const c of data?.care ?? [])
     if (c.created_at.slice(0, 7) === month) tally.set(c.user_id, (tally.get(c.user_id) ?? 0) + 1);
   const top = [...tally.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
-  const cycle = mascotLeft(now);
   const hatch = hatchPercent(aliveHours);
 
   if (q.isSuccess && !pet)
@@ -402,13 +378,6 @@ export function PetCard() {
             })}
           </ol>
         </div>
-      )}
-      {!mascotClosed(now) && (
-        <p className="pet-cycle">
-          Cierre de elecciones del nombre: 22 de diciembre · 23:59 (restan {cycle.d}d{" "}
-          {String(cycle.h).padStart(2, "0")}:{String(cycle.m).padStart(2, "0")}:
-          {String(cycle.s).padStart(2, "0")})
-        </p>
       )}
     </section>
   );
