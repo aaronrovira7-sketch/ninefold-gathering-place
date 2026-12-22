@@ -1,39 +1,40 @@
-/** Tamaño de salida: lado mayor máximo y calidad JPEG. Las fotos de móvil pasan de ~5 MB a ~400 KB. */
+/** Imágenes listas para web: lado máximo 1600 px y WebP con calidad equilibrada. */
 export const MAX_SIDE = 1600;
-export const JPEG_QUALITY = 0.82;
-const SKIP_BELOW = 350 * 1024;
+export const WEBP_QUALITY = 0.8;
 
 export function targetSize(width: number, height: number, max = MAX_SIDE) {
   const scale = Math.min(1, max / Math.max(width, height));
-  return { width: Math.round(width * scale), height: Math.round(height * scale), scale };
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)), scale };
 }
 
-/**
- * Reduce y recomprime una foto antes de subirla: carga mucho más rápido para todos.
- * Respeta la orientación del móvil. Si algo falla o no compensa, devuelve la original.
- */
+/** Reduce imágenes grandes aunque pesen poco; conserva transparencia en WebP y GIF animados. */
 export async function compressImage(file: File): Promise<File> {
-  if (typeof createImageBitmap === "undefined" || typeof document === "undefined") return file;
-  if (file.type === "image/gif" || file.size <= SKIP_BELOW) return file;
+  if (file.type === "image/gif" || typeof createImageBitmap === "undefined" || typeof document === "undefined") return file;
+  let bitmap: ImageBitmap | undefined;
   try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const { width, height, scale } = targetSize(bitmap.width, bitmap.height);
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const { width, height } = targetSize(bitmap.width, bitmap.height);
+    if (width === bitmap.width && height === bitmap.height && file.size <= 300 * 1024) return file;
+
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
-    ctx.fillStyle = "#fff"; // PNG con transparencia -> fondo blanco en JPEG
-    ctx.fillRect(0, 0, width, height);
     ctx.drawImage(bitmap, 0, 0, width, height);
-    bitmap.close?.();
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY),
-    );
-    if (!blob || (scale === 1 && blob.size >= file.size)) return file;
-    const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
-    return new File([blob], name, { type: "image/jpeg", lastModified: Date.now() });
+
+    let blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", WEBP_QUALITY));
+    let extension = "webp";
+    if (!blob || blob.type !== "image/webp") {
+      blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
+      extension = "jpg";
+    }
+    if (!blob || blob.size >= file.size) return file;
+    const name = file.name.replace(/\.[^.]+$/, "") + "." + extension;
+    return new File([blob], name, { type: blob.type, lastModified: Date.now() });
   } catch {
     return file;
+  } finally {
+    bitmap?.close();
   }
 }
