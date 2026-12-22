@@ -121,9 +121,10 @@ export function Banner({
       if (error) throw error;
       return data.signedUrl;
     },
-    staleTime: 50 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    refetchOnWindowFocus: false,
+    staleTime: 35 * 60 * 1000,
+    gcTime: 45 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    retry: 2,
   });
   return (
     <div className={`profile-banner ${className ?? ""}`} aria-hidden="true">
@@ -148,9 +149,10 @@ export function Avatar({
       if (error) throw error;
       return data.signedUrl;
     },
-    staleTime: 50 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    refetchOnWindowFocus: false,
+    staleTime: 35 * 60 * 1000,
+    gcTime: 45 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    retry: 2,
   });
   return (
     <span className={`avatar avatar-${size}`}>
