@@ -13639,3 +13639,142 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
     transition-duration: .01ms !important;
   }
 }
+
+/* AURORA NEXT — rebuild the social surfaces, not just add motion */
+@keyframes wall-ticker { to { transform: translateX(-50%); } }
+@keyframes wall-stamp-in { from { opacity: 0; transform: rotate(14deg) scale(.7); } to { opacity: 1; transform: rotate(7deg) scale(1); } }
+.network-app .wall-showcase {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin: 4px 0 30px;
+  padding: clamp(20px, 4vw, 34px);
+  color: #fff;
+  background: #101010;
+  border-radius: 30px;
+  min-height: 270px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 24px 70px rgb(0 0 0 / .13);
+}
+.network-app.halftone-dark .wall-showcase { color: #111; background: #f0f0ed; }
+.network-app .wall-showcase::after {
+  content: "H";
+  position: absolute;
+  z-index: -1;
+  right: 3%;
+  top: -34%;
+  font-size: clamp(230px, 38vw, 460px);
+  line-height: 1;
+  font-weight: 950;
+  letter-spacing: -.15em;
+  opacity: .055;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.network-app .wall-showcase-top,
+.network-app .wall-showcase-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .16em;
+  opacity: .62;
+}
+.network-app .wall-showcase-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.network-app .wall-showcase-title h2 {
+  margin: 25px 0 22px;
+  font-size: clamp(42px, 8vw, 86px);
+  line-height: .78;
+  letter-spacing: -.095em;
+  font-weight: 950;
+}
+.network-app .wall-showcase-title h2 i { font-style: normal; opacity: .42; }
+.network-app .wall-showcase-stamp {
+  flex: 0 0 auto;
+  width: clamp(72px, 13vw, 112px);
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(7deg);
+  animation: wall-stamp-in .7s .2s cubic-bezier(.2,.8,.2,1) both;
+}
+.network-app .wall-showcase-stamp b { font-size: clamp(26px, 4vw, 42px); line-height: 1; letter-spacing: -.08em; }
+.network-app .wall-showcase-stamp span { margin-top: 5px; font-size: 7px; line-height: 1.15; font-weight: 850; letter-spacing: .12em; text-align: center; }
+.network-app .wall-showcase-ticker {
+  height: 24px;
+  margin: 18px calc(clamp(20px, 4vw, 34px) * -1) calc(clamp(20px, 4vw, 34px) * -1);
+  border-top: 1px solid rgb(255 255 255 / .2);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .18em;
+  white-space: nowrap;
+}
+.network-app.halftone-dark .wall-showcase-ticker { border-color: rgb(0 0 0 / .18); }
+.network-app .wall-showcase-ticker > div { display: flex; width: max-content; animation: wall-ticker 28s linear infinite; }
+.network-app .wall-showcase-ticker span { padding-right: 22px; }
+.network-app .wall-layout { align-items: start; gap: clamp(22px, 4vw, 46px); }
+.network-app .wall-layout > div:first-child { min-width: 0; }
+.network-app .wall-layout .composer { border-radius: 24px; padding: clamp(15px, 2.5vw, 23px); }
+.network-app .wall-layout .feed-toolbar { margin-top: 28px; }
+.network-app .wall-layout .filter-tabs { margin: 12px 0 22px; }
+.network-app .wall-layout .post-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 25px !important;
+  padding: clamp(16px, 2.8vw, 25px) !important;
+  margin-bottom: 20px !important;
+  box-shadow: 0 8px 28px rgb(0 0 0 / .045);
+  animation: aurora-rise-in .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.network-app .wall-layout .post-card:nth-child(2n) { animation-delay: 80ms; }
+.network-app .wall-layout .post-card .post-image {
+  border-radius: 17px !important;
+  max-height: 620px;
+  object-fit: cover;
+}
+.network-app .wall-layout .post-card .post-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 13px;
+  margin-top: 15px;
+}
+.network-app .wall-layout .post-card .post-actions button {
+  min-height: 38px;
+  border-radius: 999px;
+  padding: 0 12px;
+  transition: transform .2s ease, background .2s ease;
+}
+.network-app .wall-layout .post-card .post-actions button:active { transform: scale(.92); }
+.network-app .wall-layout .wall-aside { position: sticky; top: 100px; }
+.network-app .wall-layout .circle-note { border-radius: 24px; overflow: hidden; }
+.network-app .wall-layout .wall-aside .panel { padding: 22px; }
+@media (max-width: 767px) {
+  .network-app .wall-showcase { min-height: 235px; border-radius: 25px; padding: 20px 19px; margin-bottom: 23px; }
+  .network-app .wall-showcase-top,
+  .network-app .wall-showcase-bottom { font-size: 7px; letter-spacing: .11em; }
+  .network-app .wall-showcase-title h2 { font-size: clamp(39px, 11vw, 58px); margin: 24px 0; }
+  .network-app .wall-showcase-stamp { width: 68px; }
+  .network-app .wall-showcase-ticker { margin: 18px -19px -20px; }
+  .network-app .wall-layout { display: flex; flex-direction: column; }
+  .network-app .wall-layout > div:first-child { width: 100%; }
+  .network-app .wall-layout .wall-aside { position: static; width: 100%; }
+  .network-app .wall-layout .post-card { border-radius: 21px !important; padding: 14px !important; }
+  .network-app .wall-layout .post-card .post-image { border-radius: 14px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-app .wall-showcase-stamp,
+  .network-app .wall-showcase-ticker > div,
+  .network-app .wall-layout .post-card { animation: none !important; }
+}
