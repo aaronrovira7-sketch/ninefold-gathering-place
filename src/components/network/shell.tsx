@@ -488,14 +488,28 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
         </div>
       )}
       <nav className="mobile-tabs" aria-label="Navegación móvil" ref={dockRef}>
-        {navItems.map(({ to, label, icon: Icon }) => (
-          <Link key={to} to={to} preload="intent" activeProps={{ className: "active" }}>
-            <span className="mobile-tab-icon">
-              <Icon size={20} />
-            </span>
-            <span>{label}</span>
-          </Link>
-        ))}
+        {navItems
+          .filter(({ to }) => ["/home", "/wall", "/chats", "/dump"].includes(to))
+          .map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} preload="intent" activeProps={{ className: "active" }}>
+              <span className="mobile-tab-icon">
+                <Icon size={20} strokeWidth={1.9} />
+              </span>
+              <span>{label === "INICIO" ? "INICIO" : label === "EL MURO" ? "MURO" : label}</span>
+            </Link>
+          ))}
+        <button
+          type="button"
+          className={menu ? "mobile-more-tab active" : "mobile-more-tab"}
+          aria-label="Abrir menú completo"
+          aria-expanded={menu}
+          onClick={() => setMenu((open) => !open)}
+        >
+          <span className="mobile-tab-icon">
+            <MoreHorizontal size={21} strokeWidth={2} />
+          </span>
+          <span>MÁS</span>
+        </button>
       </nav>
       {menu && (
         <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
