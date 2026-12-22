@@ -19,7 +19,7 @@ import { compressImage } from "@/lib/image-compress";
 import { WrappedCard } from "./wrapped";
 import { useNetwork, SectionTitle, Avatar, DumpChatsSwitch } from "./shell";
 function Photo({ path, onClick }: { path: string; onClick?: (url: string) => void }) {
-  // Misma caché que el resto de fotos privadas: no se vuelve a pedir la URL firmada
+  const qc = useQueryClient();
   const { data: url = "" } = useQuery({
     queryKey: ["signed-private-image", path],
     queryFn: async () => {
@@ -29,9 +29,10 @@ function Photo({ path, onClick }: { path: string; onClick?: (url: string) => voi
       if (error) throw error;
       return data.signedUrl;
     },
-    staleTime: 50 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    refetchOnWindowFocus: false,
+    staleTime: 35 * 60 * 1000,
+    gcTime: 45 * 60 * 1000,
+    refetchOnWindowFocus: true,
+    retry: 2,
   });
   return url ? (
     <img
@@ -41,6 +42,7 @@ function Photo({ path, onClick }: { path: string; onClick?: (url: string) => voi
       decoding="async"
       onClick={onClick ? () => onClick(url) : undefined}
       className={onClick ? "dump-photo-zoomable" : undefined}
+      onError={() => void qc.invalidateQueries({ queryKey: ["signed-private-image", path] })}
     />
   ) : (
     <div className="dump-photo-loading">CARGANDO FOTO…</div>
