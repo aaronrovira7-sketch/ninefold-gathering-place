@@ -246,9 +246,9 @@ export function WrappedGate() {
     <div className="wrapped" role="dialog" aria-modal="true" aria-label="Wrapped Helvetica">
       {!hasToday && (
         <div className="wrapped-gate">
-          <span className="wrapped-kicker">WRAPPED HELVETICA · DIC/26</span>
-          <h1>Antes de nada.</h1>
-          <p>Sube tu DUMP de amigo invisible para ver tu Wrapped del mes.</p>
+          <span className="wrapped-kicker">HELVETICA RECAP ✳ DICIEMBRE 2026</span>
+          <h1>Un mes. Mil momentos.</h1>
+          <p>Tu diciembre en Helvetica, contado a través de los DUMPS que lo hicieron.</p>
           <label className={`primary-button wrapped-upload ${busy ? "is-disabled" : ""}`}>
             <Camera size={18} /> {busy ? "SUBIENDO…" : "SUBIR DUMP DE AMIGO INVISIBLE"}
             <input
@@ -282,7 +282,7 @@ export function WrappedGate() {
             ))}
           </div>
           <p className="wrapped-count">
-            Este mes has subido <b>{mine.length}</b> {mine.length === 1 ? "DUMP" : "DUMPS"}.
+            Tu diciembre dejó <b>{mine.length}</b> {mine.length === 1 ? "DUMP" : "DUMPS"} en tu colección.
           </p>
         </div>
       )}
@@ -294,8 +294,9 @@ export function WrappedGate() {
           {view === "all" && (
             <>
               <header>
-                <h1>WRAPPED HELVETICA: DIC/26</h1>
-                <p>Elige tu DUMP favorito del mes.</p>
+                <span className="wrapped-kicker">TU ARCHIVO DEL MES</span>
+                <h1>Los momentos se quedan.</h1>
+                <p>Recorre diciembre y elige la imagen que mejor lo representa.</p>
               </header>
               <div className="wrapped-mosaic">
                 {everyone.map((p, i) => (
@@ -329,7 +330,7 @@ export function WrappedGate() {
           {view === "share" && favPhoto && (
             <div className="wrapped-share-screen">
               <div className="wrapped-story" ref={shareRef}>
-                <span className="wrapped-story-top">WRAPPED HELVETICA: DIC/26</span>
+                <span className="wrapped-story-top">HELVETICA · RECAP 2026</span>
                 <div
                   className="wrapped-story-grid"
                   style={{
@@ -350,7 +351,7 @@ export function WrappedGate() {
                     </i>
                   ))}
                 </div>
-                <span className="wrapped-story-bottom">Mi DUMP favorito del mes</span>
+                <span className="wrapped-story-bottom">Un diciembre para guardar.</span>
               </div>
               <p className="wrapped-hint">
                 <Download size={14} /> Haz captura de pantalla y compártelo en tu historia de
@@ -380,9 +381,9 @@ export function WrappedCard() {
       className="wrapped-card"
       onClick={() => window.dispatchEvent(new CustomEvent("helvetica:open-wrapped"))}
     >
-      <span className="wrapped-kicker">NUEVO</span>
-      <b>WRAPPED HELVETICA: DIC/26</b>
-      <small>Tu mes en DUMPS. Elige tu favorito y compártelo.</small>
+      <span className="wrapped-kicker">✳ DICIEMBRE 2026</span>
+      <b>Tu mes. Tu historia.</b>
+      <small>Abre tu recap de Helvetica y guarda tu momento favorito.</small>
     </button>
   );
 }
