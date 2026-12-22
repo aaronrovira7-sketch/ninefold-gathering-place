@@ -13553,3 +13553,89 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
   .network-app .aurora-stories .story-tile,
   .network-app .mobile-tabs { transition: none !important; }
 }
+
+
+/* AURORA — motion language across every section, not just Home */
+.aurora-motion .main-content { perspective: 1200px; }
+.aurora-motion .main-content > .page-enter { transform-origin: 50% 0; }
+.aurora-motion .section-title h1,
+.aurora-motion .page-heading h1,
+.aurora-motion .page-header h1 {
+  letter-spacing: -.065em;
+  animation: aurora-rise-in .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.aurora-motion .panel,
+.aurora-motion .tile,
+.aurora-motion .mood-card,
+.aurora-motion .composer,
+.aurora-motion .post-card,
+.aurora-motion .setting-card,
+.aurora-motion .chat-card,
+.aurora-motion .member-card {
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease, border-color .28s ease !important;
+}
+.aurora-motion .panel:hover,
+.aurora-motion .tile:hover,
+.aurora-motion .mood-card:hover,
+.aurora-motion .setting-card:hover,
+.aurora-motion .chat-card:hover,
+.aurora-motion .member-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 38px rgb(0 0 0 / .075) !important;
+}
+.aurora-motion button,
+.aurora-motion a,
+.aurora-motion [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+.aurora-motion button:active,
+.aurora-motion [role="button"]:active {
+  transition-duration: 90ms !important;
+}
+.aurora-motion .sidebar .nav-link {
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), background .22s ease, color .22s ease !important;
+}
+.aurora-motion .sidebar .nav-link:hover { transform: translateX(4px); }
+.aurora-motion .sidebar .nav-link.active { position: relative; }
+.aurora-motion .sidebar .nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 24%;
+  bottom: 24%;
+  width: 3px;
+  border-radius: 8px;
+  background: currentColor;
+  animation: aurora-pop .3s ease both;
+}
+.aurora-motion .icon-button,
+.aurora-motion .primary-button,
+.aurora-motion .secondary-button,
+.aurora-motion .search-trigger {
+  transition: transform .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease !important;
+}
+.aurora-motion .icon-button:active,
+.aurora-motion .primary-button:active,
+.aurora-motion .secondary-button:active { transform: scale(.93); }
+.aurora-motion .modal-backdrop { animation: aurora-backdrop-in .24s ease both; }
+@keyframes aurora-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+.aurora-motion .search-modal,
+.aurora-motion .story-viewer { animation: aurora-rise-in .34s cubic-bezier(.2,.8,.2,1) both; }
+@media (hover: none) {
+  .aurora-motion .panel:hover,
+  .aurora-motion .tile:hover,
+  .aurora-motion .mood-card:hover,
+  .aurora-motion .setting-card:hover,
+  .aurora-motion .chat-card:hover,
+  .aurora-motion .member-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-motion *,
+  .aurora-motion *::before,
+  .aurora-motion *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
