@@ -841,8 +841,8 @@ export function MobileHome() {
         {posts.length > 0 ? (
           <div className="home-feed-posts">
             {posts.map((post, index) => (
-              <div className="home-feed-post-wrap" key={post.id}>
-                {index === 0 && <span className="home-feed-new-label">LO ÚLTIMO</span>}
+              <div className="home-feed-post-wrap feed-zine-item" data-index={String(index + 1).padStart(2, "0")} key={post.id}>
+                {index === 0 && <span className="home-feed-new-label">RECIÉN SALIDO / 00{index + 1}</span>}
                 <FeedPost post={post} />
               </div>
             ))}
