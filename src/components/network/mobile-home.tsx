@@ -796,53 +796,57 @@ const FeedPost = memo(PostCard);
 export function MobileHome() {
   const network = useNetwork();
   const today = useToday();
-  const posts = network.posts.filter((post) => post.category !== "CONFESSIONS").slice(0, 4);
+  const posts = network.posts.filter((post) => post.category !== "CONFESSIONS").slice(0, 6);
   const me = network.profiles.find((profile) => profile.id === network.user.id);
+  const firstName = me?.display_name || me?.username || "tú";
 
   return (
-    <div className="mobile-home">
-      <header className="home-feed-heading">
+    <div className="mobile-home aurora-home">
+      <header className="aurora-welcome">
         <div>
-          <span className="home-feed-kicker"><Sparkles size={13} /> TU CÍRCULO, MÁS CERCA</span>
-          <h1>Qué pasa, <em>{me?.display_name || me?.username || "tú"}</em>?</h1>
-          <p>Lo que está pasando entre los tuyos.</p>
+          <span className="aurora-kicker">TU ESPACIO · TU GENTE</span>
+          <h1>Hola, {firstName}<span>.</span></h1>
+          <p>Un vistazo a lo que pasa hoy.</p>
         </div>
-        <Link to="/wall" className="home-feed-see-all" aria-label="Abrir el muro completo">
-          <ArrowRight size={19} />
+        <Link to="/notifications" className="aurora-inbox" aria-label="Ver notificaciones">
+          <MessageCircle size={21} />
+          <i />
         </Link>
       </header>
 
-      <section className="home-stories-section" aria-label="Historias del círculo">
-        <div className="home-feed-sectionline">
-          <span>AHORA MISMO</span>
-          <span className="home-live-indicator">HISTORIAS</span>
+      <section className="aurora-stories" aria-label="Historias del círculo">
+        <div className="aurora-section-heading">
+          <h2>Momentos</h2>
+          <Link to="/dump">Ver todo <ArrowRight size={14} /></Link>
         </div>
         <MobileStories today={today} />
       </section>
 
-      <HomeChips />
-      <div className="home-feed-composer">
-        <div className="home-feed-sectionline">
-          <span>SUELTA ALGO</span>
-          <span>01 / COMUNIDAD</span>
+      <section className="aurora-shortcuts" aria-label="Accesos rápidos">
+        <HomeChips />
+      </section>
+
+      <section className="aurora-compose">
+        <div className="aurora-section-heading">
+          <h2>Comparte algo</h2>
+          <span>CON TU CÍRCULO</span>
         </div>
         <Composer />
-      </div>
+      </section>
 
-      <section className="home-feed-stream" aria-label="Publicaciones recientes">
-        <div className="home-feed-stream-heading">
+      <section className="aurora-feed" aria-label="Publicaciones recientes">
+        <div className="aurora-section-heading aurora-feed-heading">
           <div>
-            <span className="home-feed-kicker"><MessageCircle size={13} /> EL FEED</span>
-            <h2>De la gente.</h2>
+            <span className="aurora-kicker">LO QUE SE MUEVE</span>
+            <h2>De tu gente</h2>
           </div>
-          <span className="home-feed-count">{posts.length.toString().padStart(2, "0")} POSTS</span>
+          <Link to="/wall" className="aurora-all-posts">Todo el muro <ArrowRight size={15} /></Link>
         </div>
         <SongNotes />
         {posts.length > 0 ? (
-          <div className="home-feed-posts">
+          <div className="aurora-post-list">
             {posts.map((post, index) => (
-              <div className="home-feed-post-wrap feed-zine-item" data-index={String(index + 1).padStart(2, "0")} key={post.id}>
-                {index === 0 && <span className="home-feed-new-label">RECIÉN SALIDO / 00{index + 1}</span>}
+              <div className="aurora-post-item" key={post.id} data-post-number={index + 1}>
                 <FeedPost post={post} />
               </div>
             ))}
@@ -850,17 +854,17 @@ export function MobileHome() {
         ) : (
           <Empty
             icon={Camera}
-            title="El feed está esperando su primer momentazo"
-            detail="Publica algo y rompe el hielo."
+            title="Aquí empieza todo"
+            detail="Comparte el primer momento con tu gente."
           />
         )}
-        <Link className="home-all-posts" to="/wall">
-          VER TODO EL MURO <ArrowRight size={16} />
-        </Link>
       </section>
 
-      <section className="home-community-extras" aria-label="Tu círculo">
-        <div className="home-feed-sectionline"><span>EXTRAS DEL CÍRCULO</span><span>02 / HOY</span></div>
+      <section className="aurora-extras" aria-label="Más de tu círculo">
+        <div className="aurora-section-heading">
+          <h2>También por aquí</h2>
+          <span>PARA HOY</span>
+        </div>
         <PetHero />
         <CircleMission />
         <div className="mobile-home-grid">
