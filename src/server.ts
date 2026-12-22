@@ -74,7 +74,7 @@ function renderMaintenancePage(): string {
     .gate[hidden] { display:none; }
     .gate form { display:grid; gap:12px; }
     .gate label { color:#aaa; font:10px ui-monospace,monospace; letter-spacing:.12em; }
-    .gate input { width:100%; min-width:0; padding:13px; border:1px solid #555; border-radius:9px; background:#090909; color:#fff; font:16px inherit; }
+    .gate input { width:100%; min-width:0; padding:13px; border:1px solid #555; border-radius:9px; background:#090909; color:#fff; font:inherit; font-size:16px; }
     .gate button { padding:13px; border:0; border-radius:9px; background:#f5f5f5; color:#090909; font-weight:800; }
     .gate p { margin:0; color:#ffb4b4; font-size:12px; }
     .eyebrow { color:#aaa; font:11px/1.4 ui-monospace,monospace; letter-spacing:.16em; }
