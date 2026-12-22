@@ -6,6 +6,88 @@ import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
 import { compressImage } from "@/lib/image-compress";
 import { useNetwork } from "./shell";
 
+const thumbCache = new Map<string, string>();
+const thumbListeners = new Set<() => void>();
+let thumbBusy = 0;
+const thumbQueue: Array<() => Promise<void>> = [];
+function pumpThumbs() {
+  while (thumbBusy < 2 && thumbQueue.length) {
+    const job = thumbQueue.shift()!;
+    thumbBusy++;
+    void job().finally(() => {
+      thumbBusy--;
+      pumpThumbs();
+    });
+  }
+}
+/** Reduce cada foto a una miniatura pequeña: decodificar 70 fotos enteras tumba el móvil. */
+function requestThumb(key: string, url: string, size: number) {
+  if (thumbCache.has(key)) return;
+  thumbCache.set(key, "");
+  thumbQueue.push(
+    () =>
+      new Promise<void>((resolve) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const side = Math.min(img.naturalWidth, img.naturalHeight);
+            const c = document.createElement("canvas");
+            c.width = c.height = size;
+            c.getContext("2d")?.drawImage(
+              img,
+              (img.naturalWidth - side) / 2,
+              (img.naturalHeight - side) / 2,
+              side,
+              side,
+              0,
+              0,
+              size,
+              size,
+            );
+            c.toBlob(
+              (b) => {
+                if (b) thumbCache.set(key, URL.createObjectURL(b));
+                img.src = "";
+                thumbListeners.forEach((f) => f());
+                resolve();
+              },
+              "image/jpeg",
+              0.72,
+            );
+          } catch {
+            thumbCache.set(key, url);
+            thumbListeners.forEach((f) => f());
+            resolve();
+          }
+        };
+        img.onerror = () => {
+          thumbCache.set(key, url);
+          thumbListeners.forEach((f) => f());
+          resolve();
+        };
+        img.src = url;
+      }),
+  );
+  pumpThumbs();
+}
+function useThumb() {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const f = () => bump((v) => v + 1);
+    thumbListeners.add(f);
+    return () => {
+      thumbListeners.delete(f);
+    };
+  }, []);
+  return (path: string, urls: Record<string, string>, big = false) => {
+    const key = big ? `${path}#big` : path;
+    const u = urls[path];
+    if (u) requestThumb(key, u, big ? 520 : 200);
+    return thumbCache.get(key) || "";
+  };
+}
 const memo: Record<string, Stage | null> = {};
 const WRAPPED_FROM = "2026-12-22";
 const MONTH = "2026-12";
@@ -48,9 +130,9 @@ export function WrappedGate() {
     [photos, n.user.id],
   );
   const hasToday = mine.some((p) => p.day === today);
-  const everyone = useMemo(() => photos.slice(0, 72), [photos]);
+  const everyone = useMemo(() => photos.slice(0, 36), [photos]);
   const paths = useMemo(
-    () => Array.from(new Set([...mine.slice(-14), ...everyone].map((p) => p.image_path))),
+    () => Array.from(new Set([...mine.slice(-12), ...everyone].map((p) => p.image_path))),
     [mine, everyone],
   );
   const { data: urls = {} } = useQuery({
@@ -69,6 +151,7 @@ export function WrappedGate() {
     },
   });
   const shareRef = useRef<HTMLDivElement>(null);
+  const thumb = useThumb();
 
   useEffect(() => {
     if (!enabled || !data || !hasToday || stage) return;
@@ -138,7 +221,7 @@ export function WrappedGate() {
       /* sin almacenamiento */
     }
   }
-  const circle = mine.slice(-14);
+  const circle = mine.slice(-12);
   const favPhoto = everyone.find((p) => p.id === favRaw) ?? null;
   const fav = favPhoto ? favPhoto.id : null;
   const view = stage === "share" && !favPhoto ? "all" : stage;
@@ -176,8 +259,8 @@ export function WrappedGate() {
                   animationDelay: `${i * 90}ms`,
                 }}
               >
-                {urls[p.image_path] ? (
-                  <img src={urls[p.image_path]} alt="" decoding="async" />
+                {thumb(p.image_path, urls) ? (
+                  <img src={thumb(p.image_path, urls)} alt="" decoding="async" />
                 ) : null}
               </span>
             ))}
@@ -208,7 +291,9 @@ export function WrappedGate() {
                     onClick={() => pick(p.id)}
                     aria-pressed={fav === p.id}
                   >
-                    {urls[p.image_path] && <img src={urls[p.image_path]} alt="" decoding="async" />}
+                    {thumb(p.image_path, urls) && (
+                      <img src={thumb(p.image_path, urls)} alt="" decoding="async" />
+                    )}
                     {fav === p.id && <Check size={18} className="wrapped-check" />}
                   </button>
                 ))}
@@ -232,8 +317,12 @@ export function WrappedGate() {
                 <div className="wrapped-story-grid">
                   {everyone.map((p) => (
                     <i key={p.id} className={p.id === fav ? "is-fav" : ""}>
-                      {urls[p.image_path] && (
-                        <img src={urls[p.image_path]} alt="" decoding="async" />
+                      {thumb(p.image_path, urls, p.id === fav) && (
+                        <img
+                          src={thumb(p.image_path, urls, p.id === fav)}
+                          alt=""
+                          decoding="async"
+                        />
                       )}
                     </i>
                   ))}
