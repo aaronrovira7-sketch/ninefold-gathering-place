@@ -14274,3 +14274,160 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
     -webkit-backdrop-filter: none !important;
   }
 }
+
+
+/* HELVETICA — hard reset of the outer canvas and mobile frame.
+   This intentionally sits after every legacy seasonal/AURORA rule. */
+:root,
+html,
+html.dark,
+body,
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+  background: #090909 !important;
+  color: #f4f4f4;
+}
+:root,
+.dark,
+.network-app,
+.network-app.halftone-theme,
+.network-app.halftone-theme:not(.halftone-light),
+.network-app.halftone-theme:not(.halftone-light):not(.contrast-theme) {
+  --background: #090909 !important;
+  --foreground: #f4f4f4 !important;
+  --card: #121212 !important;
+  --card-foreground: #f4f4f4 !important;
+  --popover: #151515 !important;
+  --popover-foreground: #f4f4f4 !important;
+  --primary: #f2f2f2 !important;
+  --primary-foreground: #090909 !important;
+  --secondary: #1b1b1b !important;
+  --secondary-foreground: #f4f4f4 !important;
+  --muted: #171717 !important;
+  --muted-foreground: #a1a1a1 !important;
+  --accent: #202020 !important;
+  --accent-foreground: #f4f4f4 !important;
+  --border: #303030 !important;
+  --input: #292929 !important;
+  --ring: #bdbdbd !important;
+  --glow: transparent !important;
+  --subtle: #303030 !important;
+  color-scheme: dark;
+}
+body {
+  background: #090909 !important;
+  background-image: none !important;
+}
+#root {
+  display: block;
+  max-width: none !important;
+  overflow-x: clip;
+}
+.network-app {
+  display: flex !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  background: #090909 !important;
+  background-image: none !important;
+}
+.network-app .main-container {
+  width: calc(100% - 248px);
+  min-width: 0;
+  max-width: none !important;
+  background: #090909 !important;
+  background-image: none !important;
+}
+.network-app .main-content {
+  width: 100% !important;
+  max-width: 1240px !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+.network-app .topbar,
+.network-app .main-container > header.topbar {
+  background: #090909 !important;
+  background-color: #090909 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  box-shadow: none !important;
+  isolation: isolate;
+}
+.network-app .topbar::before,
+.network-app .topbar::after,
+.network-app .main-container > header.topbar::before,
+.network-app .main-container > header.topbar::after {
+  content: none !important;
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+}
+@media (max-width: 767px) {
+  html, body, #root {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    background: #090909 !important;
+  }
+  .network-app {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 100dvh;
+    margin: 0 !important;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    background: #090909 !important;
+    background-image: none !important;
+  }
+  .network-app .main-container {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 100dvh;
+    margin: 0 !important;
+    background: #090909 !important;
+  }
+  .network-app .main-content {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding-inline: clamp(16px, 4vw, 24px) !important;
+    box-sizing: border-box;
+  }
+  .network-app .main-container > header.topbar {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 120 !important;
+    width: 100% !important;
+    min-height: 58px;
+    background: #090909 !important;
+    background-color: #090909 !important;
+    background-image: none !important;
+    border-bottom: 1px solid #252525 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .network-app .mobile-topbar-left,
+  .network-app .mobile-topbar-logo,
+  .network-app .mobile-topbar-left *,
+  .network-app .mobile-topbar-logo * {
+    opacity: 1 !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+@media (min-width: 768px) {
+  .network-app .main-container { width: calc(100% - 248px); }
+}
