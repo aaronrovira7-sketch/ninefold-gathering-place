@@ -10672,50 +10672,34 @@ input[type="checkbox"] {
 .hx-page .hx-peek:focus-visible, .hx-page .hx-go:focus-visible { outline: 1px solid var(--hx-gold); outline-offset: 4px; border-radius: 6px; }
 
 /* ===== Intro de arranque (solo móvil y solo al abrir la app) ===== */
+@property --hx-n { syntax: "<integer>"; inherits: false; initial-value: 0; }
 .hx-splash { display: none; }
 @media (max-width: 767px) {
   html[data-splash="on"] .hx-splash {
-    position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: #07090a; pointer-events: all; contain: strict;
-    /* Salida: la pantalla se abre como un iris. Si JS no avisa, sale sola a los 6 s */
-    animation: hx-iris 0.9s cubic-bezier(0.7, 0, 0.2, 1) 6s forwards;
+    position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: #000; color: #fff; pointer-events: all; contain: strict;
+    /* Salida: el telón sube y deja ver la app. Si JS no avisa, sale solo a los 5 s */
+    animation: hx-curtain 0.8s cubic-bezier(0.76, 0, 0.24, 1) 5s forwards;
   }
-  html[data-splash-exit] .hx-splash, html[data-splash-exit] .hx-splash-content { animation-delay: 0s; }
-  /* Mientras tapa la pantalla, la app espera: sus animaciones de entrada se ven justo al abrirse */
+  html[data-splash-exit] .hx-splash { animation-delay: 0s; }
   html[data-splash="on"]:not([data-splash-exit]) .network-app *, html[data-splash="on"]:not([data-splash-exit]) .hx-page * { animation-play-state: paused !important; }
-
-  .hx-splash-glow { position: absolute; left: 50%; top: 46%; width: 90vmax; height: 90vmax; translate: -50% -50%; background: radial-gradient(circle, rgb(216 180 106 / 0.3), rgb(216 180 106 / 0.1) 18%, rgb(216 180 106 / 0.03) 34%, transparent 50%); opacity: 0; will-change: transform, opacity; animation: hx-bloom 2s ease-out 0.4s both; }
-  .hx-splash-dust { position: absolute; inset: 0; pointer-events: none; }
-  .hx-splash-dust i { position: absolute; left: var(--x); bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #e9cf8e; box-shadow: 0 0 8px 1px rgb(216 180 106 / 0.8); opacity: 0; will-change: transform, opacity; animation: hx-dust var(--dur) ease-out var(--delay) infinite; }
-  .hx-splash-content { position: relative; display: grid; justify-items: center; gap: 22px; margin-top: -4vh; will-change: transform, opacity; animation: hx-zoom 0.9s cubic-bezier(0.6, 0, 0.9, 0.3) 6s forwards; }
-
-  .hx-splash-h { width: 118px; height: 138px; overflow: visible; filter: drop-shadow(0 0 16px rgb(216 180 106 / 0.5)); animation: hx-breathe-h 3s ease-in-out 1.4s infinite; }
-  .hx-splash-h path { stroke: url(#hx-gold); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .hx-s-leg-a { animation: hx-stroke 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.25s forwards, hx-thick 0.7s ease-out 1.45s forwards; }
-  .hx-s-leg-b { animation: hx-stroke 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.45s forwards, hx-thick 0.7s ease-out 1.45s forwards; }
-  .hx-s-bar { animation: hx-stroke 0.55s cubic-bezier(0.65, 0, 0.35, 1) 1.05s forwards, hx-thick 0.7s ease-out 1.45s forwards; }
-  /* Chispa que recorre la barra al dibujarse */
-  .hx-s-spark { fill: #fff6d6; opacity: 0; filter: drop-shadow(0 0 6px #ffe9a8); animation: hx-spark 0.55s cubic-bezier(0.65, 0, 0.35, 1) 1.05s forwards; }
-
-  .hx-splash-word { display: flex; padding-left: 0.5em; font: 600 16px/1 "Fraunces", Georgia, serif; letter-spacing: 0.5em; color: #d8b46a; overflow: hidden; }
-  .hx-splash-word b { font-weight: inherit; display: inline-block; opacity: 0; transform: translateY(110%); animation: hx-letter 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(1.45s + var(--i) * 0.06s) forwards; }
-  .hx-splash-tag { font: italic 400 13px/1 "Fraunces", Georgia, serif; color: rgb(236 228 210 / 0.5); opacity: 0; animation: hx-up 0.9s ease-out 2.1s forwards; }
+  .hx-sp-line { position: absolute; left: 0; top: 50%; width: 100%; height: 2px; margin-top: -1px; background: #fff; transform: scaleX(0); transform-origin: left; will-change: transform; animation: hx-sp-line 0.7s cubic-bezier(0.76, 0, 0.24, 1) 0.15s forwards, hx-sp-fade 0.4s ease 1.25s forwards; }
+  .hx-sp-word { position: relative; display: flex; align-items: flex-start; padding: 0 5vw; font: 800 clamp(48px, 17.5vw, 120px) / 0.95 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.06em; overflow: hidden; }
+  .hx-sp-word b { display: inline-block; font-weight: inherit; transform: translateY(115%); will-change: transform; animation: hx-sp-letter 0.75s cubic-bezier(0.16, 1, 0.3, 1) calc(0.85s + var(--i) * 0.055s) forwards; }
+  .hx-sp-word sup { margin-left: 0.04em; font-size: 0.26em; font-weight: 600; letter-spacing: 0; opacity: 0; transform: scale(0.4); animation: hx-sp-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.7s forwards; }
+  .hx-sp-meta { position: absolute; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: space-between; padding: 0 22px; font: 500 11px / 1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0; animation: hx-sp-fade-in 0.5s ease 0.5s forwards; }
+  .hx-sp-count::after { content: counter(hx-n, decimal-leading-zero); counter-reset: hx-n var(--hx-n); animation: hx-sp-count 2.2s cubic-bezier(0.5, 0, 0.2, 1) 0.4s forwards; }
+  .hx-sp-count { min-width: 3ch; }
 }
-@keyframes hx-stroke { to { stroke-dashoffset: 0; } }
-@keyframes hx-thick { to { stroke-width: 5; } }
-@keyframes hx-spark { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(56px); } }
-@keyframes hx-bloom { 0% { opacity: 0; transform: scale(0.5); } 60% { opacity: 1; } 100% { opacity: 0.85; transform: scale(1); } }
-@keyframes hx-breathe-h { 50% { filter: drop-shadow(0 0 26px rgb(216 180 106 / 0.8)); } }
-@keyframes hx-dust { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translate3d(var(--drift), -70vh, 0); } }
-@keyframes hx-letter { to { opacity: 1; transform: none; } }
-@keyframes hx-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-/* Salida: la H se agranda hasta atravesar la pantalla y el fondo se abre como un iris */
-@keyframes hx-zoom { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(9); opacity: 0; } }
-@keyframes hx-iris { from { clip-path: circle(150% at 50% 46%); } to { clip-path: circle(0% at 50% 46%); visibility: hidden; pointer-events: none; } }
+@keyframes hx-sp-line { to { transform: scaleX(1); } }
+@keyframes hx-sp-fade { to { opacity: 0; } }
+@keyframes hx-sp-fade-in { to { opacity: 0.7; } }
+@keyframes hx-sp-letter { to { transform: none; } }
+@keyframes hx-sp-pop { to { opacity: 1; transform: none; } }
+@keyframes hx-sp-count { to { --hx-n: 99; } }
+@keyframes hx-curtain { from { transform: translateY(0); } to { transform: translateY(-101%); visibility: hidden; pointer-events: none; } }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-  html[data-splash="on"] .hx-splash { animation: hx-quick 0.5s ease 0.6s forwards; }
-  .hx-splash-content, .hx-splash-dust { animation: none !important; }
-  .hx-splash * { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; transform: none !important; }
-  .hx-splash-dust, .hx-s-spark { display: none; }
+  html[data-splash="on"] .hx-splash { animation: hx-quick 0.4s ease 0.5s forwards; }
+  .hx-splash * { animation: none !important; opacity: 1 !important; transform: none !important; }
   @keyframes hx-quick { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 }
 
