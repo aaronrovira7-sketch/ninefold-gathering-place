@@ -626,6 +626,7 @@ export type Database = {
       posts: {
         Row: {
           anonymous: boolean
+          audio_path: string | null
           author_id: string | null
           body: string
           category: string
@@ -637,6 +638,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           anonymous?: boolean
+          audio_path?: string | null
           author_id?: string | null
           body: string
           category?: string
@@ -647,6 +649,7 @@ export type Database = {
         }
         Update: {
           anonymous?: boolean
+          audio_path?: string | null
           author_id?: string | null
           body?: string
           category?: string

@@ -54,9 +54,9 @@ export const STORE_ITEMS: StoreItem[] = [
   {
     id: "audio",
     name: "Notas de audio en el muro",
-    text: "Sube audios a tus publicaciones.",
+    text: "Graba tu voz y súbela a tus publicaciones.",
     days: 12,
-    live: false,
+    live: true,
   },
   {
     id: "video",

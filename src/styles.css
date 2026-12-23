@@ -14870,3 +14870,10 @@ body:has(.network-app.halftone-light) {
 .pet-console .pet-stage .pet-svg { width: min(210px, 56%); margin-bottom: -2%; }
 .pet-wall { top: 12%; left: 12%; right: 12%; height: 34%; gap: 6px 8px; }
 .pet-hic { bottom: 30%; left: 6%; }
+.voice-note { width: 100%; max-width: 420px; height: 40px; margin: 8px 0 2px; display: block; }
+.voice-note-loading { display: grid; place-items: center; opacity: 0.6; }
+.voice-bar { display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 8px 12px; border: 1px solid var(--border, #444); border-radius: 12px; font-size: 13px; }
+.voice-bar audio { flex: 1; min-width: 0; height: 36px; }
+.voice-dot { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; animation: voice-blink 1s steps(2, end) infinite; }
+.voice-cancel { margin-left: auto; background: none; border: 0; color: inherit; cursor: pointer; padding: 4px; }
+@keyframes voice-blink { 50% { opacity: 0.2; } }

@@ -7,6 +7,8 @@ import {
   MessageCircle,
   Bookmark,
   ImagePlus,
+  Mic,
+  Square,
   Send,
   Trash2,
   Plus,
@@ -36,6 +38,99 @@ export function useAction() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["network"] }),
   });
 }
+/** Grabadora de voz (máx. 60 s) con MediaRecorder. */
+function useVoiceRecorder() {
+  const [recording, setRecording] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const [blob, setBlob] = useState<Blob | null>(null);
+  const [url, setUrl] = useState<string | null>(null);
+  const rec = useRef<MediaRecorder | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [error, setError] = useState("");
+  const clear = () => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+  };
+  useEffect(
+    () => () => {
+      clear();
+      rec.current?.stream.getTracks().forEach((t) => t.stop());
+    },
+    [],
+  );
+  async function start() {
+    setError("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((m) =>
+        typeof MediaRecorder !== "undefined" ? MediaRecorder.isTypeSupported(m) : false,
+      );
+      const r = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      const chunks: Blob[] = [];
+      r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      r.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const b = new Blob(chunks, { type: r.mimeType || "audio/webm" });
+        if (b.size > 0) {
+          setBlob(b);
+          setUrl(URL.createObjectURL(b));
+        }
+        setRecording(false);
+        clear();
+      };
+      rec.current = r;
+      r.start();
+      setSeconds(0);
+      setRecording(true);
+      timer.current = setInterval(() => {
+        setSeconds((s) => {
+          if (s + 1 >= 60) r.state === "recording" && r.stop();
+          return s + 1;
+        });
+      }, 1000);
+    } catch {
+      setError("No se pudo acceder al micrófono. Revisa los permisos.");
+      window.alert("No se pudo acceder al micrófono. Revisa los permisos del navegador.");
+    }
+  }
+  function stop() {
+    if (rec.current?.state === "recording") rec.current.stop();
+  }
+  function reset() {
+    clear();
+    if (rec.current?.state === "recording") {
+      rec.current.onstop = () => rec.current?.stream.getTracks().forEach((t) => t.stop());
+      rec.current.stop();
+    }
+    if (url) URL.revokeObjectURL(url);
+    setBlob(null);
+    setUrl(null);
+    setRecording(false);
+  }
+  const ext = blob?.type.includes("mp4") ? "m4a" : "webm";
+  return { recording, seconds, blob, url, start, stop, reset, ext, error };
+}
+
+/** Nota de voz del muro con URL firmada. */
+export function PrivateAudio({ path }: { path: string }) {
+  const { data: url = "" } = useQuery({
+    queryKey: ["signed-private-audio", path],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("network-media")
+        .createSignedUrl(path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    staleTime: 35 * 60 * 1000,
+  });
+  return url ? (
+    <audio className="voice-note" controls preload="none" src={url} />
+  ) : (
+    <div className="voice-note voice-note-loading">🎙️ …</div>
+  );
+}
+
 export function PrivateImage({
   path,
   eager = false,
@@ -97,7 +192,10 @@ export function Composer({ confession = false }: { confession?: boolean }) {
   const streak = n.streaks[n.user.id] ?? 0;
   const uses = useStoreUses();
   const anonLeft = summarizeUses(uses.data ?? []).anonLeft;
-  const anonUnlocked = useStoreUnlocks().has("anon");
+  const unlocks = useStoreUnlocks();
+  const anonUnlocked = unlocks.has("anon");
+  const audioUnlocked = unlocks.has("audio");
+  const voice = useVoiceRecorder();
   const canAnonStore = !confession && anonUnlocked;
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
@@ -106,7 +204,8 @@ export function Composer({ confession = false }: { confession?: boolean }) {
   const qc = useQueryClient();
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!body.trim()) return;
+    if (!body.trim() && !voice.blob) return;
+    if (voice.recording) return;
     setBusy(true);
     setError("");
     try {
@@ -123,13 +222,28 @@ export function Composer({ confession = false }: { confession?: boolean }) {
         await qc.invalidateQueries({ queryKey: ["network"] });
         return;
       }
+      if (voice.blob && (confession || anonStore))
+        throw new Error("Las notas de voz no se pueden publicar de forma anónima.");
       const image_path = file ? await uploadImage(file, "wall", n.user.id) : null;
-      const { error } = await supabase
-        .from("posts")
-        .insert({ body: body.trim(), category, anonymous: confession && anonymous, image_path });
+      let audio_path: string | null = null;
+      if (voice.blob) {
+        audio_path = `wall/${n.user.id}/audio/${crypto.randomUUID()}.${voice.ext}`;
+        const up = await supabase.storage
+          .from("network-media")
+          .upload(audio_path, voice.blob, { contentType: voice.blob.type || "audio/webm" });
+        if (up.error) throw new Error("No se pudo subir la nota de voz.");
+      }
+      const { error } = await supabase.from("posts").insert({
+        body: body.trim() || "🎙️ Nota de voz",
+        category,
+        anonymous: confession && anonymous,
+        image_path,
+        audio_path,
+      });
       if (error) throw error;
       setBody("");
       setFile(null);
+      voice.reset();
       await qc.invalidateQueries({ queryKey: ["network"] });
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo publicar.");
@@ -162,6 +276,38 @@ export function Composer({ confession = false }: { confession?: boolean }) {
           </button>
         </div>
       )}
+      {(voice.recording || voice.url) && (
+        <div className="voice-bar">
+          {voice.recording ? (
+            <>
+              <span className="voice-dot" aria-hidden="true" /> Grabando… {voice.seconds}s
+              <button type="button" className="secondary-button compact" onClick={voice.stop}>
+                <Square size={12} /> PARAR
+              </button>
+              <button
+                type="button"
+                className="voice-cancel"
+                onClick={voice.reset}
+                aria-label="Cancelar"
+              >
+                <X size={14} />
+              </button>
+            </>
+          ) : (
+            <>
+              <audio controls src={voice.url ?? undefined} />
+              <button
+                type="button"
+                className="voice-cancel"
+                onClick={voice.reset}
+                aria-label="Quitar nota de voz"
+              >
+                <X size={14} />
+              </button>
+            </>
+          )}
+        </div>
+      )}
       <div className="composer-bottom">
         <input
           ref={ref}
@@ -173,6 +319,21 @@ export function Composer({ confession = false }: { confession?: boolean }) {
         <button type="button" className="composer-photo" onClick={() => ref.current?.click()}>
           <ImagePlus size={16} /> FOTO
         </button>
+        {!confession && (
+          <button
+            type="button"
+            className="composer-photo"
+            disabled={!audioUnlocked || voice.recording || Boolean(voice.blob)}
+            title={
+              audioUnlocked
+                ? "Grabar una nota de voz (máx. 60 s)"
+                : "Desbloquéalo en la tienda de rachas"
+            }
+            onClick={() => void voice.start()}
+          >
+            <Mic size={16} /> {audioUnlocked ? "VOZ" : "🔒 VOZ"}
+          </button>
+        )}
         {confession && (
           <label className="anonymous-toggle">
             <input
@@ -201,7 +362,10 @@ export function Composer({ confession = false }: { confession?: boolean }) {
             {!anonUnlocked ? "🔒 ANÓNIMO · TIENDA" : `ANÓNIMO · ${anonLeft}/${ANON_PER_MONTH}`}
           </label>
         )}
-        <button className="primary-button compact" disabled={busy || !body.trim()}>
+        <button
+          className="primary-button compact"
+          disabled={busy || voice.recording || (!body.trim() && !voice.blob)}
+        >
           {busy ? "PUBLICANDO…" : "SUÉLTALO"}
           <ArrowUpRight size={15} />
         </button>
@@ -395,6 +559,7 @@ export function PostCard({ post }: { post: Post }) {
       </header>
       <p className="post-body">{post.body}</p>
       {post.image_path && <PrivateImage path={post.image_path} />}
+      {post.audio_path && <PrivateAudio path={post.audio_path} />}
       {givers.length > 0 && (
         <p className="h-givers">
           <b className="h-mark">H</b> de {givers.join(", ")}
@@ -630,14 +795,30 @@ export function Wall({ confession = false }: { confession?: boolean }) {
           <span>EST. 2026 · SOLO TU CÍRCULO</span>
         </div>
         <div className="wall-showcase-title">
-          <h2>LO QUE<br /><i>ESTÁ PASANDO.</i></h2>
-          <div className="wall-showcase-stamp"><b>{posts.length.toString().padStart(2, "0")}</b><span>EN EL<br />MURO</span></div>
+          <h2>
+            LO QUE
+            <br />
+            <i>ESTÁ PASANDO.</i>
+          </h2>
+          <div className="wall-showcase-stamp">
+            <b>{posts.length.toString().padStart(2, "0")}</b>
+            <span>
+              EN EL
+              <br />
+              MURO
+            </span>
+          </div>
         </div>
         <div className="wall-showcase-bottom">
           <span>HISTORIAS REALES. GENTE REAL.</span>
           <span>{n.profiles.length} PERSONAS · UNA RED</span>
         </div>
-        <div className="wall-showcase-ticker" aria-hidden="true"><div><span>PUBLICA · REACCIONA · COMENTA · COMPARTE · </span><span>PUBLICA · REACCIONA · COMENTA · COMPARTE · </span></div></div>
+        <div className="wall-showcase-ticker" aria-hidden="true">
+          <div>
+            <span>PUBLICA · REACCIONA · COMENTA · COMPARTE · </span>
+            <span>PUBLICA · REACCIONA · COMENTA · COMPARTE · </span>
+          </div>
+        </div>
       </section>
       <div className="wall-layout">
         <div>
