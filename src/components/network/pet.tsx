@@ -241,7 +241,7 @@ function usePetView() {
   const aliveHours =
     pet && mood !== "fainted" ? (now - new Date(pet.alive_since).getTime()) / 3_600_000 : 0;
   const stage = stageOf(aliveHours);
-  const name = "Arial";
+  const name = "Pito";
   const drunk = stage === "egg" ? 0 : drunkLevel(q.data?.drinks ?? [], now);
   return { n, q, pet, now, energy, mood, aliveHours, stage, name, drunk };
 }
