@@ -228,10 +228,13 @@ export function Composer({ confession = false }: { confession?: boolean }) {
       let audio_path: string | null = null;
       if (voice.blob) {
         audio_path = `wall/${n.user.id}/audio/${crypto.randomUUID()}.${voice.ext}`;
+        const audioType = (voice.blob.type || "audio/webm").split(";")[0].toLowerCase();
         const up = await supabase.storage
           .from("network-media")
-          .upload(audio_path, voice.blob, { contentType: voice.blob.type || "audio/webm" });
-        if (up.error) throw new Error("No se pudo subir la nota de voz.");
+          .upload(audio_path, voice.blob, { contentType: audioType, upsert: false });
+        if (up.error) {
+          throw new Error(`No se pudo subir la nota de voz: ${up.error.message}`);
+        }
       }
       const { error } = await supabase.from("posts").insert({
         body: body.trim() || "🎙️ Nota de voz",
