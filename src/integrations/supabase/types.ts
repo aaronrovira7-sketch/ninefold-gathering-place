@@ -1111,6 +1111,47 @@ export type Database = {
         Update: { user_id?: string; day?: string; claimed_at?: string }
         Relationships: []
       }
+      pet_drinks: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pet_posters: {
+        Row: {
+          created_at: string
+          id: string
+          image_path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          image_path: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       store_unlocks: {
         Row: {
           created_at: string
@@ -1287,6 +1328,7 @@ export type Database = {
       store_remove_absence: { Args: { p_id: string }; Returns: undefined }
       send_alert: { Args: { p_note: string }; Returns: undefined }
       care_pet: { Args: { p_kind: string }; Returns: number }
+      drink_pet: { Args: Record<PropertyKey, never>; Returns: undefined }
       claim_pet_daily: { Args: Record<PropertyKey, never>; Returns: number }
       send_whisper: { Args: { p_to: string; p_body: string }; Returns: string }
       guess_whisper: { Args: { p_id: string; p_guess: string }; Returns: boolean }

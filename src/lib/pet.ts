@@ -3,6 +3,14 @@ export const DECAY_PER_HOUR = 100 / 36;
 export const FEED_WAIT_MS = 4 * 3_600_000;
 export const PLAY_WAIT_MS = 2 * 3_600_000;
 export const WARM_WAIT_MS = 3 * 3_600_000;
+export const DRINK_WAIT_MS = 30 * 60_000;
+export const DRUNK_WINDOW_MS = 3 * 3_600_000;
+
+/** Nivel de borrachera 0-3 según las copas de las últimas 3 h. */
+export function drunkLevel(drinks: { created_at: string }[], now = Date.now()) {
+  const n = drinks.filter((d) => now - new Date(d.created_at).getTime() < DRUNK_WINDOW_MS).length;
+  return n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
+}
 export const WASH_WAIT_MS = 3 * 3_600_000;
 export const TRAIN_WAIT_MS = 8 * 3_600_000;
 export const REST_WAIT_MS = 4 * 3_600_000;

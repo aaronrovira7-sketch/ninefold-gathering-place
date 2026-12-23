@@ -8,12 +8,16 @@ export function targetSize(width: number, height: number, max = MAX_SIDE) {
 }
 
 /** Reduce imágenes grandes aunque pesen poco; conserva transparencia en WebP y GIF animados. */
-export async function compressImage(file: File): Promise<File> {
+export async function compressImage(
+  file: File,
+  max = MAX_SIDE,
+  quality = WEBP_QUALITY,
+): Promise<File> {
   if (file.type === "image/gif" || typeof createImageBitmap === "undefined" || typeof document === "undefined") return file;
   let bitmap: ImageBitmap | undefined;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const { width, height } = targetSize(bitmap.width, bitmap.height);
+    const { width, height } = targetSize(bitmap.width, bitmap.height, max);
     if (width === bitmap.width && height === bitmap.height && file.size <= 300 * 1024) return file;
 
     const canvas = document.createElement("canvas");
@@ -23,7 +27,7 @@ export async function compressImage(file: File): Promise<File> {
     if (!ctx) return file;
     ctx.drawImage(bitmap, 0, 0, width, height);
 
-    let blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", WEBP_QUALITY));
+    let blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", quality));
     let extension = "webp";
     if (!blob || blob.type !== "image/webp") {
       blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
