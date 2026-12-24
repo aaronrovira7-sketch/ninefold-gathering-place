@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { env as cloudflareEnv } from "cloudflare:workers";
 import { z } from "zod";
 import { memberCredential } from "./network";
 export const accessNetwork = createServerFn({ method: "POST" })
@@ -8,8 +9,9 @@ export const accessNetwork = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const email = memberCredential(data.username);
     const { createClient } = await import("@supabase/supabase-js");
-    const url = process.env["SUPABASE_URL"];
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    const bindings = cloudflareEnv as unknown as Record<string, string | undefined>;
+    const url = bindings["SUPABASE_URL"];
+    const key = bindings["SUPABASE_PUBLISHABLE_KEY"];
     if (!url || !key) throw new Error("La red no está disponible temporalmente.");
     const client = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
