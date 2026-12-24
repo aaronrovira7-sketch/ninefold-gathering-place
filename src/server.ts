@@ -158,6 +158,18 @@ function maintenanceResponse(request: Request, now = Date.now()): Response | nul
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // Cloudflare exposes dashboard variables on the Worker env object.
+    // Copy string bindings into process.env for server functions that read process.env.
+    const bindings = env && typeof env === "object" ? (env as Record<string, unknown>) : {};
+    const runtimeProcess = (globalThis as typeof globalThis & {
+      process?: { env?: Record<string, string | undefined> };
+    }).process;
+    if (runtimeProcess?.env) {
+      for (const [name, value] of Object.entries(bindings)) {
+        if (typeof value === "string") runtimeProcess.env[name] = value;
+      }
+    }
+
     const maintenance = maintenanceResponse(request);
     if (maintenance) return maintenance;
     try {
