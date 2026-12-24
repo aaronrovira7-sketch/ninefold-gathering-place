@@ -18,6 +18,7 @@ import { useStoreUnlocks } from "@/lib/store-uses";
 import { uploadImage } from "./wall";
 import { appIsInstalled, installPromptAvailable, requestAppInstall } from "@/lib/install-app";
 import { MediaMigrationPanel } from "./media-migration";
+import { BackupPanel } from "./backup-panel";
 export function SettingsPage() {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
@@ -401,6 +402,7 @@ export function SettingsPage() {
               </p>
             )}
           </section>
+          {me?.username === "aaron" && <BackupPanel />}
           {me?.username === "aaron" && <MediaMigrationPanel />}
           {n.roles.some((r) => r.role === "moderator") && (
             <section className="panel settings-card">
