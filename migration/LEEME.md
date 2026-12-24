@@ -9,10 +9,9 @@ Esto monta una red NUEVA y vacía con las mismas cuentas. Si reactivas Lovable a
 3. Project Settings → API: copia **Project URL**, **anon/publishable key** y **service_role key** (esta última es secreta).
 4. Authentication → Providers → Email: desactiva "Confirm email" y "Allow new users to sign up".
 
-## 2. Cuentas
-En tu ordenador, con el repo clonado y `npm install`:
-    SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... TEMP_PASSWORD='una-clave-larga' node migration/create-members.mjs
-Todos entran con esa clave temporal y la cambian en Ajustes.
+## 2. Cuentas (desde el móvil, sin terminal)
+SQL Editor → pega `migration/create-members.sql` y Run. Debe terminar listando los 9 usuarios.
+Contraseña temporal `helvetica2026`; al entrar, la app obliga a cambiarla.
 
 ## 3. Configurar y desplegar (Cloudflare Workers, gratis)
 1. En `.env` pon tu URL y publishable key en SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY (y los PROJECT_ID).

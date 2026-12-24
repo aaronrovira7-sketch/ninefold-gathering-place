@@ -36,7 +36,7 @@ function Layout() {
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
     const {
       data: { session },
     } = await supabase.auth.getSession();
@@ -51,6 +51,8 @@ export const Route = createFileRoute("/_authenticated")({
       if (!profile) throw redirect({ to: "/auth" });
       verifiedUserId = user.id;
     }
+    if (user.user_metadata?.must_change_password && location.pathname !== "/settings")
+      throw redirect({ to: "/settings" });
     void context.queryClient.prefetchQuery(networkQuery());
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(networkQuery()),

@@ -80,6 +80,8 @@ export function SettingsPage() {
     const { error } = await supabase.auth.updateUser({ password, current_password: current });
     if (error) setError(error.message);
     else {
+      if (n.user.user_metadata?.must_change_password)
+        await supabase.auth.updateUser({ data: { must_change_password: false } });
       setMessage("Contraseña cambiada. Ahora solo es válida tu nueva contraseña.");
       setCurrent("");
       setPassword("");
