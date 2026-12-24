@@ -4,7 +4,7 @@ import { DumpPreview, DumpStreakBanner } from "./dump";
 import { ApuntesPreview } from "./apuntes";
 import { useNetwork, Avatar, Banner, Empty, openMemberProfile } from "./shell";
 import { Composer, PostCard } from "./wall";
-import { MobileHome } from "./mobile-home";
+import { ShiHome } from "./shi-home";
 import { VacationCountdown } from "./vacation-countdown";
 import { SongNotes } from "./song-notes";
 import { UpcomingCard } from "./upcoming-card";
@@ -65,7 +65,7 @@ export function HalftoneHome() {
 
   return (
     <>
-      <MobileHome />
+      <ShiHome />
       <div className="halftone-home social-home desktop-home">
         <aside className="social-profile panel" aria-label="Tu perfil">
           <Banner profile={me} className="social-profile-cover" />

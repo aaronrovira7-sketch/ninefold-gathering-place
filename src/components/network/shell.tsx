@@ -19,11 +19,13 @@ import {
   X,
   Lock,
   ArrowRight,
-  MoreHorizontal,
   BookOpen,
   Flame,
   ClipboardList,
   DoorClosed,
+  Compass,
+  Plus,
+  User,
 } from "lucide-react";
 import { streakTier } from "@/lib/streak";
 import { storeIsOpen } from "@/lib/tienda";
@@ -426,28 +428,31 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       <InAppToasts />
       <IconPopup />
       <UpdatePopup userId={n.user.id} name={me?.display_name || me?.username || "Hola"} />
-      <nav className="mobile-tabs" aria-label="Navegación móvil" ref={dockRef}>
-        {navItems
-          .filter(({ to }) => ["/home", "/wall", "/chats", "/dump"].includes(to))
-          .map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} preload="intent" activeProps={{ className: "active" }}>
-              <span className="mobile-tab-icon">
-                <Icon size={20} strokeWidth={1.9} />
-              </span>
-              <span>{label === "INICIO" ? "INICIO" : label === "EL MURO" ? "MURO" : label}</span>
-            </Link>
-          ))}
+      <nav className="shi-dock" aria-label="Navegación móvil" ref={dockRef}>
+        <Link to="/home" preload="intent" activeProps={{ className: "active" }}>
+          <Home size={26} strokeWidth={1.9} />
+          <span>Inicio</span>
+        </Link>
+        <Link to="/wall" preload="intent" activeProps={{ className: "active" }}>
+          <Compass size={26} strokeWidth={1.9} />
+          <span>Muro</span>
+        </Link>
+        <Link to="/dump" preload="intent" className="shi-dock-plus" aria-label="Subir DUMP.">
+          <Plus size={30} strokeWidth={2.8} />
+        </Link>
+        <Link to="/chats" preload="intent" activeProps={{ className: "active" }}>
+          <MessagesSquare size={26} strokeWidth={1.9} />
+          <span>Chat</span>
+        </Link>
         <button
           type="button"
-          className={menu ? "mobile-more-tab active" : "mobile-more-tab"}
+          className={menu ? "active" : ""}
           aria-label="Abrir menú completo"
           aria-expanded={menu}
           onClick={() => setMenu((open) => !open)}
         >
-          <span className="mobile-tab-icon">
-            <MoreHorizontal size={21} strokeWidth={2} />
-          </span>
-          <span>MÁS</span>
+          <User size={26} strokeWidth={1.9} />
+          <span>Perfil</span>
         </button>
       </nav>
       {menu && (

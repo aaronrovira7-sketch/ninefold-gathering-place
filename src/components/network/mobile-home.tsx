@@ -43,7 +43,7 @@ import { SongComposer, SongNotes, usePlayableUrl, usePreviewPlayer } from "./son
 
 type Day = ReturnType<typeof madridDay>;
 
-function useToday(): Day {
+export function useToday(): Day {
   const [today, setToday] = useState(() => madridDay());
   useEffect(() => {
     const id = window.setInterval(() => setToday(madridDay()), 30_000);
@@ -125,7 +125,7 @@ function useSnaps() {
   return query;
 }
 
-type Story = {
+export type Story = {
   snaps: Snap[];
   profile: Profile;
   dump: { id: string; image_path: string; created_at: string } | null;
@@ -135,7 +135,7 @@ type Story = {
   streak: number;
 };
 
-function useStories(today: Day) {
+export function useStories(today: Day) {
   const network = useNetwork();
   const { data: dumps } = useSuspenseQuery(dumpQuery(today.slice(0, 7)));
   const moods = useMoods(today);
@@ -206,7 +206,7 @@ function StoryTile({ story, isMe, onOpen }: { story: Story; isMe: boolean; onOpe
   );
 }
 
-function StoryViewer({
+export function StoryViewer({
   stories,
   index,
   today,
