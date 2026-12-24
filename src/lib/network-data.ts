@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { madridDay } from "./dump";
+import { currentStreak } from "./streak";
 
 /** YYYY-MM-DD de hace `n` días (hora de Madrid). */
 export function daysAgo(n: number, from = madridDay()) {
@@ -10,10 +11,6 @@ export function daysAgo(n: number, from = madridDay()) {
 }
 
 function computeCurrentStreaks(dumps: Array<{ user_id: string; day: string }>, today: string) {
-  const yesterdayDate = new Date(`${today}T12:00:00Z`);
-  yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
-  const yesterday = yesterdayDate.toISOString().slice(0, 10);
-
   const byUser = new Map<string, Set<string>>();
   for (const d of dumps) {
     let set = byUser.get(d.user_id);
@@ -23,17 +20,9 @@ function computeCurrentStreaks(dumps: Array<{ user_id: string; day: string }>, t
     }
     set.add(d.day);
   }
-
   const streaks: Record<string, number> = {};
   for (const [userId, days] of byUser) {
-    const start = days.has(today) ? today : days.has(yesterday) ? yesterday : "";
-    if (!start) continue;
-    let count = 0;
-    const cursor = new Date(`${start}T12:00:00Z`);
-    while (days.has(cursor.toISOString().slice(0, 10))) {
-      count += 1;
-      cursor.setUTCDate(cursor.getUTCDate() - 1);
-    }
+    const count = currentStreak(days, today);
     if (count > 0) streaks[userId] = count;
   }
   return streaks;

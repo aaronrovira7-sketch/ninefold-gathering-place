@@ -1,5 +1,6 @@
 import { daysAgo } from "./network-data";
 import { madridDay } from "./dump";
+import { FROZEN_DAYS } from "./streak";
 
 type DumpDay = { user_id: string; day: string };
 
@@ -15,9 +16,19 @@ export function circleStreak(dumps: DumpDay[], members: number, today = madridDa
   }
   const need = quorum(members);
   const ok = (day: string) => (byDay.get(day)?.size ?? 0) >= need;
+  // Los días congelados (Navidad) sin misión cumplida no suman ni rompen la racha.
+  const skip = (day: string) => FROZEN_DAYS.has(day) && !ok(day);
   let count = 0;
-  let back = ok(today) ? 0 : 1;
-  while (back <= 44 && ok(daysAgo(back, today))) {
+  let back = 0;
+  while (back <= 44 && skip(daysAgo(back, today))) back += 1;
+  if (!ok(daysAgo(back, today))) back += 1;
+  while (back <= 44) {
+    const day = daysAgo(back, today);
+    if (skip(day)) {
+      back += 1;
+      continue;
+    }
+    if (!ok(day)) break;
     count += 1;
     back += 1;
   }
