@@ -26,8 +26,19 @@ export const accessNetwork = createServerFn({ method: "POST" })
       email,
       password: data.password,
     });
-    if (error || !result.session)
+    if (error || !result.session) {
+      const code = (error as { code?: string; status?: number } | null)?.code ?? "";
+      const status = (error as { status?: number } | null)?.status ?? 0;
+      if (code === "over_request_rate_limit" || status === 429)
+        throw new Error("Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.");
+      if (status >= 500 || code === "unexpected_failure")
+        throw new Error("La red no responde ahora mismo (error del servidor). Prueba en un rato.");
+      if (code === "user_banned")
+        throw new Error("Esta cuenta está bloqueada. Habla con el moderador.");
+      if (code === "email_not_confirmed")
+        throw new Error("Cuenta sin confirmar. Habla con el moderador.");
       throw new Error("Acceso denegado. Comprueba tu usuario y contraseña.");
+    }
     const { data: profile } = await client
       .from("profiles")
       .select("id")
