@@ -33,10 +33,8 @@ import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { Composer, PostCard, PrivateImage } from "./wall";
 import { CircleMission } from "./circle-mission";
-import { useStoreUnlocks } from "@/lib/store-uses";
 import { STORE_ITEMS, storeIsOpen } from "@/lib/tienda";
 import { messageActivityQuery } from "@/lib/network-data";
-const SnapCamera = lazy(() => import("./snap-camera").then((m) => ({ default: m.SnapCamera })));
 import { SongComposer, SongNotes, usePlayableUrl, usePreviewPlayer } from "./song-notes";
 
 type Day = ReturnType<typeof madridDay>;
@@ -82,45 +80,11 @@ function timeLeft(expiresAt: string) {
 }
 
 function useSnaps() {
-  const network = useNetwork();
-  const qc = useQueryClient();
-  const query = useQuery({
-    queryKey: ["snaps"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("snaps")
-        .select("*")
-        .gt("expires_at", new Date().toISOString())
-        .order("created_at", { ascending: true });
-      if (error) return [] as Snap[]; // sin migración, la app sigue funcionando
-      return data as Snap[];
-    },
-    refetchInterval: 60_000,
+  return useQuery({
+    queryKey: ["stories-legacy-disabled"],
+    queryFn: async () => [] as Snap[],
+    staleTime: Infinity,
   });
-  // Limpieza: borra las filas caducadas y los ficheros propios que ya no se ven
-  useEffect(() => {
-    void (async () => {
-      const { data } = await supabase
-        .from("snaps")
-        .select("id,image_path")
-        .eq("user_id", network.user.id)
-        .lte("expires_at", new Date().toISOString());
-      if (data?.length) {
-        await supabase.storage.from("network-media").remove(data.map((s) => s.image_path));
-        await supabase
-          .from("snaps")
-          .delete()
-          .in(
-            "id",
-            data.map((s) => s.id),
-          );
-      }
-      await supabase.rpc("purge_expired_snaps");
-      void qc.invalidateQueries({ queryKey: ["snaps"] });
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return query;
 }
 
 type Story = {
@@ -218,12 +182,10 @@ function StoryViewer({
   onClose: () => void;
 }) {
   const network = useNetwork();
-  const snapsUnlocked = useStoreUnlocks().has("snaps");
   const qc = useQueryClient();
   const story = stories[index];
   const player = usePreviewPlayer();
   const [composing, setComposing] = useState(false);
-  const [camera, setCamera] = useState(false);
   const [page, setPage] = useState(0);
   const isMe = story?.profile.id === network.user.id;
   const note = story?.note ?? null;
@@ -261,11 +223,9 @@ function StoryViewer({
   const snap = safePage < snaps.length ? snaps[safePage]! : null;
   useEffect(() => setPage(0), [story?.profile.id]);
 
-  const target = snap
-    ? { table: "snap_reactions" as const, col: "snap_id" as const, id: snap.id }
-    : story?.dump
-      ? { table: "dump_reactions" as const, col: "dump_id" as const, id: story.dump.id }
-      : null;
+  const target = story?.dump
+    ? { table: "dump_reactions" as const, col: "dump_id" as const, id: story.dump.id }
+    : null;
   const reactions = useQuery({
     queryKey: ["story-h", target?.table, target?.id],
     enabled: Boolean(target),
@@ -293,18 +253,6 @@ function StoryViewer({
       if (error) throw new Error(error.message);
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["story-h", target?.table, target?.id] }),
-  });
-  const removeSnap = useMutation({
-    mutationFn: async () => {
-      if (!snap) return;
-      await supabase.storage.from("network-media").remove([snap.image_path]);
-      const { error } = await supabase.from("snaps").delete().eq("id", snap.id);
-      if (error) throw new Error(error.message);
-    },
-    onSuccess: () => {
-      setPage(0);
-      void qc.invalidateQueries({ queryKey: ["snaps"] });
-    },
   });
   const goNext = () => {
     if (safePage < pageCount - 1) setPage(safePage + 1);
@@ -523,14 +471,9 @@ function StoryViewer({
           )}
           {isMe && (
             <div className="story-actions">
-              <button
-                type="button"
-                className="primary-button compact"
-                disabled={!snapsUnlocked}
-                onClick={() => setCamera(true)}
-              >
-                <Zap size={14} /> {!snapsUnlocked ? "INSTANTÁNEA · TIENDA" : "INSTANTÁNEA"}
-              </button>
+              <Link to="/historias" className="primary-button compact">
+                <Camera size={14} /> ABRIR HISTORIAS
+              </Link>
               {snap && (
                 <button
                   type="button"
@@ -576,13 +519,7 @@ function StoryViewer({
           <ChevronRight size={20} />
         </button>
 
-        {camera &&
-          createPortal(
-            <Suspense fallback={null}>
-              <SnapCamera onClose={() => setCamera(false)} />
-            </Suspense>,
-            document.querySelector(".network-app") ?? document.body,
-          )}
+
         {composing && (
           <div className="story-composer">
             <SongComposer player={player} currentNote={note} onClose={() => setComposing(false)} />
