@@ -23,7 +23,14 @@ export function StoriesPage() {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const { data, error: e } = await db.from("stories").select("*").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
+    const now = new Date().toISOString();
+    const { data: expired } = await db.from("stories").select("id,image_path,audio_path").eq("user_id", n.user.id).lte("expires_at", now);
+    if (expired?.length) {
+      const paths = expired.flatMap((item: { image_path: string; audio_path: string | null }) => [item.image_path, ...(item.audio_path ? [item.audio_path] : [])]);
+      await supabase.storage.from("network-media").remove(paths);
+      await db.from("stories").delete().in("id", expired.map((item: { id: string }) => item.id));
+    }
+    const { data, error: e } = await db.from("stories").select("*").gt("expires_at", now).order("created_at", { ascending: true });
     if (e) { setError(e.message); return; }
     const rows = (data ?? []) as Story[];
     setStories(rows);
@@ -38,7 +45,7 @@ export function StoriesPage() {
       if (im.data?.signedUrl) signed[s.id] = { image: im.data.signedUrl, audio: audioUrl };
     }));
     setUrls(signed);
-  }, []);
+  }, [n.user.id]);
   useEffect(() => { void load(); const t = window.setInterval(() => void load(), 60000); return () => clearInterval(t); }, [load]);
 
   async function publish(e: React.FormEvent) {
