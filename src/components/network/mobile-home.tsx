@@ -213,6 +213,7 @@ function StoryViewer({
   const player = usePreviewPlayer();
   const [composing, setComposing] = useState(false);
   const [page, setPage] = useState(0);
+  const [deletingStory, setDeletingStory] = useState(false);
   const isMe = story?.profile.id === network.user.id;
   const note = story?.note ?? null;
   const previewUrl = usePlayableUrl(
@@ -280,6 +281,29 @@ function StoryViewer({
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["story-h", target?.table, target?.id] }),
   });
+  const deleteOwnStory = async () => {
+    if (!snap || snap.user_id !== network.user.id || deletingStory) return;
+    if (!window.confirm("¿Borrar esta historia? El DUMP no se verá afectado.")) return;
+    setDeletingStory(true);
+    try {
+      const { error } = await (supabase as any)
+        .from("stories")
+        .delete()
+        .eq("id", snap.id)
+        .eq("user_id", network.user.id);
+      if (error) throw new Error(error.message);
+      const { error: storageError } = await supabase.storage
+        .from("network-media")
+        .remove([snap.image_path, ...(snap.audio_path ? [snap.audio_path] : [])]);
+      if (storageError) throw new Error(storageError.message);
+      await qc.invalidateQueries({ queryKey: ["active-stories"] });
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "No se pudo borrar la historia.");
+    } finally {
+      setDeletingStory(false);
+    }
+  };
+
   const goNext = () => {
     if (safePage < pageCount - 1) setPage(safePage + 1);
     else if (index < stories.length - 1) onIndex(index + 1);
@@ -470,6 +494,16 @@ function StoryViewer({
         )}
 
         <footer>
+          {snap && snap.user_id === network.user.id && (
+            <button
+              type="button"
+              className="story-delete-button"
+              disabled={deletingStory}
+              onClick={() => void deleteOwnStory()}
+            >
+              <Trash2 size={14} /> {deletingStory ? "BORRANDO…" : "BORRAR HISTORIA"}
+            </button>
+          )}
           {target && (
             <button
               type="button"
