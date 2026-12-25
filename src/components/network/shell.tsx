@@ -31,6 +31,7 @@ import { useMobileGestures } from "@/lib/motion";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
 import type { Profile } from "@/lib/network";
+import { GiftReveal } from "./gift-reveal";
 export const navItems = [
   { to: "/home", label: "INICIO", icon: Home },
   { to: "/wall", label: "EL MURO", icon: Rows3 },
@@ -617,6 +618,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           </section>
         </div>
       )}
+      {me && <GiftReveal userId={n.user.id} name={me.display_name || me.username} />}
       {profileModalId &&
         (() => {
           const target = n.profiles.find((p) => p.id === profileModalId);
