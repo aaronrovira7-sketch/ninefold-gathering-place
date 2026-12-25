@@ -34,7 +34,6 @@ import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { Composer, PostCard, PrivateImage } from "./wall";
 import { CircleMission } from "./circle-mission";
-import { PetHero } from "./pet";
 import { useStoreUnlocks } from "@/lib/store-uses";
 import { STORE_ITEMS, storeIsOpen } from "@/lib/tienda";
 import { messageActivityQuery } from "@/lib/network-data";
@@ -825,31 +824,8 @@ export function MobileHome() {
         </Link>
       </header>
 
-      <section className="aurora-launch" aria-label="HELVETICA en movimiento">
-        <div className="aurora-launch-copy">
-          <span className="aurora-kicker">HELVETICA PRESENTA</span>
-          <strong>PITO,<br /><em>¡LA MASCOTA DE</em><br />HELVETICA!</strong>
-          <span className="aurora-launch-foot">CONOCE A PITO <ArrowRight size={14} /></span>
-        </div>
-        <div className="aurora-orbit" aria-hidden="true">
-          <span className="aurora-orbit-ring aurora-orbit-ring-one" />
-          <span className="aurora-orbit-ring aurora-orbit-ring-two" />
-          <span className="aurora-orbit-core">H.</span>
-          <i className="aurora-orbit-dot aurora-orbit-dot-one" />
-          <i className="aurora-orbit-dot aurora-orbit-dot-two" />
-        </div>
-        <div className="aurora-marquee" aria-hidden="true">
-          <div><span>HELVETICA ✳ TU GENTE ✳ TUS MOMENTOS ✳ SIN FILTROS ✳ </span><span>HELVETICA ✳ TU GENTE ✳ TUS MOMENTOS ✳ SIN FILTROS ✳ </span></div>
-        </div>
-      </section>
-
       <section className="home-dashboard" aria-label="Actividad de tu círculo">
-        <div className="home-dashboard-top">
-          <div className="home-pet-feature">
-            <div className="home-dashboard-label"><PawPrint size={13} /> TU COMPAÑERA</div>
-            <p className="home-pet-greeting">¡Hola! <span>Tu mascota te estaba esperando.</span></p>
-            <PetHero />
-          </div>
+        <div className="home-dashboard-top home-dashboard-top-single">
           <Link to="/tienda" className="home-store-feature">
             <div className="home-dashboard-label"><Store size={13} /> {storeIsOpen() ? "TIENDA ABIERTA" : "TIENDA"}</div>
             <div className="home-store-visual"><Store size={25} /><ArrowUpRight size={15} /></div>
