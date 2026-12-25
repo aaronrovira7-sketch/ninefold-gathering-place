@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  * o cambiar de pantalla no se repite. La animación es CSS pura (solo transform/opacidad, va por GPU)
  * y empieza antes de que cargue React. La salida espera a que la app esté lista.
  */
-export const SPLASH_SCRIPT = `try{var d=document.documentElement;if(sessionStorage.getItem('hx-splash')){d.dataset.splash='off'}else{sessionStorage.setItem('hx-splash','1');d.dataset.splash='on'}}catch(e){document.documentElement.dataset.splash='on'}`;
+export const SPLASH_SCRIPT = `try{var d=document.documentElement;if(sessionStorage.getItem('hx-splash')){d.dataset.splash='off'}else{sessionStorage.setItem('hx-splash','1');d.dataset.splash='on';setTimeout(function(){if(d.dataset.splash==='on')d.dataset.splashExit=''},3200)}}catch(e){var d=document.documentElement;d.dataset.splash='on';setTimeout(function(){d.dataset.splashExit=''},3200)}`;
 
 /** Tiempo mínimo que se ve la intro, contado desde que se empezó a cargar la página. */
 const MIN_MS = 2700;
