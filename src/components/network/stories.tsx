@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Camera, ImagePlus, Music2, Play, X } from "lucide-react";
+import { Camera, ImagePlus, Music2, Play, X, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNetwork, Avatar } from "./shell";
 import "./fanfic-stories.css";
@@ -48,6 +48,25 @@ export function StoriesPage() {
   }, [n.user.id]);
   useEffect(() => { void load(); const t = window.setInterval(() => void load(), 60000); return () => clearInterval(t); }, [load]);
 
+  async function deleteStory(story: Story) {
+    if (story.user_id !== n.user.id) return;
+    if (!window.confirm("¿Borrar esta historia? Esta acción no se puede deshacer.")) return;
+    setBusy(true); setError("");
+    try {
+      const { error: rowError } = await db.from("stories").delete().eq("id", story.id).eq("user_id", n.user.id);
+      if (rowError) throw rowError;
+      const paths = [story.image_path, ...(story.audio_path ? [story.audio_path] : [])];
+      const { error: storageError } = await supabase.storage.from("network-media").remove(paths);
+      if (storageError) throw storageError;
+      setSelected(null);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo borrar la historia.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function publish(e: React.FormEvent) {
     e.preventDefault();
     if (!photo) return setError("Selecciona una foto.");
@@ -86,6 +105,6 @@ export function StoriesPage() {
       return <button className="story-card" key={s.id} onClick={() => setSelected(s)}><img src={urls[s.id]?.image} alt={s.caption || "Historia"} /><span><Avatar profile={profile}/><b>{profile?.display_name || profile?.username || "MIEMBRO"}</b></span>{s.audio_path && <i><Music2 size={13}/></i>}</button>;
     })}</div>
     {!stories.length && <div className="creative-empty"><Camera size={28}/><b>EL CÍRCULO ESTÁ EN SILENCIO</b><span>La primera historia puede empezar aquí.</span></div>}
-    {selected && urls[selected.id] && <div className="story-viewer"><button className="story-viewer-close" onClick={() => setSelected(null)}><X/></button><img src={urls[selected.id].image} alt={selected.caption}/><div className="story-viewer-caption">{selected.caption}</div>{urls[selected.id].audio && <audio controls autoPlay src={urls[selected.id].audio!}/>}<small>CADUCA {new Date(selected.expires_at).toLocaleTimeString("es-ES", {hour:"2-digit",minute:"2-digit"})}</small></div>}
+    {selected && urls[selected.id] && <div className="story-viewer"><button className="story-viewer-close" onClick={() => setSelected(null)}><X/></button><img src={urls[selected.id].image} alt={selected.caption}/><div className="story-viewer-caption">{selected.caption}</div>{urls[selected.id].audio && <audio controls autoPlay src={urls[selected.id].audio!}/>}<small>CADUCA {new Date(selected.expires_at).toLocaleTimeString("es-ES", {hour:"2-digit",minute:"2-digit"})}</small>{selected.user_id === n.user.id && <button type="button" className="story-delete-button" disabled={busy} onClick={() => void deleteStory(selected)}><Trash2 size={15}/>{busy ? "BORRANDO…" : "BORRAR MI HISTORIA"}</button>}</div>}
   </div>;
 }
