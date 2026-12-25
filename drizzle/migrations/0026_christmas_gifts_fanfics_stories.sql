@@ -64,7 +64,7 @@ create index if not exists fanfics_author_idx on public.fanfics(author_id);
 -- Historias fotográficas de 24 h. Audio opcional por historia.
 create or replace function public.force_story_fields()
 returns trigger language plpgsql security definer set search_path = ''
-as $
+as $force_story_fields$
 begin
   new.user_id := (select auth.uid());
   new.created_at := now();
@@ -77,7 +77,7 @@ begin
   end if;
   return new;
 end;
-$;
+$force_story_fields$;
 revoke execute on function public.force_story_fields() from public, anon, authenticated;
 
 create table if not exists public.stories (
