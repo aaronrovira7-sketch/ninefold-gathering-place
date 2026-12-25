@@ -1,0 +1,17 @@
+CREATE POLICY posts_soft_delete ON public.posts FOR UPDATE TO authenticated USING(id IN(SELECT post_id FROM public.post_owners WHERE user_id=(select auth.uid()))) WITH CHECK(id IN(SELECT post_id FROM public.post_owners WHERE user_id=(select auth.uid())));
+GRANT UPDATE(deleted) ON public.posts TO authenticated;
+CREATE POLICY messages_soft_delete ON public.messages FOR UPDATE TO authenticated USING(user_id=(select auth.uid()) AND conversation_id IN(select public.my_conversations())) WITH CHECK(user_id=(select auth.uid()) AND conversation_id IN(select public.my_conversations()));
+REVOKE UPDATE ON public.messages FROM authenticated; GRANT UPDATE(deleted) ON public.messages TO authenticated;
+CREATE TABLE public.message_reactions(message_id uuid NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,user_id uuid NOT NULL REFERENCES public.profiles(id),emoji text NOT NULL CHECK(emoji IN ('♥','😂','🔥','👀')),PRIMARY KEY(message_id,user_id));
+CREATE TABLE public.saved_messages(message_id uuid NOT NULL REFERENCES public.messages(id) ON DELETE CASCADE,user_id uuid NOT NULL REFERENCES public.profiles(id),PRIMARY KEY(message_id,user_id));
+GRANT SELECT,INSERT,DELETE ON public.message_reactions,public.saved_messages TO authenticated; GRANT ALL ON public.message_reactions,public.saved_messages TO service_role;
+ALTER TABLE public.message_reactions ENABLE ROW LEVEL SECURITY; ALTER TABLE public.saved_messages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mr_read ON public.message_reactions FOR SELECT TO authenticated USING(message_id IN(SELECT id FROM public.messages WHERE conversation_id IN(select public.my_conversations())));
+CREATE POLICY mr_add ON public.message_reactions FOR INSERT TO authenticated WITH CHECK(user_id=(select auth.uid()) AND message_id IN(SELECT id FROM public.messages WHERE conversation_id IN(select public.my_conversations())));
+CREATE POLICY mr_remove ON public.message_reactions FOR DELETE TO authenticated USING(user_id=(select auth.uid()));
+CREATE POLICY sm_read ON public.saved_messages FOR SELECT TO authenticated USING(user_id=(select auth.uid()));
+CREATE POLICY sm_add ON public.saved_messages FOR INSERT TO authenticated WITH CHECK(user_id=(select auth.uid()) AND message_id IN(SELECT id FROM public.messages WHERE conversation_id IN(select public.my_conversations())));
+CREATE POLICY sm_remove ON public.saved_messages FOR DELETE TO authenticated USING(user_id=(select auth.uid()));
+CREATE INDEX mr_user_idx ON public.message_reactions(user_id); CREATE INDEX sm_user_idx ON public.saved_messages(user_id);
+CREATE FUNCTION public.check_profile_lengths() RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$ BEGIN IF length(NEW.display_name)>80 OR length(NEW.status)>100 THEN RAISE EXCEPTION 'Profile fields are too long'; END IF; RETURN NEW; END; $$;
+CREATE TRIGGER profile_lengths BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.check_profile_lengths();
