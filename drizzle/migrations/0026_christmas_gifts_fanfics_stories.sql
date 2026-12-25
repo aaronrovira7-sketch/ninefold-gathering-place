@@ -13,7 +13,7 @@ as $$
     select 1 from public.profiles p
     where p.id = (select auth.uid())
       and (
-        public.normalized_profile_name(p.username) in ('ricely','samanta','angeles')
+        public.normalized_profile_name(p.username) in ('ricely','samanta','sami','angeles')
         or public.normalized_profile_name(p.display_name) in ('ricely','samanta','angeles')
       )
   );
