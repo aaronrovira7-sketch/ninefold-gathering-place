@@ -17,7 +17,6 @@ import {
   X,
   Trash2,
   Zap,
-  PawPrint,
   Store,
   MessagesSquare,
   Bell,
@@ -825,7 +824,7 @@ export function MobileHome() {
       </header>
 
       <section className="home-dashboard" aria-label="Actividad de tu círculo">
-        <div className="home-dashboard-top home-dashboard-top-single">
+        <div className="home-dashboard-top" style={{ gridTemplateColumns: "1fr" }}>
           <Link to="/tienda" className="home-store-feature">
             <div className="home-dashboard-label"><Store size={13} /> {storeIsOpen() ? "TIENDA ABIERTA" : "TIENDA"}</div>
             <div className="home-store-visual"><Store size={25} /><ArrowUpRight size={15} /></div>
