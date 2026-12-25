@@ -29,11 +29,13 @@ export function StoriesPage() {
     setStories(rows);
     const signed: Record<string, { image: string; audio: string | null }> = {};
     await Promise.all(rows.map(async (s) => {
-      const [im, au] = await Promise.all([
-        supabase.storage.from("network-media").createSignedUrl(s.image_path, 3600),
-        s.audio_path ? supabase.storage.from("network-media").createSignedUrl(s.audio_path, 3600) : Promise.resolve({ data: null, error: null }),
-      ]);
-      if (im.data?.signedUrl) signed[s.id] = { image: im.data.signedUrl, audio: au.data?.signedUrl ?? null };
+      const im = await supabase.storage.from("network-media").createSignedUrl(s.image_path, 3600);
+      let audioUrl: string | null = null;
+      if (s.audio_path) {
+        const au = await supabase.storage.from("network-media").createSignedUrl(s.audio_path, 3600);
+        audioUrl = au.data?.signedUrl ?? null;
+      }
+      if (im.data?.signedUrl) signed[s.id] = { image: im.data.signedUrl, audio: audioUrl };
     }));
     setUrls(signed);
   }
