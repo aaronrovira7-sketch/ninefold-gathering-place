@@ -521,7 +521,7 @@ function StoryViewer({
   );
 }
 
-function MobileStories({ today }: { today: Day }) {
+export function MobileStories({ today }: { today: Day }) {
   const network = useNetwork();
   const stories = useStories(today);
   const [open, setOpen] = useState<number | null>(null);
