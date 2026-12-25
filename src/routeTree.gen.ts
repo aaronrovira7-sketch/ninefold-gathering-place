@@ -219,6 +219,8 @@ export interface FileRouteTypes {
     | '/chats'
     | '/confessions'
     | '/dump'
+    | '/fanfics'
+    | '/historias'
     | '/home'
     | '/mascota'
     | '/members'
