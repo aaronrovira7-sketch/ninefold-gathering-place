@@ -69,6 +69,8 @@ type Snap = {
   image_path: string;
   created_at: string;
   expires_at: string;
+  caption?: string | null;
+  audio_path?: string | null;
 };
 
 /** Horas y minutos que le quedan a una instantánea. */
@@ -80,11 +82,21 @@ function timeLeft(expiresAt: string) {
   return h > 0 ? `caduca en ${h} h ${m} min` : `caduca en ${m} min`;
 }
 
+/** Historias activas: se cargan en la misma tira de círculos que los DUMP. */
 function useSnaps() {
   return useQuery({
-    queryKey: ["stories-legacy-disabled"],
-    queryFn: async () => [] as Snap[],
-    staleTime: Infinity,
+    queryKey: ["active-stories"],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("stories")
+        .select("id,user_id,image_path,created_at,expires_at,caption,audio_path")
+        .gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: true });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as Snap[];
+    },
+    refetchInterval: 60_000,
+    staleTime: 30_000,
   });
 }
 
@@ -167,6 +179,19 @@ function StoryTile({ story, isMe, onOpen }: { story: Story; isMe: boolean; onOpe
       </button>
     </li>
   );
+}
+
+function StoryAudio({ path }: { path: string }) {
+  const audio = useQuery({
+    queryKey: ["story-audio-url", path],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from("network-media").createSignedUrl(path, 3600);
+      if (error) throw new Error(error.message);
+      return data.signedUrl;
+    },
+    staleTime: 30 * 60 * 1000,
+  });
+  return audio.data ? <audio className="story-audio" controls src={audio.data} /> : null;
 }
 
 function StoryViewer({
@@ -365,6 +390,8 @@ function StoryViewer({
                 <PrivateImage path={snap.image_path} backdrop />
                 <PrivateImage path={snap.image_path} eager />
               </>
+              {snap.caption && <p className="story-snap-caption">{snap.caption}</p>}
+              {snap.audio_path && <StoryAudio path={snap.audio_path} />}
               <div className="story-mood story-snap-time">
                 <Zap size={14} />
                 <span>{timeLeft(snap.expires_at)}</span>
