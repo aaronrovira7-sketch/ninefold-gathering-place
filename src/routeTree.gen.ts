@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAfterHoursRouteImport } from './routes/_authenticated/after-hours'
+import { Route as AuthenticatedFanficsRouteImport } from './routes/_authenticated/fanfics'
+import { Route as AuthenticatedHistoriasRouteImport } from './routes/_authenticated/historias'
 import { Route as AuthenticatedApuntesRouteImport } from './routes/_authenticated/apuntes'
 import { Route as AuthenticatedAusenciasRouteImport } from './routes/_authenticated/ausencias'
 import { Route as AuthenticatedChatsRouteImport } from './routes/_authenticated/chats'
@@ -44,6 +46,16 @@ const AuthRoute = AuthRouteImport.update({
 const AuthenticatedAfterHoursRoute = AuthenticatedAfterHoursRouteImport.update({
   id: '/after-hours',
   path: '/after-hours',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFanficsRoute = AuthenticatedFanficsRouteImport.update({
+  id: '/fanfics',
+  path: '/fanfics',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHistoriasRoute = AuthenticatedHistoriasRouteImport.update({
+  id: '/historias',
+  path: '/historias',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedApuntesRoute = AuthenticatedApuntesRouteImport.update({
@@ -123,6 +135,10 @@ export interface FileRoutesByFullPath {
   '/chats': typeof AuthenticatedChatsRoute
   '/confessions': typeof AuthenticatedConfessionsRoute
   '/dump': typeof AuthenticatedDumpRoute
+  '/fanfics': typeof AuthenticatedFanficsRoute
+  '/historias': typeof AuthenticatedHistoriasRoute
+  '/fanfics': typeof AuthenticatedFanficsRoute
+  '/historias': typeof AuthenticatedHistoriasRoute
   '/home': typeof AuthenticatedHomeRoute
   '/mascota': typeof AuthenticatedMascotaRoute
   '/members': typeof AuthenticatedMembersRoute
@@ -161,6 +177,8 @@ export interface FileRoutesById {
   '/_authenticated/chats': typeof AuthenticatedChatsRoute
   '/_authenticated/confessions': typeof AuthenticatedConfessionsRoute
   '/_authenticated/dump': typeof AuthenticatedDumpRoute
+  '/_authenticated/fanfics': typeof AuthenticatedFanficsRoute
+  '/_authenticated/historias': typeof AuthenticatedHistoriasRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/mascota': typeof AuthenticatedMascotaRoute
   '/_authenticated/members': typeof AuthenticatedMembersRoute
@@ -181,6 +199,8 @@ export interface FileRouteTypes {
     | '/chats'
     | '/confessions'
     | '/dump'
+    | '/fanfics'
+    | '/historias'
     | '/home'
     | '/mascota'
     | '/members'
@@ -218,6 +238,8 @@ export interface FileRouteTypes {
     | '/_authenticated/chats'
     | '/_authenticated/confessions'
     | '/_authenticated/dump'
+    | '/_authenticated/fanfics'
+    | '/_authenticated/historias'
     | '/_authenticated/home'
     | '/_authenticated/mascota'
     | '/_authenticated/members'
@@ -299,6 +321,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDumpRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/fanfics': {
+      id: '/_authenticated/fanfics'
+      path: '/fanfics'
+      fullPath: '/fanfics'
+      preLoaderRoute: typeof AuthenticatedFanficsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/historias': {
+      id: '/_authenticated/historias'
+      path: '/historias'
+      fullPath: '/historias'
+      preLoaderRoute: typeof AuthenticatedHistoriasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/home': {
       id: '/_authenticated/home'
       path: '/home'
@@ -365,6 +401,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChatsRoute: typeof AuthenticatedChatsRoute
   AuthenticatedConfessionsRoute: typeof AuthenticatedConfessionsRoute
   AuthenticatedDumpRoute: typeof AuthenticatedDumpRoute
+  AuthenticatedFanficsRoute: typeof AuthenticatedFanficsRoute
+  AuthenticatedHistoriasRoute: typeof AuthenticatedHistoriasRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedMascotaRoute: typeof AuthenticatedMascotaRoute
   AuthenticatedMembersRoute: typeof AuthenticatedMembersRoute
@@ -382,6 +420,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChatsRoute: AuthenticatedChatsRoute,
   AuthenticatedConfessionsRoute: AuthenticatedConfessionsRoute,
   AuthenticatedDumpRoute: AuthenticatedDumpRoute,
+  AuthenticatedFanficsRoute: AuthenticatedFanficsRoute,
+  AuthenticatedHistoriasRoute: AuthenticatedHistoriasRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedMascotaRoute: AuthenticatedMascotaRoute,
   AuthenticatedMembersRoute: AuthenticatedMembersRoute,
