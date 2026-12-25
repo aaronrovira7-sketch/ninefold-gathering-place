@@ -2,7 +2,6 @@ import { createFileRoute, Outlet, redirect, useRouterState } from "@tanstack/rea
 import { supabase } from "@/integrations/supabase/client";
 import { Shell } from "@/components/network/shell";
 import { networkQuery } from "@/lib/network-data";
-import { XmasGreeting } from "@/components/network/xmas-greeting";
 
 const TITLES: Record<string, string> = {
   "/dump": "DUMP.",
@@ -31,7 +30,6 @@ function Layout() {
   return (
     <Shell title={TITLES[pathname] ?? "HELVETICA"}>
       <Outlet />
-      <XmasGreeting />
     </Shell>
   );
 }
