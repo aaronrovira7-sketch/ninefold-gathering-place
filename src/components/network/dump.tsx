@@ -17,6 +17,7 @@ import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
 import { notifyMember } from "@/lib/pwa-notifications";
 import { compressImage } from "@/lib/image-compress";
 import { useNetwork, SectionTitle, Avatar, DumpChatsSwitch } from "./shell";
+import { MobileStories } from "./mobile-home";
 function Photo({ path, onClick }: { path: string; onClick?: (url: string) => void }) {
   const qc = useQueryClient();
   const { data: url = "" } = useQuery({
@@ -215,6 +216,13 @@ export function DumpPage() {
     <>
       <DumpChatsSwitch />
       <SectionTitle title="DUMP." description="Tu día, sin filtro. Una fotografía. Un círculo." />
+      <section className="dump-stories-section" aria-label="Historias del círculo">
+        <div className="dump-stories-heading">
+          <h2>HISTORIAS DEL CÍRCULO</h2>
+          <span>FOTOS Y MOMENTOS DE HOY</span>
+        </div>
+        <MobileStories today={today} />
+      </section>
       <section className="dump-friends-section" aria-label="Rachas con amigos">
         <div className="dump-friends-header">
           <div>
