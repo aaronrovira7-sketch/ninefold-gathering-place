@@ -1,4 +1,4 @@
-import { Suspense, lazy, memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -474,16 +474,6 @@ function StoryViewer({
               <Link to="/historias" className="primary-button compact">
                 <Camera size={14} /> ABRIR HISTORIAS
               </Link>
-              {snap && (
-                <button
-                  type="button"
-                  className="secondary-button compact"
-                  disabled={removeSnap.isPending}
-                  onClick={() => removeSnap.mutate()}
-                >
-                  <Trash2 size={14} /> BORRAR
-                </button>
-              )}
               {!story.dump && (
                 <Link to="/dump" className="primary-button compact">
                   <Camera size={14} /> SUBIR DUMP.
