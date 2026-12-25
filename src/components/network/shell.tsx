@@ -39,6 +39,8 @@ export const navItems = [
   { to: "/notifications", label: "NOTIFICACIONES", icon: Bell },
   { to: "/dump", label: "DUMP.", icon: Camera },
   { to: "/apuntes", label: "APUNTES", icon: BookOpen },
+  { to: "/fanfics", label: "FANFICS", icon: BookOpen },
+  { to: "/historias", label: "HISTORIAS", icon: Camera },
   { to: "/ausencias", label: "AUSENCIAS", icon: ClipboardList },
   { to: "/tienda", label: "TIENDA", icon: DoorClosed },
   { to: "/mascota", label: "MASCOTA", icon: PawPrint },
