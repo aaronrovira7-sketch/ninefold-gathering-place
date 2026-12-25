@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Camera, ImagePlus, Music2, Play, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNetwork, Avatar } from "./shell";
@@ -22,7 +22,7 @@ export function StoriesPage() {
   const [selected, setSelected] = useState<Story | null>(null);
   const [error, setError] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     const { data, error: e } = await db.from("stories").select("*").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
     if (e) { setError(e.message); return; }
     const rows = (data ?? []) as Story[];
@@ -38,8 +38,8 @@ export function StoriesPage() {
       if (im.data?.signedUrl) signed[s.id] = { image: im.data.signedUrl, audio: audioUrl };
     }));
     setUrls(signed);
-  }
-  useEffect(() => { void load(); const t = window.setInterval(() => void load(), 60000); return () => clearInterval(t); }, []);
+  }, []);
+  useEffect(() => { void load(); const t = window.setInterval(() => void load(), 60000); return () => clearInterval(t); }, [load]);
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
