@@ -13,6 +13,8 @@ const TITLES: Record<string, string> = {
   "/wall": "EL MURO",
   "/ausencias": "AUSENCIAS",
   "/apuntes": "APUNTES",
+  "/fanfics": "FANFICS",
+  "/historias": "HISTORIAS",
   "/chats": "CHATS",
   "/notifications": "NOTIFICACIONES",
 };
