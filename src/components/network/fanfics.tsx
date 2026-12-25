@@ -30,7 +30,7 @@ export function FanficsPage() {
     if (e) setError(e.message); else setItems((data ?? []) as Fanfic[]);
     setLoaded(true);
   }, []);
-  useEffect(() => { if (!loaded) void load(); }, [loaded, load]);
+  useEffect(() => { if (canWrite && !loaded) void load(); }, [canWrite, loaded, load]);
 
   async function publish(event: React.FormEvent) {
     event.preventDefault();
