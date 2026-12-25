@@ -66,20 +66,6 @@ export const STORE_ITEMS: StoreItem[] = [
     live: false,
   },
   {
-    id: "fanfic",
-    name: "Publicar fanfics",
-    text: "Escribe y publica tus historias.",
-    days: 18,
-    live: false,
-  },
-  {
-    id: "snaps",
-    name: "Instantáneas",
-    text: "Fotos de 12 h con filtros de cara.",
-    days: 20,
-    live: true,
-  },
-  {
     id: "emoji",
     name: "Emoji de like personalizado",
     text: "Cambia la H por tu propio emoji.",
@@ -101,5 +87,3 @@ export const STORE_ITEMS: StoreItem[] = [
     live: false,
   },
 ];
-
-export const SNAPS_DAYS = 20;
