@@ -5,7 +5,7 @@ import { useNetwork } from "./shell";
 import "./fanfic-stories.css";
 
 type Fanfic = { id: string; author_id: string; title: string; synopsis: string; content: string; pdf_path: string | null; created_at: string };
-const allowed = ["ricely", "samanta", "angeles"];
+const allowed = ["ricely", "samanta", "sami", "angeles"];
 const norm = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 const db = supabase as any;
 
