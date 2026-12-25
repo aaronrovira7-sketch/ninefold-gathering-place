@@ -62,6 +62,24 @@ create index if not exists fanfics_created_idx on public.fanfics(created_at desc
 create index if not exists fanfics_author_idx on public.fanfics(author_id);
 
 -- Historias fotográficas de 24 h. Audio opcional por historia.
+create or replace function public.force_story_fields()
+returns trigger language plpgsql security definer set search_path = ''
+as $
+begin
+  new.user_id := (select auth.uid());
+  new.created_at := now();
+  new.expires_at := now() + interval '24 hours';
+  if new.image_path not like 'wall/' || (select auth.uid())::text || '/stories/%' then
+    raise exception 'Ruta de historia no válida';
+  end if;
+  if new.audio_path is not null and new.audio_path not like 'wall/' || (select auth.uid())::text || '/stories/%' then
+    raise exception 'Ruta de audio no válida';
+  end if;
+  return new;
+end;
+$;
+revoke execute on function public.force_story_fields() from public, anon, authenticated;
+
 create table if not exists public.stories (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
@@ -71,6 +89,9 @@ create table if not exists public.stories (
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default (now() + interval '24 hours')
 );
+drop trigger if exists stories_force on public.stories;
+create trigger stories_force before insert on public.stories
+  for each row execute function public.force_story_fields();
 alter table public.stories enable row level security;
 drop policy if exists stories_read on public.stories;
 drop policy if exists stories_add on public.stories;
