@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, FileText, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNetwork } from "./shell";
@@ -30,7 +30,7 @@ export function FanficsPage() {
     if (e) setError(e.message); else setItems((data ?? []) as Fanfic[]);
     setLoaded(true);
   }
-  useMemo(() => { if (!loaded) void load(); return null; }, [loaded]);
+  useEffect(() => { if (!loaded) void load(); }, [loaded]);
 
   async function publish(event: React.FormEvent) {
     event.preventDefault();
