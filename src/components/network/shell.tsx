@@ -26,19 +26,10 @@ import {
   DoorClosed,
 } from "lucide-react";
 import { streakTier } from "@/lib/streak";
-import { storeIsOpen } from "@/lib/tienda";
 import { PLAYLIST_URL } from "@/lib/playlist";
 import { useMobileGestures } from "@/lib/motion";
-import { InAppToasts } from "./in-app-toasts";
-import { IconPopup } from "./icon-popup";
-import { UpdatePopup } from "./update-popup";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
-import {
-  formatPushBody,
-  notificationDestination,
-  showPwaNotification,
-} from "@/lib/pwa-notifications";
 import type { Profile } from "@/lib/network";
 export const navItems = [
   { to: "/home", label: "INICIO", icon: Home },
@@ -317,22 +308,6 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
                 }
               : previous,
           );
-          const rawBody =
-            payload.new && typeof payload.new === "object" && "body" in payload.new
-              ? String(payload.new["body"])
-              : "";
-          if (rawBody) {
-            const notifId =
-              payload.new && typeof payload.new === "object" && "id" in payload.new
-                ? payload.new["id"]
-                : undefined;
-            void showPwaNotification({
-              title: "HELVETICA",
-              body: formatPushBody(rawBody),
-              url: notificationDestination(rawBody),
-              ...(notifId ? { tag: `notif-${String(notifId)}` } : {}),
-            });
-          }
         },
       )
       .subscribe();
@@ -340,47 +315,6 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       supabase.removeChannel(channel);
     };
   }, [qc, n.user.id]);
-  // Aviso de apertura de la tienda: a las 23:00, o al abrir la app si estaba cerrada.
-  const myName = me?.display_name || me?.username || "Hola";
-  useEffect(() => {
-    const key = `helvetica-tienda-aviso-v1:${n.user.id}`;
-    const fire = () => {
-      try {
-        if (localStorage.getItem(key)) return true;
-      } catch {
-        /* sin almacenamiento: avisa igualmente */
-      }
-      void showPwaNotification({
-        title: "HELVETICA",
-        body: `${myName}, ¡ENTRA A LA TIENDA!`,
-        url: "/tienda",
-        tag: "tienda-abierta",
-      }).then((ok) => {
-        if (!ok) return;
-        try {
-          localStorage.setItem(key, "1");
-        } catch {
-          /* ignorar */
-        }
-      });
-      return true;
-    };
-    const check = () => {
-      if (storeIsOpen()) {
-        fire();
-        return true;
-      }
-      return false;
-    };
-    if (check()) return;
-    const timer = setInterval(() => check() && clearInterval(timer), 5000);
-    const onVisible = () => document.visibilityState === "visible" && check();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [n.user.id, myName]);
   useEffect(() => {
     if (!showPresence) return;
     const beat = () =>
@@ -423,9 +357,6 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     <div
       className={`network-app aurora-motion halftone-theme ${prefRecord["theme"] === "light" ? "halftone-light" : "halftone-dark"}`}
     >
-      <InAppToasts />
-      <IconPopup />
-      <UpdatePopup userId={n.user.id} name={me?.display_name || me?.username || "Hola"} />
       <nav className="mobile-tabs" aria-label="Navegación móvil" ref={dockRef}>
         {navItems
           .filter(({ to }) => ["/home", "/wall", "/chats", "/dump"].includes(to))
