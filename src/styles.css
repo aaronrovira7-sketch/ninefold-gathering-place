@@ -7800,6 +7800,76 @@ input[type="checkbox"] {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Historias visibles también en la pantalla DUMP. */
+.dump-stories-section {
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card, var(--background));
+}
+.dump-stories-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dump-stories-heading h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: .08em;
+}
+.dump-stories-heading span {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.dump-stories-section .mobile-stories {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 0 8px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.dump-stories-section .mobile-stories::-webkit-scrollbar { display: none; }
+.dump-stories-section .story-tile {
+  display: grid;
+  flex: 0 0 72px;
+  justify-items: center;
+  gap: 5px;
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.dump-stories-section .story-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 2px dashed var(--border);
+  border-radius: 30%;
+}
+.dump-stories-section .story-ring[data-has] {
+  border: 3px solid transparent;
+  background: linear-gradient(var(--background), var(--background)) padding-box, conic-gradient(from 200deg, #e5484d, #f5c451, #30a46c, #e5484d) border-box;
+}
+.dump-stories-section .story-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* DUMP. Friends Streak, Podium & Group Ring */
 .dump-friends-section {
   margin-bottom: 18px;
