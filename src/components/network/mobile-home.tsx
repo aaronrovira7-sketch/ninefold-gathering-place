@@ -34,6 +34,7 @@ import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { Composer, PostCard, PrivateImage } from "./wall";
 import { CircleMission } from "./circle-mission";
 import { STORE_ITEMS, storeIsOpen } from "@/lib/tienda";
+import { useStoreUnlocks } from "@/lib/store-uses";
 import { messageActivityQuery } from "@/lib/network-data";
 import { SongComposer, SongNotes, usePlayableUrl, usePreviewPlayer } from "./song-notes";
 
