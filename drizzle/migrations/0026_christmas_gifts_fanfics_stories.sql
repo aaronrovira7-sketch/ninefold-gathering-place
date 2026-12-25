@@ -138,3 +138,31 @@ create policy stories_files_remove on storage.objects for delete to authenticate
   using (bucket_id = 'network-media' and split_part(name, '/', 1) = 'wall'
     and split_part(name, '/', 2) = (select auth.uid())::text
     and split_part(name, '/', 3) = 'stories' and public.has_stories_access());
+
+-- Ajustar las políticas generales heredadas del bucket: las políticas permisivas se combinan con OR.
+-- Sin este ajuste, la política antigua media_read/media_add dejaría saltarse la lista de acceso.
+drop policy if exists media_read on storage.objects;
+create policy media_read on storage.objects for select to authenticated
+  using (
+    bucket_id = 'network-media'
+    and (select public.is_network_member())
+    and (
+      split_part(name, '/', 1) in ('wall', 'avatars')
+      or split_part(name, '/', 1) in (select public.my_conversations()::text)
+    )
+    and (split_part(name, '/', 3) <> 'fanfics' or public.has_fanfics_access())
+  );
+
+drop policy if exists media_add on storage.objects;
+create policy media_add on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'network-media'
+    and (select public.is_network_member())
+    and split_part(name, '/', 2) = (select auth.uid())::text
+    and (
+      split_part(name, '/', 1) in ('wall', 'avatars')
+      or split_part(name, '/', 1) in (select public.my_conversations()::text)
+    )
+    and (split_part(name, '/', 3) <> 'fanfics' or public.has_fanfics_access())
+    and (split_part(name, '/', 3) <> 'stories' or public.has_stories_access())
+  );
