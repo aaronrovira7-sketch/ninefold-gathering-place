@@ -137,8 +137,6 @@ export interface FileRoutesByFullPath {
   '/dump': typeof AuthenticatedDumpRoute
   '/fanfics': typeof AuthenticatedFanficsRoute
   '/historias': typeof AuthenticatedHistoriasRoute
-  '/fanfics': typeof AuthenticatedFanficsRoute
-  '/historias': typeof AuthenticatedHistoriasRoute
   '/home': typeof AuthenticatedHomeRoute
   '/mascota': typeof AuthenticatedMascotaRoute
   '/members': typeof AuthenticatedMembersRoute
@@ -157,6 +155,8 @@ export interface FileRoutesByTo {
   '/chats': typeof AuthenticatedChatsRoute
   '/confessions': typeof AuthenticatedConfessionsRoute
   '/dump': typeof AuthenticatedDumpRoute
+  '/fanfics': typeof AuthenticatedFanficsRoute
+  '/historias': typeof AuthenticatedHistoriasRoute
   '/home': typeof AuthenticatedHomeRoute
   '/mascota': typeof AuthenticatedMascotaRoute
   '/members': typeof AuthenticatedMembersRoute
