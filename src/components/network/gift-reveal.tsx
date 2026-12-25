@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, Gift, Sparkles, X, Camera } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -39,7 +39,7 @@ export function GiftReveal({ userId, name }: { userId: string; name: string }) {
 
   return createPortal(
     <div className="gift-reveal" role="dialog" aria-modal="true" aria-label="Tu regalo de Navidad">
-      <div className="gift-confetti" aria-hidden="true">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ "--i": i } as CSSProperties} />)}</div>
+      <div className="gift-confetti" aria-hidden="true">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `-${i * 0.23}s`, animationDuration: `${3 + (i % 7) * 0.4}s` }} />)}</div>
       <button className="gift-close" onClick={close} aria-label="Cerrar"><X size={20} /></button>
       <div className="gift-card">
         <span className="gift-eyebrow"><Sparkles size={14} /> UNA SORPRESA PARA TI</span>
