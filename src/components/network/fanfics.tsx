@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BookOpen, FileText, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNetwork } from "./shell";
@@ -25,12 +25,12 @@ export function FanficsPage() {
   const [reader, setReader] = useState<{ item: Fanfic; url: string | null } | null>(null);
   const [error, setError] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     const { data, error: e } = await db.from("fanfics").select("*").order("created_at", { ascending: false });
     if (e) setError(e.message); else setItems((data ?? []) as Fanfic[]);
     setLoaded(true);
-  }
-  useEffect(() => { if (!loaded) void load(); }, [loaded]);
+  }, []);
+  useEffect(() => { if (!loaded) void load(); }, [loaded, load]);
 
   async function publish(event: React.FormEvent) {
     event.preventDefault();
