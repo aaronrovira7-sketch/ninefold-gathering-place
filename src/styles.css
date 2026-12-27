@@ -15726,3 +15726,217 @@ body:has(.network-app.halftone-light) {
     opacity: .58;
   }
 }
+
+
+/* Immersive media viewers: render above the app shell and remove navigation chrome. */
+body.helvetica-immersive-viewer .network-app .topbar,
+body.helvetica-immersive-viewer .network-app .mobile-tabs,
+body.helvetica-immersive-viewer .network-app .main-footer {
+  display: none !important;
+}
+body.helvetica-immersive-viewer {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body.helvetica-immersive-viewer .network-app {
+  padding-bottom: 0 !important;
+}
+.story-viewer {
+  z-index: 10050;
+  isolation: isolate;
+}
+.dump-lightbox-backdrop.immersive-dump-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: #08090d;
+  backdrop-filter: none;
+}
+.immersive-dump-viewer .dump-lightbox {
+  width: min(760px, 100%);
+  max-height: 100%;
+  border: 0;
+  border-radius: 18px;
+  background: #15161b;
+  color: #fff;
+  box-shadow: none;
+}
+.immersive-dump-viewer .dump-lightbox header {
+  border-color: #ffffff20;
+}
+.immersive-dump-viewer .dump-lightbox header span {
+  color: #ffffff9c;
+}
+.immersive-dump-viewer .dump-lightbox img {
+  max-height: calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  background: #08090d;
+}
+@media (max-width: 767px) {
+  .story-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    gap: 12px;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100dvh;
+    padding: max(56px, calc(env(safe-area-inset-top) + 42px)) 14px max(18px, env(safe-area-inset-bottom));
+    overflow: auto;
+  }
+  .story-viewer > img {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+  .story-viewer-close {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: 14px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #ffffff55;
+    border-radius: 50%;
+    background: #ffffff18;
+    color: #fff;
+  }
+  .settings-page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+  .settings-page > .settings-grid.settings-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .settings-page .settings-layout > div {
+    display: contents;
+  }
+  .settings-page .settings-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 16px;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .settings-page .settings-card > h2 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    line-height: 1.35;
+    letter-spacing: .09em;
+    overflow-wrap: anywhere;
+  }
+  .settings-page .settings-card > label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+    margin: 7px 0 0;
+    font-size: 10px;
+    line-height: 1.35;
+    letter-spacing: .04em;
+  }
+  .settings-page .settings-card > input,
+  .settings-page .settings-card > textarea,
+  .settings-page .settings-card > label input:not([type="checkbox"]),
+  .settings-page .settings-card > label select,
+  .settings-page .settings-card > label textarea {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 11px 12px;
+    font-size: 14px;
+  }
+  .settings-page .settings-card > label input[type="checkbox"] {
+    align-self: flex-start;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    margin: 2px 0 0;
+  }
+  .settings-page .preferences > label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+  .settings-page .preferences > label > div {
+    min-width: 0;
+  }
+  .settings-page .preferences > label b {
+    display: block;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .settings-page .preferences > label p {
+    margin: 4px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .settings-page .settings-description {
+    align-items: flex-start;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .settings-page .settings-card > .primary-button,
+  .settings-page .settings-card > .secondary-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    min-height: 46px;
+    margin: 8px 0 0;
+    white-space: normal;
+    text-align: center;
+  }
+  .settings-page .avatar-setting {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .settings-page .banner-setting,
+  .settings-page .banner-preview {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .settings-page .moderation-row {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .settings-page .settings-card input,
+  .settings-page .settings-card textarea,
+  .settings-page .settings-card select,
+  .settings-page .settings-card button {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
