@@ -13,13 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAfterHoursRouteImport } from './routes/_authenticated/after-hours'
-import { Route as AuthenticatedFanficsRouteImport } from './routes/_authenticated/fanfics'
-import { Route as AuthenticatedHistoriasRouteImport } from './routes/_authenticated/historias'
 import { Route as AuthenticatedApuntesRouteImport } from './routes/_authenticated/apuntes'
 import { Route as AuthenticatedAusenciasRouteImport } from './routes/_authenticated/ausencias'
 import { Route as AuthenticatedChatsRouteImport } from './routes/_authenticated/chats'
 import { Route as AuthenticatedConfessionsRouteImport } from './routes/_authenticated/confessions'
 import { Route as AuthenticatedDumpRouteImport } from './routes/_authenticated/dump'
+import { Route as AuthenticatedFanficsRouteImport } from './routes/_authenticated/fanfics'
+import { Route as AuthenticatedHistoriasRouteImport } from './routes/_authenticated/historias'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedMascotaRouteImport } from './routes/_authenticated/mascota'
 import { Route as AuthenticatedMembersRouteImport } from './routes/_authenticated/members'
@@ -48,16 +48,6 @@ const AuthenticatedAfterHoursRoute = AuthenticatedAfterHoursRouteImport.update({
   path: '/after-hours',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedFanficsRoute = AuthenticatedFanficsRouteImport.update({
-  id: '/fanfics',
-  path: '/fanfics',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedHistoriasRoute = AuthenticatedHistoriasRouteImport.update({
-  id: '/historias',
-  path: '/historias',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedApuntesRoute = AuthenticatedApuntesRouteImport.update({
   id: '/apuntes',
   path: '/apuntes',
@@ -82,6 +72,16 @@ const AuthenticatedConfessionsRoute =
 const AuthenticatedDumpRoute = AuthenticatedDumpRouteImport.update({
   id: '/dump',
   path: '/dump',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFanficsRoute = AuthenticatedFanficsRouteImport.update({
+  id: '/fanfics',
+  path: '/fanfics',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHistoriasRoute = AuthenticatedHistoriasRouteImport.update({
+  id: '/historias',
+  path: '/historias',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({

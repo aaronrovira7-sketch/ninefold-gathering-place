@@ -1,5 +1,6 @@
 import { networkLabel } from "@/lib/network-labels";
 import { useState, useRef, useEffect, useMemo } from "react";
+import { compressVideo } from "@/lib/video-compress";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch, Link } from "@tanstack/react-router";
 import {
@@ -152,7 +153,7 @@ export function PrivateVideo({ path }: { path: string }) {
   );
 }
 
-const VIDEO_MAX_BYTES = 45 * 1024 * 1024;
+const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
 const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime", "video/x-m4v"];
 
 export function PrivateImage({
@@ -228,6 +229,23 @@ export function Composer({
   const videoUnlocked = unlocks.has("video");
   const [video, setVideo] = useState<File | null>(null);
   const videoRef = useRef<HTMLInputElement>(null);
+  const [vidProgress, setVidProgress] = useState<number | null>(null);
+  const [vidError, setVidError] = useState<string | null>(null);
+  const pickVideo = async (f: File | undefined) => {
+    if (!f) return;
+    setVidError(null);
+    setVidProgress(0);
+    try {
+      const r = await compressVideo(f, setVidProgress);
+      if (r.file.size > VIDEO_MAX_BYTES)
+        throw new Error("Sigue pesando demasiado. Prueba con un vídeo más corto.");
+      setVideo(r.file);
+    } catch (e) {
+      setVidError(e instanceof Error ? e.message : "No se pudo preparar el vídeo.");
+    } finally {
+      setVidProgress(null);
+    }
+  };
   const videoPreview = useMemo(() => (video ? URL.createObjectURL(video) : null), [video]);
   useEffect(() => () => void (videoPreview && URL.revokeObjectURL(videoPreview)), [videoPreview]);
   const voice = useVoiceRecorder();
@@ -269,7 +287,7 @@ export function Composer({
         const vType = (video.type || "video/mp4").split(";")[0]!.toLowerCase();
         if (!VIDEO_TYPES.includes(vType))
           throw new Error("Formato no válido. Usa MP4, MOV o WebM.");
-        if (video.size > VIDEO_MAX_BYTES) throw new Error("El vídeo pesa más de 45 MB.");
+        if (video.size > VIDEO_MAX_BYTES) throw new Error("El vídeo pesa más de 50 MB.");
         const vExt = vType === "video/webm" ? "webm" : vType === "video/quicktime" ? "mov" : "mp4";
         video_path = `wall/${n.user.id}/video/${crypto.randomUUID()}.${vExt}`;
         const upv = await supabase.storage
@@ -368,6 +386,16 @@ export function Composer({
           )}
         </div>
       )}
+      {vidProgress !== null && (
+        <p className="form-note" role="status">
+          Comprimiendo el vídeo… no cambies de pestaña ni bloquees el móvil.
+        </p>
+      )}
+      {vidError && (
+        <p className="form-error" role="alert">
+          {vidError}
+        </p>
+      )}
       {videoPreview && (
         <div className="video-bar">
           <video controls playsInline src={videoPreview} />
@@ -388,7 +416,7 @@ export function Composer({
           accept="video/mp4,video/webm,video/quicktime,video/x-m4v"
           hidden
           onChange={(e) => {
-            setVideo(e.target.files?.[0] ?? null);
+            void pickVideo(e.target.files?.[0]);
             e.target.value = "";
           }}
         />
@@ -406,13 +434,20 @@ export function Composer({
           <button
             type="button"
             className="composer-photo"
-            disabled={!videoUnlocked || Boolean(video)}
+            disabled={!videoUnlocked || Boolean(video) || vidProgress !== null}
             title={
-              videoUnlocked ? "Subir un vídeo (máx. 45 MB)" : "Desbloquéalo en la tienda de rachas"
+              videoUnlocked
+                ? "Subir un vídeo (se comprime solo)"
+                : "Desbloquéalo en la tienda de rachas"
             }
             onClick={() => videoRef.current?.click()}
           >
-            <Video size={16} /> {videoUnlocked ? "VÍDEO" : "🔒 VÍDEO"}
+            <Video size={16} />{" "}
+            {vidProgress !== null
+              ? `COMPRIMIENDO ${Math.round(vidProgress * 100)}%`
+              : videoUnlocked
+                ? "VÍDEO"
+                : "🔒 VÍDEO"}
           </button>
         )}
         {!confession && (

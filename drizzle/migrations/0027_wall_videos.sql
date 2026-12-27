@@ -21,3 +21,5 @@ SET allowed_mime_types = CASE
   )
 END
 WHERE id = 'network-media';
+-- Sin límite propio del bucket (el global de Supabase, 50 MB, sigue aplicando) y MIME abierto para vídeo.
+UPDATE storage.buckets SET file_size_limit = NULL, allowed_mime_types = NULL WHERE id = 'network-media';
