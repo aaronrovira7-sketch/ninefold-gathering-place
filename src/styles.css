@@ -15218,3 +15218,266 @@ body:has(.network-app.halftone-light) {
   .network-app .mobile-home .post-card button {font-weight:750!important}
   .network-app .mobile-home .aurora-extras {display:flex!important;flex-direction:column;gap:14px}
 }
+
+
+/* Inicio móvil: composición real, sin reutilizar el grid de escritorio. */
+@media (max-width: 767px) {
+  .network-app .main-content {
+    padding: 0 !important;
+    overflow-x: clip !important;
+  }
+  .network-app .main-content > .page-enter {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .network-app .mobile-home.aurora-home {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    margin: 0 !important;
+    padding: 14px 16px calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+    background: var(--background) !important;
+    color: var(--foreground) !important;
+  }
+  .network-app .desktop-home {
+    display: none !important;
+  }
+  .network-app .mobile-home-topline {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 46px 46px !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .network-app .mobile-home-topline .neo-streak-capsule,
+  .network-app .mobile-home-topline .mobile-home-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 14px !important;
+    background: var(--card) !important;
+    color: var(--foreground) !important;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--foreground) 15%, transparent) !important;
+  }
+  .network-app .mobile-home-topline .neo-streak-capsule {
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 0 14px !important;
+    font-size: 15px !important;
+    font-weight: 850 !important;
+  }
+  .network-app .mobile-home-topline .neo-streak-capsule span {
+    color: var(--muted-foreground) !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: .12em !important;
+  }
+  .network-app .mobile-home-topline .mobile-home-icon {
+    width: 46px !important;
+    text-decoration: none !important;
+  }
+  .network-app .mobile-home-stories-row {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-height: 92px !important;
+    margin: 0 !important;
+    padding: 10px 0 !important;
+    border-top: 1px solid var(--border) !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .network-app .mobile-home-stories-row > .aurora-stories {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-stories-row .mobile-stories {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 2px 0 4px !important;
+    overflow-x: auto !important;
+    list-style: none !important;
+    scrollbar-width: none !important;
+  }
+  .network-app .mobile-home-stories-row .mobile-stories::-webkit-scrollbar { display: none !important; }
+  .network-app .mobile-home-stories-row .story-tile {
+    display: flex !important;
+    flex: 0 0 54px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: 54px !important;
+    min-width: 54px !important;
+    padding: 0 !important;
+    color: var(--foreground) !important;
+  }
+  .network-app .mobile-home-stories-row .story-ring,
+  .network-app .mobile-home-stories-row .story-ring .avatar {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+  }
+  .network-app .mobile-home-stories-row .story-name {
+    display: block !important;
+    max-width: 54px !important;
+    overflow: hidden !important;
+    color: var(--muted-foreground) !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact {
+    position: relative !important;
+    z-index: 20 !important;
+    flex: 0 0 54px !important;
+    width: 54px !important;
+    min-width: 54px !important;
+    min-height: 54px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 15px !important;
+    background: var(--card) !important;
+    color: var(--foreground) !important;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--foreground) 15%, transparent) !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact[data-open] {
+    position: absolute !important;
+    top: 8px !important;
+    right: 0 !important;
+    width: min(340px, calc(100vw - 32px)) !important;
+    min-width: min(340px, calc(100vw - 32px)) !important;
+    background: var(--popover) !important;
+    color: var(--popover-foreground) !important;
+    box-shadow: 0 16px 42px color-mix(in srgb, var(--foreground) 24%, transparent) !important;
+  }
+  .network-app .mobile-home-compose {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 84px !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .network-app .mobile-home-compose .composer {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 17px !important;
+    background: var(--card) !important;
+    color: var(--card-foreground) !important;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--foreground) 14%, transparent) !important;
+  }
+  .network-app .mobile-home-compose .composer-input {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+  }
+  .network-app .mobile-home-compose .composer-input textarea {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 62px !important;
+    height: 62px !important;
+    max-height: 110px !important;
+    padding: 10px 11px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    background: var(--background) !important;
+    color: var(--foreground) !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+  }
+  .network-app .mobile-home-compose .composer-bottom {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .network-app .mobile-home-compose .composer-bottom > * {
+    min-height: 36px !important;
+  }
+  .network-app .mobile-home-compose .mobile-photo-dump {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+    padding: 10px 6px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 17px !important;
+    background: var(--secondary) !important;
+    color: var(--foreground) !important;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--foreground) 14%, transparent) !important;
+    font-size: 10px !important;
+    font-weight: 850 !important;
+    letter-spacing: .06em !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    text-decoration: none !important;
+  }
+  .network-app .mobile-home .aurora-feed {
+    display: block !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .network-app .mobile-home .aurora-feed-heading {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin: 0 0 13px !important;
+    padding: 0 !important;
+  }
+  .network-app .mobile-home .aurora-feed-heading h2 {
+    margin: 3px 0 0 !important;
+    color: var(--foreground) !important;
+    font-size: 23px !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.04em !important;
+  }
+  .network-app .mobile-home .aurora-post-list {
+    display: grid !important;
+    gap: 14px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .network-app .mobile-home .aurora-post-item { min-width: 0 !important; margin: 0 !important; }
+  .network-app .mobile-home .post-card {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 18px !important;
+    background: var(--card) !important;
+    color: var(--card-foreground) !important;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--foreground) 14%, transparent) !important;
+  }
+  .network-app .mobile-home .post-card p,
+  .network-app .mobile-home .post-card span,
+  .network-app .mobile-home .post-card strong,
+  .network-app .mobile-home .post-card a,
+  .network-app .mobile-home .post-card button { color: inherit !important; }
+  .network-app .mobile-home .aurora-extras { display: flex !important; flex-direction: column !important; gap: 16px !important; }
+}
