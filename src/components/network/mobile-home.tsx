@@ -797,7 +797,7 @@ export function MobileHome() {
   };
 
   return (
-    <div className="mobile-home aurora-home">
+    <div className="mobile-home aurora-home responsive-home-layout">
       <div className="mobile-home-topline" aria-label="Accesos rápidos">
         <div className="neo-streak-capsule" aria-label={`Racha de ${streak} días`}>
           <Flame size={18} fill="currentColor" />
@@ -812,18 +812,18 @@ export function MobileHome() {
         </Link>
       </div>
 
-      <div className="mobile-home-stories-row">
+      <div className="mobile-home-stories-row home-stories-rail">
         <section className="aurora-stories" aria-label="Historias del círculo">
           <MobileStories today={today} />
         </section>
       </div>
 
-      <div className="mobile-home-music">
+      <div className="mobile-home-music home-music-disclosure">
         <VinylWidget compact />
       </div>
 
-      <div className="mobile-home-compose-card">
-        <div className="mobile-home-compose">
+      <div className="mobile-home-compose-card composer-dump-card">
+        <div className="mobile-home-compose composer-dump-grid">
           <Composer />
           <Link to="/dump" className="mobile-photo-dump" aria-label="Publicar Photo Dump">
             <Camera size={19} />
@@ -833,7 +833,7 @@ export function MobileHome() {
         </div>
       </div>
 
-      <section className="aurora-feed" aria-label="Publicaciones recientes">
+      <section className="aurora-feed home-feed-section" aria-label="Publicaciones recientes">
         <div className="aurora-section-heading aurora-feed-heading">
           <div>
             <span className="aurora-kicker">LO QUE SE MUEVE</span>

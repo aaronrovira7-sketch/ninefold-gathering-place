@@ -361,30 +361,33 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       className={`network-app aurora-motion halftone-theme ${prefRecord["theme"] === "light" ? "halftone-light" : "halftone-dark"}`}
     >
       <nav className="mobile-tabs" aria-label="Navegación móvil" ref={dockRef}>
-        {(["/tienda", "/dump", "/mascota", "/apuntes"] as const).map((to) => {
+        {(["/tienda", "/dump"] as const).map((to) => {
           const item = navItems.find((entry) => entry.to === to);
           if (!item) return null;
           const Icon = item.icon;
-          const label = to === "/tienda" ? "TIENDA" : to === "/dump" ? "DUMP" : to === "/mascota" ? "MASCOTA" : "APUNTES";
           return (
-            <Link key={to} to={to} preload="intent" activeProps={{ className: "active" }}>
-              <span className="mobile-tab-icon">
-                <Icon size={20} strokeWidth={2} />
-              </span>
-              <span>{label}</span>
+            <Link key={to} to={to} preload="intent" className="mobile-dock-item" activeProps={{ className: "mobile-dock-item active" }}>
+              <span className="mobile-tab-icon"><Icon size={19} strokeWidth={2} /></span>
+              <span>{to === "/tienda" ? "TIENDA" : "DUMP"}</span>
             </Link>
           );
         })}
+        <Link to="/home" preload="intent" className="mobile-dock-home" activeProps={{ className: "mobile-dock-home active" }}>
+          <span className="mobile-tab-icon"><Home size={21} strokeWidth={2.4} /></span>
+          <span>INICIO</span>
+        </Link>
+        <Link to="/mascota" preload="intent" className="mobile-dock-item" activeProps={{ className: "mobile-dock-item active" }}>
+          <span className="mobile-tab-icon"><PawPrint size={19} strokeWidth={2} /></span>
+          <span>MASCOTA</span>
+        </Link>
         <button
           type="button"
-          className={menu ? "mobile-more-tab active" : "mobile-more-tab"}
+          className={menu ? "mobile-dock-item mobile-more-tab active" : "mobile-dock-item mobile-more-tab"}
           aria-label="Abrir más secciones"
           aria-expanded={menu}
           onClick={() => setMenu((open) => !open)}
         >
-          <span className="mobile-tab-icon">
-            <MoreHorizontal size={21} strokeWidth={2} />
-          </span>
+          <span className="mobile-tab-icon"><MoreHorizontal size={21} strokeWidth={2} /></span>
           <span>MÁS</span>
         </button>
       </nav>
