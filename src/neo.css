@@ -621,3 +621,117 @@
   top: 8px;
   right: 8px;
 }
+
+/* ===== Repaso claro/oscuro: variables que faltaban y contrastes ===== */
+.network-app.halftone-theme {
+  --muted: var(--neo-muted);
+  --panel: var(--card);
+}
+.network-app.halftone-theme.halftone-light {
+  --neo-muted: #555555;
+  --muted-foreground: #555555;
+}
+.network-app.halftone-theme.halftone-dark {
+  --neo-muted: #b9b9c2;
+  --muted-foreground: #b9b9c2;
+}
+
+.network-app.halftone-theme .store-limit,
+.network-app.halftone-theme .store-card p,
+.network-app.halftone-theme .post-card small,
+.network-app.halftone-theme .post-reaction-count {
+  color: var(--neo-muted);
+}
+.network-app.halftone-theme .avatar {
+  color: var(--neo-ink);
+}
+.network-app.halftone-theme .composer-photo:disabled,
+.network-app.halftone-theme .composer-photo[disabled] {
+  opacity: 1;
+  color: var(--neo-muted);
+}
+.network-app.halftone-theme .primary-button:disabled,
+.network-app.halftone-theme .primary-button[disabled] {
+  opacity: 0.8;
+}
+.network-app.halftone-theme.halftone-dark .primary-button:disabled {
+  background: #6a6a74;
+  color: #fff;
+}
+
+/* La mascota es una pantalla oscura propia: que el tema claro no la vuelva blanca */
+.network-app.halftone-theme .pet-full .panel,
+.network-app.halftone-theme .pet-full .mascota-tap,
+.network-app.halftone-theme .pet-full .post-card {
+  background: #1d1722 !important;
+  border-color: #ffffff30 !important;
+  color: #fbeee6;
+}
+.network-app.halftone-theme .pet-full h3,
+.network-app.halftone-theme .pet-full b,
+.network-app.halftone-theme .pet-full small,
+.network-app.halftone-theme .pet-full span {
+  color: inherit;
+}
+.network-app.halftone-theme .pet-full small {
+  opacity: 0.85;
+}
+
+/* Mascota (tema claro): bloques como pantalla oscura con texto claro */
+.network-app.halftone-theme.halftone-light
+  :is(.pet-act, .pet-care-log, .pet-rank, .pet-status-item, .pet-care-last, .pet-warning) {
+  background: #1d1722 !important;
+  border: 2px solid #111 !important;
+  color: #fbeee6 !important;
+}
+.network-app.halftone-theme.halftone-light
+  :is(.pet-act, .pet-care-log, .pet-rank, .pet-status-item)
+  * {
+  color: inherit !important;
+}
+.network-app.halftone-theme.halftone-light
+  :is(.pet-act, .pet-care-log, .pet-rank, .pet-status-item)
+  small {
+  opacity: 0.8;
+}
+
+/* Fanfics / historias: textos que usaban un token de fondo como color */
+.network-app.halftone-theme
+  :is(
+    .creative-locked,
+    .creative-empty,
+    .fanfic-info > small,
+    .fanfic-info p,
+    .fanfic-info .fanfic-delete
+  ) {
+  color: var(--neo-muted) !important;
+}
+.network-app.halftone-theme .creative-toolbar input,
+.network-app.halftone-theme .creative-toolbar label {
+  background: transparent !important;
+  color: var(--neo-ink);
+}
+.network-app.halftone-theme :is(.creative-composer, .story-composer, .fanfic-book, .story-file) {
+  background: var(--neo-card) !important;
+  color: var(--neo-ink);
+  border: 2px solid var(--neo-line) !important;
+}
+.network-app.halftone-theme .creative-composer :is(input, textarea),
+.network-app.halftone-theme .story-composer input {
+  background: var(--background) !important;
+  color: var(--neo-ink);
+  border: 2px solid var(--neo-line);
+}
+.network-app.halftone-theme.halftone-light :is(.pet-mini, .pet-pair > *) {
+  background: #1d1722 !important;
+  border: 2px solid #111 !important;
+  color: #fbeee6 !important;
+}
+.network-app.halftone-theme.halftone-light :is(.pet-mini, .pet-pair > *) * {
+  color: inherit !important;
+}
+.network-app.halftone-theme.halftone-light
+  :is(.pet-act, .pet-care-log, .pet-rank, .pet-status-item, .pet-mini)
+  :is(svg, .avatar, .avatar *) {
+  color: #111 !important;
+}
