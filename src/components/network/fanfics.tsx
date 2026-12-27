@@ -30,7 +30,7 @@ export function FanficsPage() {
     if (e) setError(e.message); else setItems((data ?? []) as Fanfic[]);
     setLoaded(true);
   }, []);
-  useEffect(() => { if (canWrite && !loaded) void load(); }, [canWrite, loaded, load]);
+  useEffect(() => { if (!loaded) void load(); }, [loaded, load]);
 
   async function publish(event: React.FormEvent) {
     event.preventDefault();
@@ -81,7 +81,7 @@ export function FanficsPage() {
         <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="Empieza a escribir aquí… Puedes redactar el fanfic completo o acompañar un PDF." rows={8}/>
         <div className="creative-form-bottom"><button type="button" className="creative-upload" onClick={() => pdfRef.current?.click()}><Upload size={15}/>{pdf?.name ?? "ADJUNTAR PDF"}</button><input ref={pdfRef} hidden type="file" accept="application/pdf" onChange={(e) => setPdf(e.target.files?.[0] ?? null)}/><button disabled={busy} className="creative-submit">{busy ? "PUBLICANDO…" : "PUBLICAR FANFIC"}</button></div>
       </form>}
-      {!canWrite && <p className="creative-locked">Este archivo está en acceso anticipado. La lectura y la escritura están reservadas a Ricely, Samanta y Ángeles.</p>}
+      {!canWrite && <p className="creative-locked">Puedes leer todas las historias. Publicar está reservado a Ricely, Samanta y Ángeles.</p>}
       <div className="creative-toolbar"><h2>LA ESTANTERÍA</h2><label><Search size={16}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar historias…"/></label></div>
       {error && <p className="creative-error">{error}</p>}
       <div className="fanfic-grid">{visible.map((item) => {
