@@ -804,6 +804,10 @@ export function MobileHome() {
           <b>{streak}</b>
           <span>RACHA</span>
         </div>
+        <Link to="/dump" className="mobile-home-dump-shortcut" aria-label="Crear Photo Dump">
+          <Camera size={17} />
+          <span>DUMP</span>
+        </Link>
         <button type="button" className="mobile-home-icon" aria-label="Buscar" onClick={openSearch}>
           <Search size={19} />
         </button>
@@ -822,15 +826,8 @@ export function MobileHome() {
         <VinylWidget compact />
       </div>
 
-      <div className="mobile-home-compose-card composer-dump-card">
-        <div className="mobile-home-compose composer-dump-grid">
-          <Composer />
-          <Link to="/dump" className="mobile-photo-dump" aria-label="Publicar Photo Dump">
-            <Camera size={19} />
-            <span>PHOTO DUMP</span>
-            <ArrowRight size={15} />
-          </Link>
-        </div>
+      <div className="mobile-home-compose-card mobile-home-publish-card">
+        <Composer home />
       </div>
 
       <section className="aurora-feed home-feed-section" aria-label="Publicaciones recientes">
