@@ -15953,3 +15953,317 @@ body:has(.network-app.halftone-light) {
     line-height: 1 !important;
   }
 }
+
+
+/* Helvetica — ajuste focal: tarjetas, reacción H, composer y dock móvil. */
+@media (max-width: 767px) {
+  .network-app .main-content {
+    padding-bottom: 112px !important;
+  }
+  .network-app .main-content > .page-enter {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* Post cards: the footer must remain fully visible. */
+  .network-app .post-card {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 16px !important;
+    border: 2px solid #111111 !important;
+    border-radius: 24px !important;
+    background: #DCE8FF !important;
+    color: #111111 !important;
+    overflow: visible !important;
+  }
+  .network-app .post-card .post-image {
+    display: block !important;
+    max-width: 100% !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+  }
+  .network-app .post-card .post-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    padding-top: 12px !important;
+    overflow: visible !important;
+    color: #111111 !important;
+  }
+  .network-app .post-card .post-actions > button {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    white-space: nowrap !important;
+    color: #111111 !important;
+  }
+  .network-app .post-card .post-actions > .post-reaction-button {
+    flex-shrink: 0 !important;
+    min-width: 52px !important;
+    width: auto !important;
+    padding: 4px 10px !important;
+    border-radius: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    font-weight: 900 !important;
+  }
+  .network-app .post-reaction-pop {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: translateZ(0) scale(1) !important;
+    transition: transform 150ms ease !important;
+    transform-origin: center !important;
+    will-change: transform !important;
+  }
+  .network-app .post-reaction-button:active .post-reaction-pop {
+    transform: translateZ(0) scale(1.25) !important;
+  }
+  .network-app .post-reaction-count {
+    display: inline-block !important;
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .network-app .post-card .post-actions > .save-post {
+    margin-left: auto !important;
+  }
+
+  /* Composer and Photo Dump share one bounded card at 390px and narrower. */
+  .network-app .mobile-home-compose-card {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 12px !important;
+    border: 2px solid #111111 !important;
+    border-radius: 24px !important;
+    background: #FAF9F6 !important;
+    color: #111111 !important;
+    box-shadow: 3px 3px 0 #111111 !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-compose {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 92px !important;
+    align-items: stretch !important;
+    gap: 9px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-compose > .composer {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 126px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 8px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-compose .composer-input {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-compose .composer-input > .avatar {
+    display: none !important;
+  }
+  .network-app .mobile-home-compose .composer-input textarea {
+    box-sizing: border-box !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 72px !important;
+    height: 72px !important;
+    max-height: 72px !important;
+    padding: 9px 10px !important;
+    border: 1px solid #C9C9C9 !important;
+    border-radius: 12px !important;
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    resize: none !important;
+  }
+  .network-app .mobile-home-compose .composer-bottom {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-compose .composer-bottom > input,
+  .network-app .mobile-home-compose .composer-bottom .anonymous-toggle {
+    display: none !important;
+  }
+  .network-app .mobile-home-compose .composer-bottom .composer-photo {
+    display: inline-flex !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    min-height: 34px !important;
+    padding: 0 7px !important;
+    border: 1px solid #D0D0D0 !important;
+    border-radius: 10px !important;
+    background: #F1F1F1 !important;
+    color: #111111 !important;
+    font-size: 9px !important;
+    font-weight: 850 !important;
+    white-space: nowrap !important;
+  }
+  .network-app .mobile-home-compose .composer-bottom .primary-button {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    min-height: 34px !important;
+    margin-left: auto !important;
+    padding: 0 8px !important;
+    border: 1px solid #111111 !important;
+    border-radius: 10px !important;
+    background: #111111 !important;
+    color: #FAF9F6 !important;
+    font-size: 9px !important;
+    font-weight: 900 !important;
+    white-space: nowrap !important;
+  }
+  .network-app .mobile-home-compose .mobile-photo-dump {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    box-sizing: border-box !important;
+    width: 92px !important;
+    max-width: 92px !important;
+    min-width: 0 !important;
+    min-height: 126px !important;
+    padding: 8px 5px !important;
+    border: 1px solid #111111 !important;
+    border-radius: 16px !important;
+    background: #EFEFEF !important;
+    color: #111111 !important;
+    font-size: 9px !important;
+    font-weight: 950 !important;
+    line-height: 1.15 !important;
+    letter-spacing: .04em !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-compose .mobile-photo-dump span {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  /* Dock: exactly five priorities, pinned above the safe area. */
+  .network-app .mobile-tabs {
+    position: fixed !important;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 40 !important;
+    box-sizing: border-box !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    border: 2px solid #111111 !important;
+    border-radius: 999px !important;
+    background: #FAF9F6 !important;
+    color: #111111 !important;
+    box-shadow: 4px 4px 0 #111111 !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-tabs > a,
+  .network-app .mobile-tabs > button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding: 5px 2px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: #111111 !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-tabs > a.active,
+  .network-app .mobile-tabs > button.active {
+    background: #FFD078 !important;
+  }
+  .network-app .mobile-tabs .mobile-tab-icon {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+  }
+  .network-app .mobile-tabs > a > span:last-child,
+  .network-app .mobile-tabs > button > span:last-child {
+    display: block !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    font-size: 9px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+}
