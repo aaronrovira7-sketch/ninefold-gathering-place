@@ -157,7 +157,7 @@ export function SettingsPage() {
     await navigate({ to: "/auth", replace: true });
   }
   return (
-    <>
+    <div className="settings-page">
       <SectionTitle
         title="TUS REGLAS."
         description="Tu identidad. Tu privacidad. Tu forma de entrar."
@@ -447,6 +447,6 @@ export function SettingsPage() {
           </section>
         </div>
       </div>
-    </>
+    </div>
   );
 }
