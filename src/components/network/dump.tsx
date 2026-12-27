@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -118,6 +119,12 @@ export function DumpPage() {
     username: string;
     time: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (lightbox) document.body.classList.add("helvetica-immersive-viewer");
+    else document.body.classList.remove("helvetica-immersive-viewer");
+    return () => document.body.classList.remove("helvetica-immersive-viewer");
+  }, [lightbox]);
 
   useEffect(() => {
     const syncDay = () => {
@@ -542,9 +549,8 @@ export function DumpPage() {
           </p>
         </aside>
       </div>
-      {lightbox && (
-        <div
-          className="modal-backdrop dump-lightbox-backdrop"
+      {lightbox && createPortal(<div
+          className="modal-backdrop dump-lightbox-backdrop immersive-dump-viewer"
           onClick={() => setLightbox(null)}
           role="dialog"
           aria-modal="true"
@@ -567,8 +573,7 @@ export function DumpPage() {
             </header>
             <img src={lightbox.url} alt={`DUMP. de @${lightbox.username}`} />
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </>
   );
 }
