@@ -33,9 +33,9 @@ function Deck({ note, owner }: { note: SongNote; owner: Profile }) {
   );
 }
 
-export function VinylWidget() {
+export function VinylWidget({ compact = false }: { compact?: boolean }) {
   const network = useNetwork();
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(!compact);
   const now = Date.now();
   const entry = network.profiles
     .map((profile) => ({ profile, note: readSongNote(profile.preferences, now) }))
@@ -43,7 +43,7 @@ export function VinylWidget() {
     .sort((a, b) => Date.parse(b.note.createdAt) - Date.parse(a.note.createdAt))[0];
   const art = entry ? thumbnail(entry.note) : undefined;
   return (
-    <section className="neo-vinyl" data-open={open || undefined} aria-label="Música">
+    <section className={"neo-vinyl" + (compact ? " neo-vinyl-compact" : "")} data-open={open || undefined} aria-label="Música">
       <button
         type="button"
         className="neo-vinyl-head"
