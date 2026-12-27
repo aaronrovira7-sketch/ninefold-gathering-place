@@ -173,7 +173,7 @@ export function SettingsPage() {
           {message}
         </div>
       )}
-      <div className="settings-grid">
+      <div className="settings-grid settings-layout">
         <form className="panel settings-card" onSubmit={save}>
           <h2>01 / TU IDENTIDAD</h2>
           <div className="avatar-setting">
