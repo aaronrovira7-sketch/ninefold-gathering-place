@@ -182,7 +182,7 @@ export async function uploadImage(file: File, scope: string, userId: string) {
   if (error) throw error;
   return path;
 }
-export function Composer({ confession = false }: { confession?: boolean }) {
+export function Composer({ confession = false, home = false }: { confession?: boolean; home?: boolean }) {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
   const [body, setBody] = useState("");
@@ -255,7 +255,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
     }
   }
   return (
-    <form className="composer panel shared-composer" onSubmit={submit}>
+    <form className={`composer panel shared-composer ${home ? "home-publish-composer" : ""}`} onSubmit={submit}>
       <div className="composer-input">
         <Avatar profile={me} />
         <textarea
@@ -366,10 +366,10 @@ export function Composer({ confession = false }: { confession?: boolean }) {
           </label>
         )}
         <button
-          className="primary-button compact"
+          className={`primary-button compact ${home ? "home-publish-submit" : ""}`}
           disabled={busy || voice.recording || (!body.trim() && !voice.blob)}
         >
-          {busy ? "PUBLICANDO…" : "SUÉLTALO"}
+          {busy ? "PUBLICANDO…" : home ? "PUBLICAR" : "SUÉLTALO"}
           <ArrowUpRight size={15} />
         </button>
       </div>
