@@ -735,3 +735,73 @@
   :is(svg, .avatar, .avatar *) {
   color: #111 !important;
 }
+
+/* Historias a pantalla completa: por encima de la cabecera y de la barra inferior */
+.story-backdrop {
+  z-index: 100000 !important;
+}
+
+/* Comentarios dentro del post: caja ordenada */
+.network-app.halftone-theme .post-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.network-app.halftone-theme .post-card :is(video, img, audio, .wall-video) {
+  max-width: 100%;
+}
+.network-app.halftone-theme .post-card .comments {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--neo-line);
+  min-width: 0;
+}
+.network-app.halftone-theme .post-card .comment {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.network-app.halftone-theme .post-card .comment > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.network-app.halftone-theme .post-card .comment p {
+  color: inherit;
+  font-size: 14px;
+}
+.network-app.halftone-theme .post-card .comment-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0 !important;
+  padding: 0;
+  background: transparent;
+}
+.network-app.halftone-theme .post-card .comment-form > input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  border: 2px solid var(--neo-line) !important;
+  border-radius: 999px;
+  background: var(--neo-card);
+  color: var(--neo-ink);
+}
+.network-app.halftone-theme .post-card .comment-form > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--neo-line);
+  border-radius: 50%;
+  background: var(--neo-org);
+  color: #111;
+  box-shadow: 2px 2px 0 var(--neo-line);
+}
