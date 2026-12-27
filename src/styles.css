@@ -15075,3 +15075,146 @@ body:has(.network-app.halftone-light) {
   .network-app .mobile-home .post-card span,
   .network-app .mobile-home .post-card strong {color:#111}
 }
+
+
+/* Ajuste visual móvil: recuperar respiración y respetar el tema activo. */
+@media (max-width: 767px) {
+  .network-app .mobile-home.aurora-home {
+    display:flex!important;flex-direction:column!important;gap:14px!important;
+    min-height:0!important;margin:0!important;padding:12px 14px 100px!important;
+    background:var(--background)!important;color:var(--foreground)!important;
+  }
+  .network-app .mobile-home-topline {
+    height:auto!important;min-height:48px!important;gap:10px!important;
+  }
+  .network-app .mobile-home-topline .neo-streak-capsule,
+  .network-app .mobile-home-icon {
+    height:46px!important;min-height:46px!important;
+    border:1px solid var(--border)!important;border-radius:14px!important;
+    background:var(--card)!important;color:var(--foreground)!important;
+    box-shadow:0 2px 0 color-mix(in srgb,var(--foreground) 16%,transparent)!important;
+  }
+  .network-app .mobile-home-topline .neo-streak-capsule {
+    padding:0 14px!important;font-size:12px!important;
+  }
+  .network-app .mobile-home-topline .neo-streak-capsule span {
+    color:var(--muted-foreground)!important;font-size:10px!important;
+  }
+  .network-app .mobile-home-stories-row {
+    min-height:92px!important;gap:12px!important;padding:8px 0!important;
+    border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  }
+  .network-app .mobile-home-stories-row .aurora-stories {overflow:hidden}
+  .network-app .mobile-home-stories-row .mobile-stories {
+    gap:13px!important;padding:5px 2px 7px!important;
+  }
+  .network-app .mobile-home-stories-row .story-tile {
+    min-width:56px!important;gap:5px!important;color:var(--foreground)!important;
+  }
+  .network-app .mobile-home-stories-row .story-ring,
+  .network-app .mobile-home-stories-row .story-ring .avatar {
+    width:50px!important;height:50px!important;min-width:50px!important;
+  }
+  .network-app .mobile-home-stories-row .story-name {
+    display:block!important;max-width:58px;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap;color:var(--muted-foreground)!important;font-size:10px!important;
+    line-height:1.2;font-weight:650;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact {
+    width:52px!important;min-width:52px!important;min-height:52px!important;
+    border:1px solid var(--border)!important;border-radius:14px!important;
+    background:var(--card)!important;color:var(--foreground)!important;
+    box-shadow:0 2px 0 color-mix(in srgb,var(--foreground) 16%,transparent)!important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact .neo-vinyl-head {
+    width:50px!important;height:50px!important;background:transparent!important;
+    color:var(--foreground)!important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact[data-open] {
+    width:min(320px,calc(100vw - 36px))!important;
+    background:var(--popover)!important;color:var(--popover-foreground)!important;
+    border:1px solid var(--border)!important;
+    box-shadow:0 12px 36px color-mix(in srgb,var(--foreground) 22%,transparent)!important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact[data-open] .neo-vinyl-head,
+  .network-app .mobile-home-stories-row .neo-vinyl-compact[data-open] .neo-vinyl-title {
+    color:var(--popover-foreground)!important;
+  }
+  .network-app .mobile-home-compose {
+    display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+    align-items:stretch!important;gap:9px!important;margin:0!important;padding:0!important;
+  }
+  .network-app .mobile-home-compose .composer {
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:8px!important;min-width:0!important;margin:0!important;padding:10px!important;
+    border:1px solid var(--border)!important;border-radius:15px!important;
+    background:var(--card)!important;color:var(--foreground)!important;
+    box-shadow:0 2px 0 color-mix(in srgb,var(--foreground) 16%,transparent)!important;
+  }
+  .network-app .mobile-home-compose .composer-input {
+    display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;
+  }
+  .network-app .mobile-home-compose .composer-input > .avatar {display:flex!important;flex:none!important}
+  .network-app .mobile-home-compose .composer-input textarea {
+    width:100%!important;min-height:48px!important;height:48px!important;max-height:96px!important;
+    padding:10px!important;border:1px solid var(--border)!important;border-radius:10px!important;
+    background:var(--background)!important;color:var(--foreground)!important;
+    font-size:14px!important;line-height:1.4!important;resize:vertical!important;
+  }
+  .network-app .mobile-home-compose .composer-bottom {
+    display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+    justify-content:flex-start!important;gap:7px!important;margin:0!important;padding:0!important;
+  }
+  .network-app .mobile-home-compose .composer-bottom .composer-photo {
+    display:inline-flex!important;align-items:center!important;min-height:36px!important;
+    padding:0 10px!important;border:1px solid var(--border)!important;border-radius:10px!important;
+    background:var(--secondary)!important;color:var(--foreground)!important;font-size:10px!important;
+  }
+  .network-app .mobile-home-compose .composer-bottom .anonymous-toggle {display:none!important}
+  .network-app .mobile-home-compose .composer-bottom .primary-button {
+    min-height:38px!important;padding:0 13px!important;border:1px solid var(--border)!important;
+    border-radius:10px!important;background:var(--primary)!important;
+    color:var(--primary-foreground)!important;box-shadow:none!important;
+    font-size:11px!important;font-weight:850!important;
+  }
+  .network-app .mobile-home-compose .composer > .file-label,
+  .network-app .mobile-home-compose .composer > .voice-bar {display:flex!important}
+  .network-app .mobile-home-compose .mobile-photo-dump {
+    align-self:stretch!important;display:flex!important;flex-direction:column!important;
+    justify-content:center!important;gap:7px!important;min-width:74px!important;
+    padding:10px!important;border:1px solid var(--border)!important;border-radius:15px!important;
+    background:var(--secondary)!important;color:var(--foreground)!important;
+    box-shadow:0 2px 0 color-mix(in srgb,var(--foreground) 16%,transparent)!important;
+    font-size:11px!important;font-weight:800!important;text-align:center!important;
+    white-space:normal!important;
+  }
+  .network-app .mobile-home .aurora-feed {
+    display:block!important;margin:2px 0 0!important;padding:0!important;
+  }
+  .network-app .mobile-home .aurora-feed-heading {
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    margin:0 0 12px!important;padding:0!important;
+  }
+  .network-app .mobile-home .aurora-feed-heading h2 {
+    margin:2px 0 0!important;color:var(--foreground)!important;font-size:21px!important;
+  }
+  .network-app .mobile-home .aurora-feed-heading .aurora-kicker {
+    color:var(--muted-foreground)!important;font-size:9px!important;
+  }
+  .network-app .mobile-home .aurora-post-list {display:grid!important;gap:13px!important;margin:0!important;padding:0!important}
+  .network-app .mobile-home .aurora-post-item {margin:0!important;padding:0!important}
+  .network-app .mobile-home .post-card {
+    margin:0!important;padding:15px!important;border:1px solid var(--border)!important;
+    border-radius:16px!important;background:var(--card)!important;color:var(--card-foreground)!important;
+    box-shadow:0 2px 0 color-mix(in srgb,var(--foreground) 16%,transparent)!important;
+  }
+  .network-app .mobile-home .post-card p,
+  .network-app .mobile-home .post-card span,
+  .network-app .mobile-home .post-card strong,
+  .network-app .mobile-home .post-card a,
+  .network-app .mobile-home .post-card button {
+    color:inherit!important;
+  }
+  .network-app .mobile-home .post-card button {font-weight:750!important}
+  .network-app .mobile-home .aurora-extras {display:flex!important;flex-direction:column;gap:14px}
+}
