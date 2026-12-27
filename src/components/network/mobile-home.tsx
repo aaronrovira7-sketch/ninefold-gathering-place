@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Camera,
   MessageCircle,
-  Sparkles,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
@@ -17,11 +16,8 @@ import {
   X,
   Trash2,
   Zap,
-  Store,
-  MessagesSquare,
   Bell,
   Search,
-  ArrowUpRight,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay } from "@/lib/dump";
@@ -35,9 +31,6 @@ import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
 import { Composer, PostCard, PrivateImage } from "./wall";
 import { CircleMission } from "./circle-mission";
-import { STORE_ITEMS, storeIsOpen } from "@/lib/tienda";
-import { useStoreUnlocks } from "@/lib/store-uses";
-import { messageActivityQuery } from "@/lib/network-data";
 import { SongComposer, SongNotes, usePlayableUrl, usePreviewPlayer } from "./song-notes";
 
 type Day = ReturnType<typeof madridDay>;
@@ -792,13 +785,7 @@ export function MobileHome() {
   const network = useNetwork();
   const today = useToday();
   const posts = network.posts.filter((post) => post.category !== "CONFESSIONS").slice(0, 6);
-  const me = network.profiles.find((profile) => profile.id === network.user.id);
-  const firstName = me?.display_name || me?.username || "tú";
-  const storeUnlocks = useStoreUnlocks();
-  const dmActivity = useQuery({ ...messageActivityQuery(), refetchInterval: 20_000 });
   const streak = network.streaks[network.user.id] ?? 0;
-  const nextStoreItem = STORE_ITEMS.find((item) => !storeUnlocks.has(item.id));
-  const unreadDm = (dmActivity.data ?? []).filter((message) => message.user_id !== network.user.id && network.conversations.some((conversation) => conversation.id === message.conversation_id && conversation.kind !== "room") && network.membership.some((member) => member.conversation_id === message.conversation_id && member.user_id === network.user.id && (!member.last_read_at || message.created_at > member.last_read_at))).length;
 
   return (
     <div className="mobile-home aurora-home">
