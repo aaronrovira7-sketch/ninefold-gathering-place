@@ -15645,3 +15645,311 @@ body:has(.network-app.halftone-light) {
     font-size: 10px !important;
   }
 }
+
+
+/* Mobile home corrective pass — keep every module in normal document flow. */
+@media (max-width: 767px) {
+  .network-app,
+  .network-app .main-container,
+  .network-app .main-content,
+  .network-app .main-content > .page-enter,
+  .network-app .mobile-home {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+  .network-app {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .network-app .main-content {
+    padding: 0 !important;
+    padding-bottom: 24px !important;
+    overflow-x: hidden !important;
+  }
+  .network-app .main-content > .page-enter {
+    padding-bottom: 24px !important;
+  }
+  .network-app .mobile-home.aurora-home {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    padding: 12px 14px calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Stories have their own row; music is a separate, full-width row below. */
+  .network-app .mobile-home-stories-row {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 76px !important;
+    padding: 8px 0 !important;
+    overflow: hidden !important;
+    border-top: 1px solid var(--border) !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .network-app .mobile-home-stories-row > .aurora-stories {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-stories-row .mobile-stories {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 12px !important;
+    margin: 0 !important;
+    padding: 2px 2px 5px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+  .network-app .mobile-home-music {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .network-app .mobile-home-music .neo-vinyl-compact,
+  .network-app .mobile-home-music .neo-vinyl-compact[data-open] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 44px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 14px !important;
+    background: var(--card) !important;
+    color: var(--card-foreground) !important;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--foreground) 13%, transparent) !important;
+  }
+  .network-app .mobile-home-music .neo-vinyl-head {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    padding: 5px 12px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--foreground) !important;
+  }
+  .network-app .mobile-home-music .neo-vinyl-title {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    color: var(--foreground) !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+  }
+  .network-app .mobile-home-music .neo-disc {
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    height: 30px !important;
+  }
+  .network-app .mobile-home-music .neo-vinyl-body {
+    position: static !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px !important;
+    gap: 10px !important;
+    align-items: center !important;
+    padding: 4px 12px 12px !important;
+    color: var(--popover-foreground) !important;
+  }
+  .network-app .mobile-home-music .neo-vinyl-info {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-music .neo-vinyl-info b,
+  .network-app .mobile-home-music .neo-vinyl-info span {
+    display: block !important;
+    overflow: hidden !important;
+    color: var(--popover-foreground) !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .network-app .mobile-home-music .neo-vinyl-empty {
+    margin: 0 !important;
+    padding: 0 12px 12px !important;
+    color: var(--muted-foreground) !important;
+  }
+
+  /* Composer + dump: two clean stacked controls, never a squeezed side column. */
+  .network-app .mobile-home-compose {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 9px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .network-app .mobile-home-compose > .composer {
+    display: flex !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+  .network-app .mobile-home-compose .composer-input {
+    display: grid !important;
+    grid-template-columns: 38px minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 9px !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-compose .composer-input textarea {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 68px !important;
+    height: 68px !important;
+    resize: vertical !important;
+    overflow: auto !important;
+    font-size: 14px !important;
+  }
+  .network-app .mobile-home-compose .composer-bottom {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    gap: 8px !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-home-compose .composer-bottom .anonymous-toggle {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+  }
+  .network-app .mobile-home-compose .composer-bottom .primary-button {
+    margin-left: auto !important;
+    min-height: 38px !important;
+    padding: 9px 12px !important;
+    white-space: nowrap !important;
+  }
+  .network-app .mobile-home-compose .mobile-photo-dump {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    padding: 8px 12px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    background: var(--secondary) !important;
+    color: var(--foreground) !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: .06em !important;
+    text-decoration: none !important;
+  }
+
+  /* Feed cards and their action row may wrap instead of clipping the H counter. */
+  .network-app .mobile-home .post-card {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    padding: 15px 14px 12px !important;
+  }
+  .network-app .mobile-home .post-card > header {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .network-app .mobile-home .post-card .post-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding-top: 10px !important;
+    padding-bottom: 3px !important;
+    overflow: visible !important;
+  }
+  .network-app .mobile-home .post-card .post-actions button {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    padding: 0 7px !important;
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+  .network-app .mobile-home .post-card .post-actions .save-post {
+    margin-left: auto !important;
+  }
+
+  /* Five fixed dock items fit the viewport; the dock remains above the safe area. */
+  .network-app .mobile-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    min-width: 0 !important;
+    padding: 6px 5px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 2px !important;
+    overflow: hidden !important;
+  }
+  .network-app .mobile-tabs > a,
+  .network-app .mobile-tabs > button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 5px 2px !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  .network-app .mobile-tabs > a > span:last-child,
+  .network-app .mobile-tabs > button > span:last-child {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    letter-spacing: .02em !important;
+  }
+  .network-app .mobile-tabs .mobile-tab-icon {
+    flex: 0 0 auto !important;
+    line-height: 1 !important;
+  }
+}
