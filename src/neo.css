@@ -805,3 +805,23 @@
   color: #111;
   box-shadow: 2px 2px 0 var(--neo-line);
 }
+
+/* Feed de inicio: la tarjeta es flex con "order"; los comentarios, el panel de compartir,
+   el vídeo y el audio no tenían order y salían ANTES del contenido. */
+.network-app .aurora-post-item .post-card > .wall-video,
+.network-app .aurora-post-item .post-card > .post-audio,
+.network-app .aurora-post-item .post-card > audio {
+  order: 1;
+  margin-bottom: 8px;
+}
+.network-app .aurora-post-item .post-card > .share-options {
+  order: 5;
+}
+.network-app .aurora-post-item .post-card > .comments {
+  order: 6;
+  width: 100%;
+  box-sizing: border-box;
+}
+.network-app .aurora-post-item .post-card > .reply-label {
+  order: 6;
+}
