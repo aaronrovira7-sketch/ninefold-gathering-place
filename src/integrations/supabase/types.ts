@@ -634,6 +634,7 @@ export type Database = {
           deleted: boolean
           id: string
           image_path: string | null
+          video_path: string | null
         }
         ComputedFields: never
         Insert: {
@@ -646,6 +647,7 @@ export type Database = {
           deleted?: boolean
           id?: string
           image_path?: string | null
+          video_path?: string | null
         }
         Update: {
           anonymous?: boolean
@@ -657,6 +659,7 @@ export type Database = {
           deleted?: boolean
           id?: string
           image_path?: string | null
+          video_path?: string | null
         }
         Relationships: [
           {

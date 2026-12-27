@@ -63,7 +63,7 @@ export const STORE_ITEMS: StoreItem[] = [
     name: "Vídeos en el muro",
     text: "Sube vídeos a tus publicaciones.",
     days: 15,
-    live: false,
+    live: true,
   },
   {
     id: "emoji",

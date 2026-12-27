@@ -1,5 +1,5 @@
 import { networkLabel } from "@/lib/network-labels";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch, Link } from "@tanstack/react-router";
 import {
@@ -15,6 +15,7 @@ import {
   Search,
   EyeOff,
   X,
+  Video,
 } from "lucide-react";
 import { compressImage } from "@/lib/image-compress";
 import { supabase } from "@/integrations/supabase/client";
@@ -131,6 +132,29 @@ export function PrivateAudio({ path }: { path: string }) {
   );
 }
 
+/** Vídeo del muro con URL firmada. */
+export function PrivateVideo({ path }: { path: string }) {
+  const { data: url = "" } = useQuery({
+    queryKey: ["signed-private-video", path],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage
+        .from("network-media")
+        .createSignedUrl(path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    staleTime: 35 * 60 * 1000,
+  });
+  return url ? (
+    <video className="wall-video" controls playsInline preload="metadata" src={url} />
+  ) : (
+    <div className="wall-video wall-video-loading">🎬 …</div>
+  );
+}
+
+const VIDEO_MAX_BYTES = 45 * 1024 * 1024;
+const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime", "video/x-m4v"];
+
 export function PrivateImage({
   path,
   eager = false,
@@ -182,7 +206,13 @@ export async function uploadImage(file: File, scope: string, userId: string) {
   if (error) throw error;
   return path;
 }
-export function Composer({ confession = false, home = false }: { confession?: boolean; home?: boolean }) {
+export function Composer({
+  confession = false,
+  home = false,
+}: {
+  confession?: boolean;
+  home?: boolean;
+}) {
   const n = useNetwork();
   const me = n.profiles.find((p) => p.id === n.user.id);
   const [body, setBody] = useState("");
@@ -195,6 +225,11 @@ export function Composer({ confession = false, home = false }: { confession?: bo
   const unlocks = useStoreUnlocks();
   const anonUnlocked = unlocks.has("anon");
   const audioUnlocked = unlocks.has("audio");
+  const videoUnlocked = unlocks.has("video");
+  const [video, setVideo] = useState<File | null>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  const videoPreview = useMemo(() => (video ? URL.createObjectURL(video) : null), [video]);
+  useEffect(() => () => void (videoPreview && URL.revokeObjectURL(videoPreview)), [videoPreview]);
   const voice = useVoiceRecorder();
   const canAnonStore = !confession && anonUnlocked;
   const [file, setFile] = useState<File | null>(null);
@@ -204,7 +239,7 @@ export function Composer({ confession = false, home = false }: { confession?: bo
   const qc = useQueryClient();
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!body.trim() && !voice.blob) return;
+    if (!body.trim() && !voice.blob && !video) return;
     if (voice.recording) return;
     setBusy(true);
     setError("");
@@ -224,7 +259,24 @@ export function Composer({ confession = false, home = false }: { confession?: bo
       }
       if (voice.blob && (confession || anonStore))
         throw new Error("Las notas de voz no se pueden publicar de forma anónima.");
+      if (video && (confession || anonStore))
+        throw new Error("Los vídeos no se pueden publicar de forma anónima.");
+      if (video && file) throw new Error("Elige una foto o un vídeo, no los dos a la vez.");
       const image_path = file ? await uploadImage(file, "wall", n.user.id) : null;
+      let video_path: string | null = null;
+      if (video) {
+        if (!videoUnlocked) throw new Error("Desbloquea los vídeos en la tienda de rachas.");
+        const vType = (video.type || "video/mp4").split(";")[0]!.toLowerCase();
+        if (!VIDEO_TYPES.includes(vType))
+          throw new Error("Formato no válido. Usa MP4, MOV o WebM.");
+        if (video.size > VIDEO_MAX_BYTES) throw new Error("El vídeo pesa más de 45 MB.");
+        const vExt = vType === "video/webm" ? "webm" : vType === "video/quicktime" ? "mov" : "mp4";
+        video_path = `wall/${n.user.id}/video/${crypto.randomUUID()}.${vExt}`;
+        const upv = await supabase.storage
+          .from("network-media")
+          .upload(video_path, video, { contentType: vType, upsert: false });
+        if (upv.error) throw new Error(`No se pudo subir el vídeo: ${upv.error.message}`);
+      }
       let audio_path: string | null = null;
       if (voice.blob) {
         audio_path = `wall/${n.user.id}/audio/${crypto.randomUUID()}.${voice.ext}`;
@@ -237,15 +289,17 @@ export function Composer({ confession = false, home = false }: { confession?: bo
         }
       }
       const { error } = await supabase.from("posts").insert({
-        body: body.trim() || "🎙️ Nota de voz",
+        body: body.trim() || (video ? "🎬 Vídeo" : "🎙️ Nota de voz"),
         category,
         anonymous: confession && anonymous,
         image_path,
         audio_path,
+        ...(video_path ? { video_path } : {}),
       });
       if (error) throw error;
       setBody("");
       setFile(null);
+      setVideo(null);
       voice.reset();
       await qc.invalidateQueries({ queryKey: ["network"] });
     } catch (err) {
@@ -255,7 +309,10 @@ export function Composer({ confession = false, home = false }: { confession?: bo
     }
   }
   return (
-    <form className={`composer panel shared-composer ${home ? "home-publish-composer" : ""}`} onSubmit={submit}>
+    <form
+      className={`composer panel shared-composer ${home ? "home-publish-composer" : ""}`}
+      onSubmit={submit}
+    >
       <div className="composer-input">
         <Avatar profile={me} />
         <textarea
@@ -311,7 +368,30 @@ export function Composer({ confession = false, home = false }: { confession?: bo
           )}
         </div>
       )}
+      {videoPreview && (
+        <div className="video-bar">
+          <video controls playsInline src={videoPreview} />
+          <button
+            type="button"
+            className="voice-cancel"
+            onClick={() => setVideo(null)}
+            aria-label="Quitar vídeo"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
       <div className="composer-bottom composer-actions">
+        <input
+          ref={videoRef}
+          type="file"
+          accept="video/mp4,video/webm,video/quicktime,video/x-m4v"
+          hidden
+          onChange={(e) => {
+            setVideo(e.target.files?.[0] ?? null);
+            e.target.value = "";
+          }}
+        />
         <input
           ref={ref}
           type="file"
@@ -322,6 +402,19 @@ export function Composer({ confession = false, home = false }: { confession?: bo
         <button type="button" className="composer-photo" onClick={() => ref.current?.click()}>
           <ImagePlus size={16} /> FOTO
         </button>
+        {!confession && (
+          <button
+            type="button"
+            className="composer-photo"
+            disabled={!videoUnlocked || Boolean(video)}
+            title={
+              videoUnlocked ? "Subir un vídeo (máx. 45 MB)" : "Desbloquéalo en la tienda de rachas"
+            }
+            onClick={() => videoRef.current?.click()}
+          >
+            <Video size={16} /> {videoUnlocked ? "VÍDEO" : "🔒 VÍDEO"}
+          </button>
+        )}
         {!confession && (
           <button
             type="button"
@@ -367,7 +460,7 @@ export function Composer({ confession = false, home = false }: { confession?: bo
         )}
         <button
           className={`primary-button compact ${home ? "home-publish-submit" : ""}`}
-          disabled={busy || voice.recording || (!body.trim() && !voice.blob)}
+          disabled={busy || voice.recording || (!body.trim() && !voice.blob && !video)}
         >
           {busy ? "PUBLICANDO…" : home ? "PUBLICAR" : "SUÉLTALO"}
           <ArrowUpRight size={15} />
@@ -563,6 +656,7 @@ export function PostCard({ post }: { post: Post }) {
       <p className="post-body">{post.body}</p>
       {post.image_path && <PrivateImage path={post.image_path} />}
       {post.audio_path && <PrivateAudio path={post.audio_path} />}
+      {post.video_path && <PrivateVideo path={post.video_path} />}
       {givers.length > 0 && (
         <p className="h-givers">
           <b className="h-mark">H</b> de {givers.join(", ")}
