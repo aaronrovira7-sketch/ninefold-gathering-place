@@ -1,0 +1,415 @@
+/* HELVETICA · neobrutalismo juvenil (solo capa visual; sin lógica) */
+.network-app.halftone-theme.halftone-light {
+  --neo-ink: #111111;
+  --neo-cream: #faf9f6;
+  --neo-lav: #b185ff;
+  --neo-org: #ffc567;
+  --neo-blue: #85b6ff;
+  --neo-pink: #ff75c3;
+  --neo-card: #ffffff;
+  --background: var(--neo-cream);
+  --foreground: var(--neo-ink);
+  --card: var(--neo-card);
+  --card-foreground: var(--neo-ink);
+  --secondary: #f1eee6;
+  --muted-foreground: #4a4a4a;
+  --border: var(--neo-ink);
+  --primary: var(--neo-lav);
+  --primary-foreground: var(--neo-ink);
+  --ring: var(--neo-ink);
+  --neo-shadow: 3px 3px 0 var(--neo-ink);
+}
+.network-app.halftone-theme.halftone-dark {
+  --neo-ink: #faf9f6;
+  --neo-line: #faf9f6;
+  --neo-lav: #8f63e8;
+  --neo-org: #e0a63e;
+  --neo-blue: #5b8fdc;
+  --neo-pink: #e0509f;
+  --neo-card: #1c1b22;
+  --background: #121116;
+  --card: var(--neo-card);
+  --border: #faf9f6;
+  --neo-shadow: 3px 3px 0 #000;
+}
+.network-app.halftone-theme {
+  --neo-line: var(--neo-ink);
+  --neo-r: 24px;
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: var(--background) !important;
+  background-image: none !important;
+}
+.network-app.halftone-theme .main-container,
+.network-app.halftone-theme .main-content,
+.network-app.halftone-theme .topbar {
+  background: transparent !important;
+  background-image: none !important;
+}
+.network-app.halftone-theme .panel,
+.network-app.halftone-theme .post-card,
+.network-app.halftone-theme .composer,
+.network-app.halftone-theme .song-notes {
+  background: var(--neo-card) !important;
+  border: 2px solid var(--neo-line) !important;
+  border-radius: var(--neo-r) !important;
+  box-shadow: none !important;
+}
+.network-app.halftone-theme .post-card:nth-of-type(4n + 1) {
+  background: color-mix(in srgb, var(--neo-blue) 38%, var(--neo-card)) !important;
+}
+.network-app.halftone-theme .post-card:nth-of-type(4n + 3) {
+  background: color-mix(in srgb, var(--neo-org) 38%, var(--neo-card)) !important;
+}
+.network-app.halftone-theme h1,
+.network-app.halftone-theme h2,
+.network-app.halftone-theme h3 {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.network-app.halftone-theme :focus-visible {
+  outline: 3px solid var(--neo-pink);
+  outline-offset: 2px;
+}
+
+/* botones y píldoras */
+.neo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 2px solid var(--neo-line, #111);
+  border-radius: 999px;
+  background: var(--neo-card, #fff);
+  color: #111 !important;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 #111;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.neo-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #111;
+  filter: none !important;
+}
+.neo-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #111;
+}
+.neo-btn-orange {
+  background: var(--neo-org, #ffc567);
+}
+.neo-btn-blue {
+  background: var(--neo-blue, #85b6ff);
+}
+.neo-btn-pink {
+  background: var(--neo-pink, #ff75c3);
+}
+
+/* cápsula de racha */
+.neo-streak-capsule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 16px;
+  border: 2px solid var(--neo-line);
+  border-radius: 999px;
+  background: var(--neo-lav);
+  color: #111;
+  font-weight: 800;
+  box-shadow: var(--neo-shadow);
+}
+.neo-streak-capsule b {
+  font-size: 22px;
+  font-weight: 900;
+}
+.neo-streak-capsule span {
+  flex: 1;
+  min-width: 0;
+}
+.neo-streak-capsule .neo-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+}
+
+/* vinilo */
+.neo-vinyl {
+  border: 2px solid var(--neo-line);
+  border-radius: var(--neo-r);
+  background: var(--neo-pink);
+  color: #111;
+  box-shadow: var(--neo-shadow);
+  overflow: hidden;
+}
+.neo-vinyl-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+.neo-vinyl-title {
+  flex: 1;
+  text-align: left;
+}
+.neo-disc {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #111 0 12%, transparent 13%),
+    repeating-radial-gradient(circle, #222 0 2px, #333 3px 4px) #222;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 9px rgb(17 17 17 / 0.55);
+}
+.neo-disc[data-spin] {
+  animation: neo-spin 3.2s linear infinite;
+}
+@keyframes neo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neo-disc[data-spin] {
+    animation: none;
+  }
+}
+.neo-vinyl-body {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  padding: 0 14px 14px;
+  align-items: center;
+}
+.neo-vinyl-info {
+  display: grid;
+  min-width: 0;
+}
+.neo-vinyl-info b,
+.neo-vinyl-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.neo-vinyl-play {
+  width: 44px;
+  padding: 0;
+}
+.neo-vinyl-bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  border: 2px solid #111;
+  border-radius: 99px;
+  background: #fff;
+  overflow: hidden;
+}
+.neo-vinyl-bar i {
+  display: block;
+  height: 100%;
+  background: #111;
+}
+.neo-vinyl-empty {
+  margin: 0;
+  padding: 0 14px 14px;
+  font-weight: 600;
+}
+
+/* historias: avatares cuadrados redondeados */
+.network-app.halftone-theme .social-stories {
+  padding: 14px;
+  gap: 12px;
+  overflow-x: auto;
+}
+.network-app.halftone-theme .social-ring,
+.network-app.halftone-theme .social-ring > * {
+  border-radius: 18px !important;
+}
+.network-app.halftone-theme .social-ring {
+  border: 2px solid var(--neo-line) !important;
+}
+
+.neo-sidebar-actions {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+/* ESCRITORIO: 3 columnas, sidebar fija izquierda */
+@media (min-width: 900px) {
+  .network-app.halftone-theme {
+    --neo-gutter: max(0px, calc((100vw - 1380px) / 2));
+  }
+  .network-app.halftone-theme .mobile-home,
+  .network-app.halftone-theme .mobile-tabs,
+  .network-app.halftone-theme .mobile-scrim,
+  .network-app.halftone-theme .mobile-sheet-handle,
+  .network-app.halftone-theme .sidebar-sub,
+  .network-app.halftone-theme .sidebar-network,
+  .network-app.halftone-theme .sidebar-manifesto,
+  .network-app.halftone-theme .nav-number {
+    display: none !important;
+  }
+  .network-app.halftone-theme .sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 var(--neo-gutter) !important;
+    transform: none !important;
+    visibility: visible !important;
+    width: 256px !important;
+    max-width: none !important;
+    height: auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 24px 16px 16px !important;
+    overflow-y: auto;
+    border: 0 !important;
+    border-right: 2px solid var(--neo-line) !important;
+    border-radius: 0 !important;
+    background: var(--background) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .network-app.halftone-theme .sidebar-logo {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.06em;
+    margin: 0 0 18px 6px;
+  }
+  .network-app.halftone-theme .sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  .network-app.halftone-theme .sidebar .nav-link {
+    min-height: 46px;
+    padding: 10px 16px;
+    border: 2px solid transparent !important;
+    border-radius: 999px !important;
+    color: var(--neo-ink) !important;
+    font-weight: 800;
+    background: transparent !important;
+  }
+  .network-app.halftone-theme .sidebar .nav-link:hover {
+    border-color: var(--neo-line) !important;
+    filter: none;
+  }
+  .network-app.halftone-theme .sidebar .nav-link.active {
+    background: var(--neo-org) !important;
+    color: #111 !important;
+    border-color: var(--neo-line) !important;
+    box-shadow: var(--neo-shadow);
+  }
+  .network-app.halftone-theme .sidebar-bottom {
+    margin-top: auto;
+  }
+  .network-app.halftone-theme .main-container {
+    margin-left: calc(var(--neo-gutter) + 256px) !important;
+    margin-right: var(--neo-gutter) !important;
+    max-width: 1124px;
+  }
+  .network-app.halftone-theme .main-content {
+    max-width: none !important;
+    padding: 24px 24px 48px !important;
+  }
+  .network-app.halftone-theme .desktop-home.social-home {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    align-items: start;
+    max-width: none;
+  }
+  .network-app.halftone-theme .desktop-home .social-profile {
+    display: none;
+  }
+  .network-app.halftone-theme .desktop-home .social-feed {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+    grid-column: 1;
+  }
+  .network-app.halftone-theme .desktop-home .social-rail {
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    gap: 18px;
+    position: sticky;
+    top: 16px;
+  }
+  .network-app.halftone-theme .desktop-home img {
+    max-width: 100%;
+    object-fit: cover;
+  }
+}
+
+/* MÓVIL */
+@media (max-width: 899px) {
+  .network-app.halftone-theme .desktop-home {
+    display: none !important;
+  }
+  .network-app.halftone-theme .mobile-home {
+    display: flex !important;
+    flex-direction: column;
+  }
+  .network-app.halftone-theme .mobile-tabs {
+    border: 2px solid var(--neo-line) !important;
+    border-radius: 999px !important;
+    background: var(--neo-card) !important;
+    box-shadow: var(--neo-shadow) !important;
+  }
+  .network-app.halftone-theme .mobile-tabs a.active,
+  .network-app.halftone-theme .mobile-tabs button.active {
+    background: var(--neo-org) !important;
+    color: #111 !important;
+    border-radius: 999px;
+  }
+  .network-app.halftone-theme .main-content {
+    overflow-x: clip;
+  }
+}
+
+@media (min-width: 900px) {
+  .network-app.halftone-theme .sidebar nav {
+    flex: 0 0 auto !important;
+    justify-content: flex-start !important;
+    height: auto !important;
+  }
+  .network-app.halftone-theme .sidebar .nav-link {
+    justify-content: flex-start !important;
+    gap: 12px;
+    width: 100%;
+  }
+  .network-app.halftone-theme .neo-sidebar-actions {
+    display: grid !important;
+    order: 5;
+  }
+}
+
+.network-app.halftone-theme .main-container > header.topbar,
+.network-app.halftone-theme.halftone-light .topbar {
+  background: var(--background) !important;
+  border-bottom: 2px solid var(--neo-line) !important;
+  color: var(--neo-ink);
+}
+.network-app.halftone-theme .topbar .wordmark,
+.network-app.halftone-theme .topbar .logo {
+  color: var(--neo-ink) !important;
+  font-style: normal;
+  font-weight: 900;
+}
+.neo-streak-capsule {
+  text-decoration: none;
+}

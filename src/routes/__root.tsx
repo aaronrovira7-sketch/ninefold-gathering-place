@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
+import neoCss from "../neo.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { captureInstallPrompt } from "../lib/install-app";
 import { SPLASH_SCRIPT, Splash } from "../components/splash";
@@ -112,6 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "stylesheet", href: neoCss },
       { rel: "icon", href: "/favicon-v2.png", type: "image/png" },
       {
         rel: "stylesheet",

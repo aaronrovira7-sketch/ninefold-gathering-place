@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Camera, ArrowRight, MessagesSquare, Users, Zap } from "lucide-react";
+import { BookOpen, Camera, Flame, ArrowRight, MessagesSquare, Users, Zap } from "lucide-react";
 import { DumpPreview, DumpStreakBanner } from "./dump";
 import { ApuntesPreview } from "./apuntes";
 import { useNetwork, Avatar, Banner, Empty, openMemberProfile } from "./shell";
@@ -9,6 +9,7 @@ import { VacationCountdown } from "./vacation-countdown";
 import { SongNotes } from "./song-notes";
 import { UpcomingCard } from "./upcoming-card";
 import { CircleMission } from "./circle-mission";
+import { VinylWidget } from "./vinyl-widget";
 
 type NetworkSnapshot = ReturnType<typeof useNetwork>;
 
@@ -86,6 +87,14 @@ export function HalftoneHome() {
           <UpcomingCard />
         </aside>
         <div className="social-feed">
+          <div className="neo-streak-capsule" aria-label="Tu racha">
+            <Flame size={18} />
+            <b>{network.streaks[network.user.id] ?? 0}</b>
+            <span>días de racha</span>
+            <Link to="/dump" className="neo-btn neo-btn-pink">
+              <Camera size={16} /> Photo Dump
+            </Link>
+          </div>
           <Stories network={network} />
           <DumpStreakBanner />
           <MobileQuickStrip />
@@ -104,6 +113,7 @@ export function HalftoneHome() {
           )}
         </div>
         <aside className="social-rail" aria-label="En el círculo">
+          <VinylWidget />
           <VacationCountdown name={me?.username ?? "tú"} />
           <CircleMission />
           <DumpPreview />

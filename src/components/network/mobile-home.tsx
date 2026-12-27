@@ -28,6 +28,7 @@ import { haptic } from "@/lib/motion";
 import { MOODS, SUBJECT_MAX, moodByKey } from "@/lib/moods";
 import { readSongNote } from "@/lib/song-notes";
 import { streakTier } from "@/lib/streak";
+import { VinylWidget } from "./vinyl-widget";
 import { getVacationCountdown } from "@/lib/vacation-countdown";
 import type { Profile } from "@/lib/network";
 import { Avatar, Empty, StreakBadge, useNetwork } from "./shell";
@@ -811,6 +812,13 @@ export function MobileHome() {
           <i />
         </Link>
       </header>
+
+      <Link to="/dump" className="neo-streak-capsule" aria-label="Tu racha y Photo Dump">
+        <b>🔥 {streak}</b>
+        <span>días de racha</span>
+        <span className="neo-btn neo-btn-pink">Photo Dump</span>
+      </Link>
+      <VinylWidget />
 
       <section className="home-dashboard" aria-label="Actividad de tu círculo">
         <div className="home-dashboard-top" style={{ gridTemplateColumns: "1fr" }}>

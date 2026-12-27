@@ -31,7 +31,6 @@ import { useMobileGestures } from "@/lib/motion";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
 import type { Profile } from "@/lib/network";
-import { GiftReveal } from "./gift-reveal";
 export const navItems = [
   { to: "/home", label: "INICIO", icon: Home },
   { to: "/wall", label: "EL MURO", icon: Rows3 },
@@ -423,6 +422,14 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
             </Link>
           ))}
         </nav>
+        <div className="neo-sidebar-actions">
+          <Link to="/wall" className="neo-btn neo-btn-orange" onClick={() => setMenu(false)}>
+            + Publicar
+          </Link>
+          <Link to="/dump" className="neo-btn neo-btn-blue" onClick={() => setMenu(false)}>
+            Subir Photo Dump
+          </Link>
+        </div>
         <div className="sidebar-manifesto">
           TU CÍRCULO.
           <br />
@@ -620,7 +627,6 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
           </section>
         </div>
       )}
-      {me && <GiftReveal userId={n.user.id} name={me.display_name || me.username} />}
       {profileModalId &&
         (() => {
           const target = n.profiles.find((p) => p.id === profileModalId);
