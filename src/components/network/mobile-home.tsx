@@ -822,13 +822,15 @@ export function MobileHome() {
         <VinylWidget compact />
       </div>
 
-      <div className="mobile-home-compose">
-        <Composer />
-        <Link to="/dump" className="mobile-photo-dump" aria-label="Publicar Photo Dump">
-          <Camera size={18} />
-          <span>PHOTO DUMP</span>
-          <ArrowRight size={15} />
-        </Link>
+      <div className="mobile-home-compose-card">
+        <div className="mobile-home-compose">
+          <Composer />
+          <Link to="/dump" className="mobile-photo-dump" aria-label="Publicar Photo Dump">
+            <Camera size={19} />
+            <span>PHOTO DUMP</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
       </div>
 
       <section className="aurora-feed" aria-label="Publicaciones recientes">
