@@ -360,20 +360,24 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
       className={`network-app aurora-motion halftone-theme ${prefRecord["theme"] === "light" ? "halftone-light" : "halftone-dark"}`}
     >
       <nav className="mobile-tabs" aria-label="Navegación móvil" ref={dockRef}>
-        {navItems
-          .filter(({ to }) => ["/home", "/wall", "/chats", "/dump"].includes(to))
-          .map(({ to, label, icon: Icon }) => (
+        {(["/tienda", "/dump", "/mascota", "/apuntes"] as const).map((to) => {
+          const item = navItems.find((entry) => entry.to === to);
+          if (!item) return null;
+          const Icon = item.icon;
+          const label = to === "/tienda" ? "TIENDA" : to === "/dump" ? "DUMP" : to === "/mascota" ? "MASCOTA" : "APUNTES";
+          return (
             <Link key={to} to={to} preload="intent" activeProps={{ className: "active" }}>
               <span className="mobile-tab-icon">
-                <Icon size={20} strokeWidth={1.9} />
+                <Icon size={20} strokeWidth={2} />
               </span>
-              <span>{label === "INICIO" ? "INICIO" : label === "EL MURO" ? "MURO" : label}</span>
+              <span>{label}</span>
             </Link>
-          ))}
+          );
+        })}
         <button
           type="button"
           className={menu ? "mobile-more-tab active" : "mobile-more-tab"}
-          aria-label="Abrir menú completo"
+          aria-label="Abrir más secciones"
           aria-expanded={menu}
           onClick={() => setMenu((open) => !open)}
         >
