@@ -576,9 +576,12 @@ export function PostCard({ post }: { post: Post }) {
           aria-pressed={liked}
           disabled={reactionMutation.isPending}
           onClick={() => giveH(liked)}
+          className={`post-reaction-button ${liked ? "selected" : ""}`}
         >
-          <b className="h-mark">H</b>
-          {postReactions.length}
+          <span className="post-reaction-pop">
+            <b className="h-mark">H</b>
+          </span>
+          <span className="post-reaction-count">{postReactions.length}</span>
         </button>
         <button aria-label="Mostrar comentarios" onClick={() => setExpanded(!expanded)}>
           <MessageCircle size={16} />
