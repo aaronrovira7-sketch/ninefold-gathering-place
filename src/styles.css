@@ -15756,6 +15756,7 @@ body:has(.network-app.halftone-light) {
 
 /* Tablet and compact desktop: one fluid feed column, no horizontal overflow. */
 @media (min-width: 768px) and (max-width: 1100px) {
+  .network-app .mobile-home { display: none !important; }
   .network-app .desktop-home {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
