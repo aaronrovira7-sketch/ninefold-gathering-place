@@ -571,7 +571,6 @@ export function PostCard({ post }: { post: Post }) {
       <div className="post-actions">
         <button
           type="button"
-          className={liked ? "selected" : ""}
           aria-label={liked ? "Quitar tu H" : "Dar H"}
           aria-pressed={liked}
           disabled={reactionMutation.isPending}
