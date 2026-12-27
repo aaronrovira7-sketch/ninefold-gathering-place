@@ -255,7 +255,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
     }
   }
   return (
-    <form className="composer panel" onSubmit={submit}>
+    <form className="composer panel shared-composer" onSubmit={submit}>
       <div className="composer-input">
         <Avatar profile={me} />
         <textarea
@@ -311,7 +311,7 @@ export function Composer({ confession = false }: { confession?: boolean }) {
           )}
         </div>
       )}
-      <div className="composer-bottom">
+      <div className="composer-bottom composer-actions">
         <input
           ref={ref}
           type="file"
@@ -492,7 +492,7 @@ export function PostCard({ post }: { post: Post }) {
   return (
     <article
       ref={cardRef}
-      className={`post-card panel ${tapped ? "is-tapped" : ""}`}
+      className={`post-card panel feed-post-card ${tapped ? "is-tapped" : ""}`}
       onDoubleClick={(e) => {
         if (Date.now() - lastTouchTimeRef.current < 700) return;
         if (isInteractiveTarget(e.target)) return;
@@ -568,14 +568,14 @@ export function PostCard({ post }: { post: Post }) {
           <b className="h-mark">H</b> de {givers.join(", ")}
         </p>
       )}
-      <div className="post-actions">
+      <div className="post-actions feed-post-actions">
         <button
           type="button"
           aria-label={liked ? "Quitar tu H" : "Dar H"}
           aria-pressed={liked}
           disabled={reactionMutation.isPending}
           onClick={() => giveH(liked)}
-          className={`post-reaction-button ${liked ? "selected" : ""}`}
+          className={`post-reaction-button feed-reaction-button ${liked ? "selected" : ""}`}
         >
           <span className="post-reaction-pop">
             <b className="h-mark">H</b>
