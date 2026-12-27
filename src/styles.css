@@ -11781,7 +11781,6 @@ html.wrapped-lock, html.wrapped-lock body { overflow: hidden; }
   .network-app .breadcrumb > b { display: none; }
   .network-app .mobile-menu { display: inline-flex; width: 34px; height: 34px; }
   .network-app .topbar-right { gap: 5px; }
-  .network-app .topbar-right > .navidad-toggle,
   .network-app .topbar-right > .icon-button:not(.bell-link):not(.mobile-theme-cycle),
   .network-app .topbar-right > .date-display,
   .network-app .topbar-right > a:not(:has(.avatar)) { display: none; }
