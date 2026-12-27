@@ -14979,7 +14979,19 @@ body:has(.network-app.halftone-light) {
   --accent: #F2EDE3;
   color-scheme: light;
 }
-.network-app.halftone-dark {
+.network-app.halftone-theme.halftone-light {
+  --background: #FAF9F6;
+  --foreground: #111111;
+  --card: #FFFFFF;
+  --card-foreground: #111111;
+  --secondary: #F0EEE9;
+  --secondary-foreground: #111111;
+  --input: #FFFFFF;
+  --muted-foreground: #69665F;
+  --accent: #F2EDE3;
+  color-scheme: light;
+}
+.network-app.halftone-theme.halftone-dark:not(.halftone-light):not(.contrast-theme) {
   --background: #17161B;
   --foreground: #F7F4EE;
   --card: #232128;
@@ -15658,7 +15670,7 @@ body:has(.network-app.halftone-light) {
     min-height: 100vh;
     overflow-x: clip;
   }
-  .network-app .sidebar {
+  .network-app.halftone-theme .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
     display: flex;
@@ -15691,7 +15703,7 @@ body:has(.network-app.halftone-light) {
     gap: 8px;
     width: 100%;
   }
-  .network-app .main-container {
+  .network-app.halftone-theme .main-container {
     width: calc(100% - 256px);
     max-width: calc(100% - 256px);
     min-width: 0;
