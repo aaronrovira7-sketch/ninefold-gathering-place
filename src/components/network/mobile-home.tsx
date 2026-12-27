@@ -20,6 +20,7 @@ import {
   Store,
   MessagesSquare,
   Bell,
+  Search,
   ArrowUpRight,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -801,59 +802,22 @@ export function MobileHome() {
 
   return (
     <div className="mobile-home aurora-home">
-      <header className="aurora-welcome">
-        <div>
-          <span className="aurora-kicker">TU ESPACIO · TU GENTE</span>
-          <h1>Hola, {firstName}<span>.</span></h1>
-          <p>Un vistazo a lo que pasa hoy.</p>
-        </div>
-        <Link to="/notifications" className="aurora-inbox" aria-label="Ver notificaciones">
-          <MessageCircle size={21} />
-          <i />
+      <div className="mobile-home-topline">
+        <Link to="/dump" className="neo-streak-capsule" aria-label={`Tu racha: ${streak} días`}>
+          <b>🔥 {streak}</b><span>RACHA</span>
         </Link>
-      </header>
-
-      <Link to="/dump" className="neo-streak-capsule" aria-label="Tu racha y Photo Dump">
-        <b>🔥 {streak}</b>
-        <span>días de racha</span>
-        <span className="neo-btn neo-btn-pink">Photo Dump</span>
-      </Link>
-      <VinylWidget />
-
-      <section className="home-dashboard" aria-label="Actividad de tu círculo">
-        <div className="home-dashboard-top" style={{ gridTemplateColumns: "1fr" }}>
-          <Link to="/tienda" className="home-store-feature">
-            <div className="home-dashboard-label"><Store size={13} /> {storeIsOpen() ? "TIENDA ABIERTA" : "TIENDA"}</div>
-            <div className="home-store-visual"><Store size={25} /><ArrowUpRight size={15} /></div>
-            <b>{nextStoreItem ? nextStoreItem.name : "Todo desbloqueado"}</b>
-            <small>{nextStoreItem ? (streak >= nextStoreItem.days ? "Ya puedes desbloquearlo" : "Tu próxima recompensa · " + (nextStoreItem.days - streak) + " días") : "Has conseguido todas las recompensas"}</small>
-          </Link>
-        </div>
-        <Link to="/chats" className={"home-dm-notice" + (unreadDm > 0 ? " has-unread" : "")}>
-          <span className="home-dm-icon"><MessagesSquare size={19} /></span>
-          <span className="home-dm-copy"><b>{unreadDm > 0 ? "Tienes mensajes nuevos" : "Tus mensajes directos"}</b><small>{unreadDm > 0 ? unreadDm + (unreadDm === 1 ? " mensaje sin leer" : " mensajes sin leer") : "No tienes mensajes pendientes"}</small></span>
-          {unreadDm > 0 && <i className="home-dm-count">{unreadDm > 99 ? "99+" : unreadDm}</i>}
-          <ArrowUpRight size={17} />
-        </Link>
-        <section className="home-news-panel" aria-label="Novedades">
-          <div className="home-news-heading"><span><Bell size={14} /> NOVEDADES</span><small>HELVETICA · CÍRCULO</small></div>
-          <div className="home-news-empty"><span className="home-news-mark">H.</span><p>Este espacio está reservado para las próximas novedades.</p></div>
+        <Link to="/wall?q=" className="mobile-home-icon" aria-label="Buscar en el muro"><Search size={18}/></Link>
+        <Link to="/notifications" className="mobile-home-icon" aria-label="Ver notificaciones"><Bell size={18}/></Link>
+      </div>
+      <div className="mobile-home-stories-row">
+        <section className="aurora-stories" aria-label="Historias del círculo">
+          <MobileStories today={today} />
         </section>
-      </section>
-      <section className="aurora-stories" aria-label="Historias del círculo">
-        <div className="aurora-section-heading">
-          <h2>Momentos</h2>
-          <Link to="/dump">Ver todo <ArrowRight size={14} /></Link>
-        </div>
-        <MobileStories today={today} />
-      </section>
-
-      <section className="aurora-compose">
-        <div className="aurora-section-heading">
-          <h2>Comparte algo</h2>
-          <span>CON TU CÍRCULO</span>
-        </div>
+        <VinylWidget compact />
+      </div>
+      <section className="aurora-compose mobile-home-compose" aria-label="Publicar">
         <Composer />
+        <Link to="/dump" className="mobile-photo-dump"><Camera size={16}/> Photo Dump</Link>
       </section>
 
       <section className="aurora-feed" aria-label="Publicaciones recientes">
