@@ -16,6 +16,7 @@ import {
   X,
   Trash2,
   Zap,
+  Flame,
   Bell,
   Search,
 } from "lucide-react";
@@ -784,28 +785,47 @@ const FeedPost = memo(PostCard);
 export function MobileHome() {
   const network = useNetwork();
   const today = useToday();
-  const posts = network.posts.filter((post) => post.category !== "CONFESSIONS").slice(0, 6);
+  const posts = network.posts
+    .filter((post) => post.category !== "CONFESSIONS")
+    .slice(0, 8);
   const streak = network.streaks[network.user.id] ?? 0;
+
+  const openSearch = () => {
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }),
+    );
+  };
 
   return (
     <div className="mobile-home aurora-home">
-      <div className="mobile-home-topline">
-        <Link to="/dump" className="neo-streak-capsule" aria-label={`Tu racha: ${streak} días`}>
-          <b>🔥 {streak}</b><span>RACHA</span>
+      <div className="mobile-home-topline" aria-label="Accesos rápidos">
+        <div className="neo-streak-capsule" aria-label={`Racha de ${streak} días`}>
+          <Flame size={18} fill="currentColor" />
+          <b>{streak}</b>
+          <span>RACHA</span>
+        </div>
+        <button type="button" className="mobile-home-icon" aria-label="Buscar" onClick={openSearch}>
+          <Search size={19} />
+        </button>
+        <Link to="/notifications" className="mobile-home-icon" aria-label="Notificaciones">
+          <Bell size={19} />
         </Link>
-        <Link to="/wall?q=" className="mobile-home-icon" aria-label="Buscar en el muro"><Search size={18}/></Link>
-        <Link to="/notifications" className="mobile-home-icon" aria-label="Ver notificaciones"><Bell size={18}/></Link>
       </div>
+
       <div className="mobile-home-stories-row">
         <section className="aurora-stories" aria-label="Historias del círculo">
           <MobileStories today={today} />
         </section>
         <VinylWidget compact />
       </div>
-      <section className="aurora-compose mobile-home-compose" aria-label="Publicar">
+
+      <div className="mobile-home-compose">
         <Composer />
-        <Link to="/dump" className="mobile-photo-dump"><Camera size={16}/> Photo Dump</Link>
-      </section>
+        <Link to="/dump" className="mobile-photo-dump" aria-label="Publicar Photo Dump">
+          <Camera size={21} />
+          <span>PHOTO<br />DUMP</span>
+        </Link>
+      </div>
 
       <section className="aurora-feed" aria-label="Publicaciones recientes">
         <div className="aurora-section-heading aurora-feed-heading">
@@ -813,13 +833,19 @@ export function MobileHome() {
             <span className="aurora-kicker">LO QUE SE MUEVE</span>
             <h2>De tu gente</h2>
           </div>
-          <Link to="/wall" className="aurora-all-posts">Todo el muro <ArrowRight size={15} /></Link>
+          <Link to="/wall" className="aurora-all-posts">
+            Todo el muro <ArrowRight size={15} />
+          </Link>
         </div>
-        <SongNotes />
         {posts.length > 0 ? (
           <div className="aurora-post-list">
             {posts.map((post, index) => (
-              <div className="aurora-post-item" key={post.id} data-post-number={index + 1} style={{ "--post-index": index } as React.CSSProperties}>
+              <div
+                className="aurora-post-item"
+                key={post.id}
+                data-post-number={index + 1}
+                style={{ "--post-index": index } as React.CSSProperties}
+              >
                 <FeedPost post={post} />
               </div>
             ))}
@@ -831,6 +857,7 @@ export function MobileHome() {
             detail="Comparte el primer momento con tu gente."
           />
         )}
+        <SongNotes />
       </section>
 
       <section className="aurora-extras" aria-label="Más de tu círculo">
