@@ -15481,3 +15481,167 @@ body:has(.network-app.halftone-light) {
   .network-app .mobile-home .post-card button { color: inherit !important; }
   .network-app .mobile-home .aurora-extras { display: flex !important; flex-direction: column !important; gap: 16px !important; }
 }
+
+
+/* Música móvil: un único punto de entrada compacto y módulo secundario ordenado. */
+@media (max-width: 767px) {
+  .network-app .mobile-home-stories-row {
+    overflow: visible !important;
+    isolation: isolate !important;
+  }
+  .network-app .mobile-home-stories-row > .aurora-stories {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    min-width: 112px !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border-radius: 14px !important;
+    background: var(--card) !important;
+    color: var(--foreground) !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact .neo-vinyl-head {
+    display: flex !important;
+    width: 100% !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    padding: 6px 8px !important;
+    border: 0 !important;
+    border-radius: inherit !important;
+    background: transparent !important;
+    color: var(--foreground) !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact .neo-disc {
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    border-radius: 50% !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact .neo-vinyl-title {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    color: var(--foreground) !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    text-overflow: ellipsis !important;
+    white-space: normal !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact .neo-vinyl-head > svg {
+    flex: 0 0 13px !important;
+    width: 13px !important;
+    height: 13px !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact[data-open] {
+    position: absolute !important;
+    z-index: 80 !important;
+    top: 5px !important;
+    right: 0 !important;
+    width: min(330px, calc(100vw - 32px)) !important;
+    min-width: min(330px, calc(100vw - 32px)) !important;
+    height: auto !important;
+    min-height: 48px !important;
+    overflow: visible !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 16px !important;
+    background: var(--popover) !important;
+    color: var(--popover-foreground) !important;
+    box-shadow: 0 16px 38px color-mix(in srgb, var(--foreground) 22%, transparent) !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact[data-open] .neo-vinyl-head {
+    color: var(--popover-foreground) !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-compact[data-open] .neo-vinyl-title {
+    color: var(--popover-foreground) !important;
+    white-space: nowrap !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-body {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 42px !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 4px 12px 12px !important;
+    color: var(--popover-foreground) !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-info {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-info b,
+  .network-app .mobile-home-stories-row .neo-vinyl-info span {
+    overflow: hidden !important;
+    color: var(--popover-foreground) !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .network-app .mobile-home-stories-row .neo-vinyl-empty {
+    margin: 0 !important;
+    padding: 0 12px 12px !important;
+    color: var(--muted-foreground) !important;
+    font-size: 12px !important;
+  }
+  .network-app .mobile-home .aurora-extras > .song-notes {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 14px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 17px !important;
+    background: var(--card) !important;
+    color: var(--card-foreground) !important;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--foreground) 13%, transparent) !important;
+  }
+  .network-app .mobile-home .aurora-extras > .song-notes .home-module-heading {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin: 0 0 10px !important;
+  }
+  .network-app .mobile-home .aurora-extras > .song-notes .home-module-heading h2 {
+    margin: 2px 0 0 !important;
+    color: var(--foreground) !important;
+    font-size: 18px !important;
+  }
+  .network-app .mobile-home .aurora-extras > .song-notes .song-waveform {
+    height: 22px !important;
+    margin: 0 0 9px !important;
+    opacity: .55 !important;
+  }
+  .network-app .mobile-home .aurora-extras > .song-notes .song-notes-strip {
+    gap: 12px !important;
+    padding: 2px 0 5px !important;
+  }
+  .network-app .mobile-home .aurora-extras > .song-notes .song-note {
+    width: 104px !important;
+    gap: 6px !important;
+  }
+  .network-app .mobile-home .aurora-extras > .song-notes .song-note-bubble {
+    max-width: 100px !important;
+    margin-bottom: 0 !important;
+    font-size: 11px !important;
+  }
+  .network-app .mobile-home .aurora-extras > .song-notes .song-note-record,
+  .network-app .mobile-home .aurora-extras > .song-notes .song-note-sleeve {
+    width: 76px !important;
+    height: 76px !important;
+  }
+  .network-app .mobile-home .aurora-extras > .song-notes .song-note-owner {
+    gap: 5px !important;
+    font-size: 10px !important;
+  }
+}
