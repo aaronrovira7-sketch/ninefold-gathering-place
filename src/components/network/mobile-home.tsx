@@ -857,7 +857,7 @@ export function MobileHome() {
             detail="Comparte el primer momento con tu gente."
           />
         )}
-        <SongNotes />
+
       </section>
 
       <section className="aurora-extras" aria-label="Más de tu círculo">
@@ -865,6 +865,7 @@ export function MobileHome() {
           <h2>También por aquí</h2>
           <span>PARA HOY</span>
         </div>
+        <SongNotes />
         <CircleMission />
         <div className="mobile-home-grid">
           <div className="mobile-home-tiles">
