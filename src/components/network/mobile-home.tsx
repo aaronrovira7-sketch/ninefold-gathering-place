@@ -816,14 +816,18 @@ export function MobileHome() {
         <section className="aurora-stories" aria-label="Historias del círculo">
           <MobileStories today={today} />
         </section>
+      </div>
+
+      <div className="mobile-home-music">
         <VinylWidget compact />
       </div>
 
       <div className="mobile-home-compose">
         <Composer />
         <Link to="/dump" className="mobile-photo-dump" aria-label="Publicar Photo Dump">
-          <Camera size={21} />
-          <span>PHOTO<br />DUMP</span>
+          <Camera size={18} />
+          <span>PHOTO DUMP</span>
+          <ArrowRight size={15} />
         </Link>
       </div>
 
