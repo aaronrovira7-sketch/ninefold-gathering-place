@@ -15526,7 +15526,7 @@ body:has(.network-app.halftone-light) {
   .network-app .mobile-home { display: none !important; }
   .network-app .desktop-home {
     display: grid !important;
-    grid-template-columns: minmax(0, 680px) minmax(260px, 300px);
+    grid-template-columns: minmax(0, 680px) 320px;
     justify-content: center;
     align-items: start;
     gap: 20px;
