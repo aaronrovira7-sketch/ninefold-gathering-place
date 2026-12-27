@@ -20,6 +20,7 @@ import {
   Lock,
   ArrowRight,
   MoreHorizontal,
+  UserRound,
   BookOpen,
   Flame,
   ClipboardList,
@@ -425,6 +426,18 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
               {item.to === "/notifications" && unread > 0 && <b className="nav-count">{unread}</b>}
             </Link>
           ))}
+          <button
+            type="button"
+            className="nav-link mobile-profile-link"
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent("helvetica:open-profile", { detail: n.user.id }));
+              setMenu(false);
+            }}
+          >
+            <span className="nav-number">PERFIL</span>
+            <UserRound size={17} />
+            <span>MI PERFIL</span>
+          </button>
         </nav>
         <div className="neo-sidebar-actions">
           <Link to="/wall" className="neo-btn neo-btn-orange" onClick={() => setMenu(false)}>
