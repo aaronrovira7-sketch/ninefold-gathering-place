@@ -4,22 +4,74 @@ export const WEBP_QUALITY = 0.8;
 
 export function targetSize(width: number, height: number, max = MAX_SIDE) {
   const scale = Math.min(1, max / Math.max(width, height));
-  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)), scale };
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+    scale,
+  };
 }
 
-/** Reduce imágenes grandes aunque pesen poco; conserva transparencia en WebP y GIF animados. */
+function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
+  return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+}
+
+/**
+ * Normaliza usando el decodificador de imágenes del navegador (img.decode).
+ * Safari/iOS aplica la orientación EXIF al presentar la imagen; al volver a
+ * codificarla en canvas, los píxeles quedan físicamente orientados y sin EXIF.
+ * Si la normalización falla, no se devuelve silenciosamente el original.
+ */
+async function normalizeWithImageElement(
+  file: File,
+  max: number,
+  quality: number,
+): Promise<File> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = objectUrl;
+    await image.decode();
+
+    const { width, height } = targetSize(image.naturalWidth, image.naturalHeight, max);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("No se pudo preparar la fotografía.");
+    ctx.drawImage(image, 0, 0, width, height);
+
+    let blob = await canvasBlob(canvas, "image/webp", quality);
+    if (!blob || blob.type !== "image/webp") {
+      blob = await canvasBlob(canvas, "image/jpeg", 0.92);
+    }
+    if (!blob) throw new Error("El navegador no pudo procesar la fotografía.");
+
+    const extension = blob.type === "image/jpeg" ? "jpg" : "webp";
+    const name = file.name.replace(/\.[^.]+$/, "") + "." + extension;
+    return new File([blob], name, { type: blob.type, lastModified: Date.now() });
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+/** Reduce imágenes grandes aunque pesen poco; conserva GIF animados. */
 export async function compressImage(
   file: File,
   max = MAX_SIDE,
   quality = WEBP_QUALITY,
   normalizeOrientation = false,
 ): Promise<File> {
-  if (file.type === "image/gif" || typeof createImageBitmap === "undefined" || typeof document === "undefined") return file;
+  if (file.type === "image/gif") return file;
+  if (normalizeOrientation) {
+    return normalizeWithImageElement(file, max, quality);
+  }
+  if (typeof createImageBitmap === "undefined" || typeof document === "undefined") return file;
+
   let bitmap: ImageBitmap | undefined;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const { width, height } = targetSize(bitmap.width, bitmap.height, max);
-    if (!normalizeOrientation && width === bitmap.width && height === bitmap.height && file.size <= 300 * 1024) return file;
+    if (width === bitmap.width && height === bitmap.height && file.size <= 300 * 1024) return file;
 
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -28,17 +80,14 @@ export async function compressImage(
     if (!ctx) return file;
     ctx.drawImage(bitmap, 0, 0, width, height);
 
-    let blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", quality));
-    let extension = "webp";
+    let blob = await canvasBlob(canvas, "image/webp", quality);
     if (!blob || blob.type !== "image/webp") {
-      blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
-      extension = "jpg";
+      blob = await canvasBlob(canvas, "image/jpeg", 0.82);
     }
-    if (!blob || (!normalizeOrientation && blob.size >= file.size)) return file;
+    if (!blob || blob.size >= file.size) return file;
+    const extension = blob.type === "image/jpeg" ? "jpg" : "webp";
     const name = file.name.replace(/\.[^.]+$/, "") + "." + extension;
     return new File([blob], name, { type: blob.type, lastModified: Date.now() });
-  } catch {
-    return file;
   } finally {
     bitmap?.close();
   }
