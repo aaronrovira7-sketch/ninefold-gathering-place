@@ -1,21 +1,53 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Camera, Check, ImagePlus, RefreshCw, SwitchCamera, X } from "lucide-react";
 
-/**
- * On mobile, route image file inputs through an in-app camera.
- * The existing input remains the source of truth: captured files are assigned
- * to it and its normal change handler continues the upload flow.
- */
 export function MobileCameraBridge() {
   const [target, setTarget] = useState<HTMLInputElement | null>(null);
   const [facing, setFacing] = useState<"user" | "environment">("user");
   const [cameraError, setCameraError] = useState("");
   const [captured, setCaptured] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [stream, setStream] = useState<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const requestId = useRef(0);
   const bypassRef = useRef<HTMLInputElement | null>(null);
+
+  // Request permission directly from the user's tap. Safari is stricter when
+  // getUserMedia is deferred to an effect after the click has completed.
+  const startCamera = useCallback(async (nextFacing: "user" | "environment") => {
+    const id = ++requestId.current;
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setStream(null);
+    setFacing(nextFacing);
+    setCameraError("");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Este navegador no permite acceder a la cámara. Puedes elegir una foto de tu galería.");
+      return;
+    }
+    try {
+      const nextStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: nextFacing },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        },
+      });
+      if (id !== requestId.current) {
+        nextStream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      streamRef.current = nextStream;
+      setStream(nextStream);
+    } catch {
+      if (id === requestId.current) {
+        setCameraError("No se pudo abrir la cámara. Comprueba el permiso del navegador o elige una foto de tu galería.");
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const onInputClick = (event: MouseEvent) => {
@@ -36,58 +68,35 @@ export function MobileCameraBridge() {
       setTarget(input);
       setCaptured(null);
       setCameraError("");
-      setFacing("user");
+      void startCamera("user");
     };
     document.addEventListener("click", onInputClick, true);
     return () => document.removeEventListener("click", onInputClick, true);
-  }, []);
+  }, [startCamera]);
 
   useEffect(() => {
-    if (!target || captured) return;
-    let live = true;
-    setCameraError("");
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError("Este navegador no permite acceder a la cámara. Puedes elegir una foto de tu galería.");
-      return;
-    }
-    void navigator.mediaDevices
-      .getUserMedia({
-        audio: false,
-        video: {
-          facingMode: { ideal: facing },
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-        },
-      })
-      .then((stream) => {
-        if (!live) {
-          stream.getTracks().forEach((track) => track.stop());
-          return;
-        }
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          void videoRef.current.play().catch(() => undefined);
-        }
-      })
-      .catch(() => {
-        if (live) setCameraError("No se pudo abrir la cámara. Comprueba el permiso del navegador o elige una foto de tu galería.");
-      });
+    if (!videoRef.current || !stream) return;
+    videoRef.current.srcObject = stream;
+    void videoRef.current.play().catch(() => undefined);
     return () => {
-      live = false;
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
       if (videoRef.current) videoRef.current.srcObject = null;
     };
-  }, [target, facing, captured]);
+  }, [stream]);
+
+  useEffect(() => () => {
+    requestId.current += 1;
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+  }, []);
 
   useEffect(() => () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
   function close() {
+    requestId.current += 1;
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
+    setStream(null);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl("");
     setCaptured(null);
@@ -106,7 +115,7 @@ export function MobileCameraBridge() {
       setCameraError("No se pudo preparar la fotografía. Inténtalo otra vez.");
       return;
     }
-    // Keep the saved selfie unmirrored. Only the live front-camera preview is mirrored.
+    // Mirror only the live preview, never the saved selfie.
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
     canvas.toBlob((blob) => {
       if (!blob) {
@@ -119,8 +128,10 @@ export function MobileCameraBridge() {
       });
       setCaptured(file);
       setPreviewUrl(URL.createObjectURL(blob));
+      requestId.current += 1;
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
+      setStream(null);
     }, "image/jpeg", 0.94);
   }
 
@@ -188,7 +199,7 @@ export function MobileCameraBridge() {
         <button
           type="button"
           aria-label="Cambiar cámara"
-          onClick={() => { setCaptured(null); setPreviewUrl(""); setFacing((value) => value === "user" ? "environment" : "user"); }}
+          onClick={() => void startCamera(facing === "user" ? "environment" : "user")}
           style={{ ...buttonStyle, width: 48, padding: 0 }}
         >
           <SwitchCamera size={21} />
@@ -222,7 +233,7 @@ export function MobileCameraBridge() {
       <footer style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, minHeight: 78 }}>
         {captured ? (
           <>
-            <button type="button" onClick={() => { if (previewUrl) URL.revokeObjectURL(previewUrl); setPreviewUrl(""); setCaptured(null); }} style={buttonStyle}>
+            <button type="button" onClick={() => { if (previewUrl) URL.revokeObjectURL(previewUrl); setPreviewUrl(""); setCaptured(null); void startCamera(facing); }} style={buttonStyle}>
               <RefreshCw size={17} /> REPETIR
             </button>
             <button type="button" onClick={usePhoto} style={{ ...buttonStyle, background: "#f5d90a", color: "#111", borderColor: "#f5d90a" }}>
@@ -238,7 +249,7 @@ export function MobileCameraBridge() {
               type="button"
               aria-label="Hacer foto"
               onClick={takePhoto}
-              disabled={Boolean(cameraError)}
+              disabled={Boolean(cameraError || !stream)}
               style={{
                 display: "grid",
                 placeItems: "center",
@@ -248,7 +259,7 @@ export function MobileCameraBridge() {
                 borderRadius: "50%",
                 background: "#fff",
                 color: "#111",
-                opacity: cameraError ? .45 : 1,
+                opacity: cameraError || !stream ? .45 : 1,
               }}
             >
               <Camera size={25} />
