@@ -32,6 +32,7 @@ import { useMobileGestures } from "@/lib/motion";
 import { supabase } from "@/integrations/supabase/client";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
 import type { Profile } from "@/lib/network";
+import { MobileCameraBridge } from "./mobile-camera-bridge";
 export const navItems = [
   { to: "/home", label: "INICIO", icon: Home },
   { to: "/wall", label: "EL MURO", icon: Rows3 },
@@ -694,6 +695,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
             </div>
           );
         })()}
+      <MobileCameraBridge />
     </div>
   );
 }
