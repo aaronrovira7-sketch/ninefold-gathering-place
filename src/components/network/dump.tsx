@@ -373,19 +373,18 @@ export function DumpPage() {
           )}
           <div className="dump-upload-actions">
             <label className={`primary-button dump-file ${uploadBlocked ? "is-disabled" : ""}`}>
-              <Camera size={18} />
+              <ImagePlus size={18} />
               {busy
                 ? "PUBLICANDO…"
                 : posted
                   ? "FOTO DE HOY PUBLICADA"
                   : past || wrongDaySelected
                     ? "SOLO DISPONIBLE HOY"
-                    : "TOMAR FOTO DEL DÍA"}
+                    : "ELEGIR FOTO DEL DÍA"}
               <input
-                aria-label="Tomar foto del día"
+                aria-label="Elegir foto del día"
                 type="file"
-                accept="image/*"
-                capture="environment"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif"
                 disabled={uploadBlocked}
                 onChange={(e) => upload(e.target.files?.[0])}
               />
