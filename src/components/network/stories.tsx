@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Camera, ImagePlus, Music2, Play, X, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/lib/image-compress";
 import { useNetwork, Avatar } from "./shell";
 import "./fanfic-stories.css";
 
@@ -80,9 +81,12 @@ export function StoriesPage() {
     if (audio && (!audio.type.startsWith("audio/") || audio.size > 12 * 1024 * 1024)) return setError("El audio debe pesar menos de 12 MB.");
     setBusy(true); setError("");
     const base = `wall/${n.user.id}/stories/${crypto.randomUUID()}`;
-    const imagePath = `${base}.jpg`;
+    let imagePath = `${base}.webp`;
     try {
-      const up = await supabase.storage.from("network-media").upload(imagePath, photo, { contentType: photo.type });
+      const normalizedPhoto = await compressImage(photo, 1600, 0.8, true);
+      const extension = normalizedPhoto.type === "image/jpeg" ? "jpg" : normalizedPhoto.type.split("/")[1] || "webp";
+      imagePath = `${base}.${extension}`;
+      const up = await supabase.storage.from("network-media").upload(imagePath, normalizedPhoto, { contentType: normalizedPhoto.type });
       if (up.error) throw up.error;
       let audioPath: string | null = null;
       if (audio) {

@@ -12,13 +12,14 @@ export async function compressImage(
   file: File,
   max = MAX_SIDE,
   quality = WEBP_QUALITY,
+  normalizeOrientation = false,
 ): Promise<File> {
   if (file.type === "image/gif" || typeof createImageBitmap === "undefined" || typeof document === "undefined") return file;
   let bitmap: ImageBitmap | undefined;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const { width, height } = targetSize(bitmap.width, bitmap.height, max);
-    if (width === bitmap.width && height === bitmap.height && file.size <= 300 * 1024) return file;
+    if (!normalizeOrientation && width === bitmap.width && height === bitmap.height && file.size <= 300 * 1024) return file;
 
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -33,7 +34,7 @@ export async function compressImage(
       blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
       extension = "jpg";
     }
-    if (!blob || blob.size >= file.size) return file;
+    if (!blob || (!normalizeOrientation && blob.size >= file.size)) return file;
     const name = file.name.replace(/\.[^.]+$/, "") + "." + extension;
     return new File([blob], name, { type: blob.type, lastModified: Date.now() });
   } catch {

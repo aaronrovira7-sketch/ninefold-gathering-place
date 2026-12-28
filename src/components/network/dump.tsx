@@ -180,7 +180,7 @@ export function DumpPage() {
     setBusy(true);
     setNotice("");
     try {
-      const upload = await compressImage(file);
+      const upload = await compressImage(file, 1600, 0.8, true);
       const bytes = await upload.arrayBuffer();
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (b) =>
         b.toString(16).padStart(2, "0"),
