@@ -199,7 +199,7 @@ export async function uploadImage(file: File, scope: string, userId: string) {
     file.size > 10 * 1024 * 1024
   )
     throw new Error("Elige un JPG, PNG, WebP o GIF de menos de 10 MB.");
-  const upload = await compressImage(file);
+  const upload = await compressImage(file, 1600, 0.8, true);
   const path = `${scope}/${userId}/${crypto.randomUUID()}`;
   const { error } = await supabase.storage
     .from("network-media")
