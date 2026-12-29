@@ -11,6 +11,35 @@ export function targetSize(width: number, height: number, max = MAX_SIDE) {
   };
 }
 
+/**
+ * Las fotos hechas con la cámara frontal suelen guardarse en espejo.
+ * Los metadatos EXIF las delatan ("... front camera ..."): las devolvemos a su sentido real.
+ */
+export async function isFrontCameraPhoto(file: File): Promise<boolean> {
+  try {
+    const head = new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer());
+    let text = "";
+    for (let i = 0; i < head.length; i++) text += String.fromCharCode(head[i]!);
+    return /front[ _-]?(facing )?camera|front[ _-]?cam\b/i.test(text);
+  } catch {
+    return false;
+  }
+}
+
+function drawOriented(
+  ctx: CanvasRenderingContext2D,
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+  flip: boolean,
+) {
+  if (flip) {
+    ctx.translate(width, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(source, 0, 0, width, height);
+}
+
 function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
   return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
 }
@@ -34,7 +63,7 @@ async function normalizeWithImageElement(file: File, max: number, quality: numbe
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("No se pudo preparar la fotografía.");
-    ctx.drawImage(image, 0, 0, width, height);
+    drawOriented(ctx, image, width, height, flip);
 
     let blob = await canvasBlob(canvas, "image/webp", quality);
     if (!blob || blob.type !== "image/webp") {
@@ -58,9 +87,10 @@ export async function compressImage(
   normalizeOrientation = false,
 ): Promise<File> {
   if (file.type === "image/gif") return file;
+  const flip = await isFrontCameraPhoto(file);
   if (normalizeOrientation) {
     try {
-      return await normalizeWithImageElement(file, max, quality);
+      return await normalizeWithImageElement(file, max, quality, flip);
     } catch (e) {
       // Si el navegador no decodifica la imagen así, se intenta la vía por bitmap.
       if (typeof createImageBitmap === "undefined") throw e;
@@ -72,20 +102,21 @@ export async function compressImage(
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     const { width, height } = targetSize(bitmap.width, bitmap.height, max);
-    if (width === bitmap.width && height === bitmap.height && file.size <= 300 * 1024) return file;
+    if (!flip && width === bitmap.width && height === bitmap.height && file.size <= 300 * 1024)
+      return file;
 
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
-    ctx.drawImage(bitmap, 0, 0, width, height);
+    drawOriented(ctx, bitmap, width, height, flip);
 
     let blob = await canvasBlob(canvas, "image/webp", quality);
     if (!blob || blob.type !== "image/webp") {
       blob = await canvasBlob(canvas, "image/jpeg", 0.82);
     }
-    if (!blob || blob.size >= file.size) return file;
+    if (!blob || (!flip && blob.size >= file.size)) return file;
     const extension = blob.type === "image/jpeg" ? "jpg" : "webp";
     const name = file.name.replace(/\.[^.]+$/, "") + "." + extension;
     return new File([blob], name, { type: blob.type, lastModified: Date.now() });
