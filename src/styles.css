@@ -15637,7 +15637,7 @@ body:has(.network-app.halftone-light) {
     padding: 12px;
     overflow: visible;
   }
-  .network-app .mobile-home-publish-composer {
+  .network-app .home-publish-composer {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -15651,7 +15651,7 @@ body:has(.network-app.halftone-light) {
     background: transparent;
     box-shadow: none;
   }
-  .network-app .mobile-home-publish-composer .composer-input {
+  .network-app .home-publish-composer .composer-input {
     display: grid;
     grid-template-columns: 38px minmax(0, 1fr);
     align-items: start;
@@ -15659,11 +15659,11 @@ body:has(.network-app.halftone-light) {
     width: 100%;
     min-width: 0;
   }
-  .network-app .mobile-home-publish-composer .composer-input .avatar {
+  .network-app .home-publish-composer .composer-input .avatar {
     width: 38px;
     height: 38px;
   }
-  .network-app .mobile-home-publish-composer .composer-input textarea {
+  .network-app .home-publish-composer .composer-input textarea {
     width: 100%;
     min-width: 0;
     min-height: 82px;
@@ -15677,7 +15677,7 @@ body:has(.network-app.halftone-light) {
     line-height: 1.45;
     resize: vertical;
   }
-  .network-app .mobile-home-publish-composer .composer-bottom {
+  .network-app .home-publish-composer .composer-bottom {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -15687,7 +15687,7 @@ body:has(.network-app.halftone-light) {
     margin: 0;
     padding: 0;
   }
-  .network-app .mobile-home-publish-composer .composer-bottom .composer-photo {
+  .network-app .home-publish-composer .composer-bottom .composer-photo {
     min-height: 38px;
     padding: 7px 11px;
     border: 1.5px solid var(--border);
@@ -15698,13 +15698,13 @@ body:has(.network-app.halftone-light) {
     font-weight: 900;
     white-space: nowrap;
   }
-  .network-app .mobile-home-publish-composer .composer-bottom .anonymous-toggle {
+  .network-app .home-publish-composer .composer-bottom .anonymous-toggle {
     flex: 1 0 100%;
     margin: 1px 0 0;
     font-size: 10px;
     line-height: 1.3;
   }
-  .network-app .mobile-home-publish-composer .composer-bottom .home-publish-submit {
+  .network-app .home-publish-composer .composer-bottom .home-publish-submit {
     display: flex;
     flex: 1 0 100%;
     align-items: center;
@@ -15722,7 +15722,7 @@ body:has(.network-app.halftone-light) {
     font-weight: 950;
     letter-spacing: .06em;
   }
-  .network-app .mobile-home-publish-composer .composer-bottom .home-publish-submit:disabled {
+  .network-app .home-publish-composer .composer-bottom .home-publish-submit:disabled {
     opacity: .58;
   }
 }
