@@ -427,13 +427,14 @@ export function Composer({
           hidden
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
-        <button type="button" className="composer-photo" onClick={() => ref.current?.click()}>
+        <button type="button" className="composer-photo" aria-label="Añadir foto" title="Añadir foto" onClick={() => ref.current?.click()}>
           <ImagePlus size={16} /> FOTO
         </button>
         {!confession && (
           <button
             type="button"
             className="composer-photo"
+            aria-label="Añadir vídeo"
             disabled={!videoUnlocked || Boolean(video) || vidProgress !== null}
             title={
               videoUnlocked
@@ -454,6 +455,7 @@ export function Composer({
           <button
             type="button"
             className="composer-photo"
+            aria-label="Grabar nota de voz"
             disabled={!audioUnlocked || voice.recording || Boolean(voice.blob)}
             title={
               audioUnlocked
