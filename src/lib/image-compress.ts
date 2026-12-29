@@ -50,7 +50,12 @@ function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
  * codificarla en canvas, los píxeles quedan físicamente orientados y sin EXIF.
  * Si la normalización falla, no se devuelve silenciosamente el original.
  */
-async function normalizeWithImageElement(file: File, max: number, quality: number): Promise<File> {
+async function normalizeWithImageElement(
+  file: File,
+  max: number,
+  quality: number,
+  flip: boolean,
+): Promise<File> {
   const objectUrl = URL.createObjectURL(file);
   try {
     const image = new Image();
