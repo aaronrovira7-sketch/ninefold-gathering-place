@@ -580,3 +580,168 @@ a.hv-tile:active {
     height: 100%;
   }
 }
+
+/* ===== Compacto: menos tamaño, más información útil ===== */
+@media (max-width: 899px) {
+  .hv {
+    gap: 12px;
+    padding-bottom: 20px;
+  }
+  .hv-top {
+    gap: 10px;
+  }
+  .hv-streak {
+    width: 52px;
+    height: 52px;
+  }
+  .hv-streak-n b {
+    font-size: 17px;
+  }
+  .hv-hello span {
+    font-size: 10px;
+  }
+  .hv-hello h1 {
+    font-size: 24px;
+    margin-top: 3px;
+  }
+  .hv-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+  }
+  .hv-ticker {
+    padding: 6px 0;
+  }
+  .hv-ticker-set span {
+    font-size: 10px;
+  }
+  .hv-label {
+    margin-bottom: 7px;
+  }
+  .hv-label b {
+    font-size: 11px;
+  }
+  .hv-tile {
+    min-height: 112px;
+    padding: 12px;
+    gap: 6px;
+    border-radius: 20px;
+    box-shadow: 3px 3px 0 var(--hv-line);
+  }
+  .hv-tile strong {
+    font-size: 40px;
+  }
+  .hv-tile-k {
+    font-size: 10px;
+  }
+  .hv-chip {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+  .hv-bar {
+    height: 8px;
+  }
+  .hv-feed {
+    gap: 12px;
+  }
+  .network-app.halftone-theme .hv-post .post-card {
+    padding: 13px !important;
+    border-radius: 22px !important;
+    box-shadow: 3px 3px 0 var(--hv-line) !important;
+  }
+}
+
+/* Redactor: todo dentro de la caja, nada se sale */
+.hv-compose .composer {
+  display: grid !important;
+  gap: 8px;
+  width: 100%;
+  padding: 12px !important;
+  overflow: hidden;
+  border: 2px solid var(--hv-line) !important;
+  border-radius: 22px !important;
+  background: var(--hv-card) !important;
+  box-shadow: 3px 3px 0 var(--hv-line) !important;
+}
+.hv-compose .composer-input {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.hv-compose .composer-input textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 120px;
+  padding: 8px 4px;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: 15px;
+  resize: none;
+}
+.hv-compose .composer-actions,
+.hv-compose .composer-bottom {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 2px solid var(--hv-soft);
+}
+.hv-compose .composer-photo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid var(--hv-line);
+  border-radius: 14px;
+  background: var(--hv-card);
+  color: var(--hv-ink);
+  font-size: 0;
+}
+.hv-compose .composer-photo svg {
+  width: 18px;
+  height: 18px;
+}
+.hv-compose .anonymous-toggle {
+  flex: 1 1 100%;
+  order: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--hv-mute);
+}
+.hv-compose .primary-button {
+  flex: 1 1 auto;
+  min-width: 110px;
+  margin: 0 0 0 auto;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 2px solid var(--hv-line);
+  border-radius: 14px;
+  background: var(--hv-accent);
+  color: #111;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: 2px 2px 0 var(--hv-line);
+}
+.hv-compose .primary-button:disabled {
+  background: var(--hv-soft);
+  color: var(--hv-mute);
+  box-shadow: none;
+}
+.hv-compose {
+  border: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border-radius: 0;
+}

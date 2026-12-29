@@ -13,6 +13,23 @@ import { UpcomingCard } from "./upcoming-card";
 import { VacationCountdown } from "./vacation-countdown";
 import { DumpPreview } from "./dump";
 
+/** Número que sube animado hasta su valor. */
+function CountUp({ value }: { value: number }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 800);
+      setV(Math.round(value * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{v}</>;
+}
+
 function madridHour() {
   return Number(
     new Intl.DateTimeFormat("es-ES", {
@@ -51,7 +68,9 @@ function StreakRing({ value }: { value: number }) {
       </svg>
       <span className="hv-streak-n">
         <Flame size={13} fill="currentColor" />
-        <b>{value}</b>
+        <b>
+          <CountUp value={value} />
+        </b>
       </span>
     </Link>
   );
@@ -152,7 +171,7 @@ export function HomeV2() {
           <Link to="/dump" className="hv-tile hv-tile-dump">
             <span className="hv-tile-k">DUMP DE HOY</span>
             <strong>
-              {todayDumps.length}
+              <CountUp value={todayDumps.length} />
               <small>/{total}</small>
             </strong>
             <span className="hv-bar">
@@ -173,7 +192,7 @@ export function HomeV2() {
           <Link to="/members" className="hv-tile hv-tile-circle">
             <span className="hv-tile-k">EL CÍRCULO</span>
             <strong>
-              {online.length}
+              <CountUp value={online.length} />
               <small> en línea</small>
             </strong>
             <span className="hv-stack">

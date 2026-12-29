@@ -190,11 +190,11 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
     const dock = dockRef.current;
-    const el = dock?.querySelector<HTMLElement>("a.active");
+    const el = dock?.querySelector<HTMLElement>("a.active, a[aria-current='page']");
     if (!dock || !el) return;
     dock.scrollTo({
       left: el.offsetLeft - (dock.clientWidth - el.clientWidth) / 2,
-      behavior: "auto",
+      behavior: "smooth",
     });
   }, [pathname]);
   const preferences = me?.preferences;
@@ -360,36 +360,29 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     <div
       className={`network-app aurora-motion halftone-theme ${prefRecord["theme"] === "light" ? "halftone-light" : "halftone-dark"}`}
     >
-      <nav className="mobile-tabs" aria-label="Navegación móvil" ref={dockRef}>
-        {(["/tienda", "/dump"] as const).map((to) => {
-          const item = navItems.find((entry) => entry.to === to);
-          if (!item) return null;
+      <nav className="mdock" aria-label="Secciones" ref={dockRef}>
+        {navItems.map((item) => {
           const Icon = item.icon;
           return (
-            <Link key={to} to={to} preload="intent" className="mobile-dock-item" activeProps={{ className: "mobile-dock-item active" }}>
-              <span className="mobile-tab-icon"><Icon size={19} strokeWidth={2} /></span>
-              <span>{to === "/tienda" ? "TIENDA" : "DUMP"}</span>
+            <Link
+              key={item.to}
+              to={item.to}
+              preload="intent"
+              className="mdock-item"
+              activeProps={{ className: "mdock-item active" }}
+            >
+              <span className="mdock-icon">
+                <Icon size={20} strokeWidth={2.2} />
+                {item.to === "/notifications" && unread > 0 && (
+                  <i className="mdock-badge">{unread}</i>
+                )}
+              </span>
+              <span className="mdock-label">
+                {item.label === "NOTIFICACIONES" ? "AVISOS" : item.label.replace(".", "")}
+              </span>
             </Link>
           );
         })}
-        <Link to="/home" preload="intent" className="mobile-dock-home" activeProps={{ className: "mobile-dock-home active" }}>
-          <span className="mobile-tab-icon"><Home size={21} strokeWidth={2.4} /></span>
-          <span>INICIO</span>
-        </Link>
-        <Link to="/mascota" preload="intent" className="mobile-dock-item" activeProps={{ className: "mobile-dock-item active" }}>
-          <span className="mobile-tab-icon"><PawPrint size={19} strokeWidth={2} /></span>
-          <span>MASCOTA</span>
-        </Link>
-        <button
-          type="button"
-          className={menu ? "mobile-dock-item mobile-more-tab active" : "mobile-dock-item mobile-more-tab"}
-          aria-label="Abrir más secciones"
-          aria-expanded={menu}
-          onClick={() => setMenu((open) => !open)}
-        >
-          <span className="mobile-tab-icon"><MoreHorizontal size={21} strokeWidth={2} /></span>
-          <span>MÁS</span>
-        </button>
       </nav>
       {menu && (
         <button className="mobile-scrim" aria-label="Cerrar menú" onClick={() => setMenu(false)} />
@@ -433,7 +426,9 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
             type="button"
             className="nav-link mobile-profile-link"
             onClick={() => {
-              window.dispatchEvent(new CustomEvent("helvetica:open-profile", { detail: n.user.id }));
+              window.dispatchEvent(
+                new CustomEvent("helvetica:open-profile", { detail: n.user.id }),
+              );
               setMenu(false);
             }}
           >
