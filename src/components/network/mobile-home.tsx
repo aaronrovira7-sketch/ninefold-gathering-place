@@ -36,7 +36,7 @@ import { SongComposer, SongNotes, usePlayableUrl, usePreviewPlayer } from "./son
 
 type Day = ReturnType<typeof madridDay>;
 
-function useToday(): Day {
+export function useToday(): Day {
   const [today, setToday] = useState(() => madridDay());
   useEffect(() => {
     const id = window.setInterval(() => setToday(madridDay()), 30_000);
