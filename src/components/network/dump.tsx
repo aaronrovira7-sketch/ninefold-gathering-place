@@ -12,6 +12,7 @@ import {
   Sparkles,
   CheckCircle2,
   BellRing,
+  ImagePlus,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { dumpQuery, madridDay, uploadIssue } from "@/lib/dump";
@@ -180,7 +181,13 @@ export function DumpPage() {
     setBusy(true);
     setNotice("");
     try {
-      const upload = await compressImage(file, 1600, 0.8, true);
+      const upload = await compressImage(file, 1600, 0.8, true).catch(() => {
+        throw new Error(
+          "Tu navegador no puede leer esta foto (formato HEIC). Haz una captura de la foto o elige otra en JPG.",
+        );
+      });
+      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(upload.type))
+        throw new Error("Formato de foto no compatible. Prueba con JPG, PNG o WebP.");
       const bytes = await upload.arrayBuffer();
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (b) =>
         b.toString(16).padStart(2, "0"),
@@ -548,31 +555,35 @@ export function DumpPage() {
           </p>
         </aside>
       </div>
-      {lightbox && createPortal(<div
-          className="modal-backdrop dump-lightbox-backdrop immersive-dump-viewer"
-          onClick={() => setLightbox(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Foto de @${lightbox.username}`}
-        >
-          <div className="dump-lightbox" onClick={(e) => e.stopPropagation()}>
-            <header>
-              <div>
-                <b>@{lightbox.username}</b>
-                <span>{lightbox.time}</span>
-              </div>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Cerrar foto"
-                onClick={() => setLightbox(null)}
-              >
-                <X size={20} />
-              </button>
-            </header>
-            <img src={lightbox.url} alt={`DUMP. de @${lightbox.username}`} />
-          </div>
-        </div>, document.body)}
+      {lightbox &&
+        createPortal(
+          <div
+            className="modal-backdrop dump-lightbox-backdrop immersive-dump-viewer"
+            onClick={() => setLightbox(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Foto de @${lightbox.username}`}
+          >
+            <div className="dump-lightbox" onClick={(e) => e.stopPropagation()}>
+              <header>
+                <div>
+                  <b>@{lightbox.username}</b>
+                  <span>{lightbox.time}</span>
+                </div>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Cerrar foto"
+                  onClick={() => setLightbox(null)}
+                >
+                  <X size={20} />
+                </button>
+              </header>
+              <img src={lightbox.url} alt={`DUMP. de @${lightbox.username}`} />
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

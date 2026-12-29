@@ -42,8 +42,9 @@ export function nextMonth(month: string) {
   return d.toISOString().slice(0, 10);
 }
 export function uploadIssue(type: string, size: number) {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(type))
-    return "Elige una fotografía JPG, PNG o WebP.";
+  // HEIC/HEIF y GIF se convierten al subir; un tipo vacío (algunos móviles) se deja pasar.
+  const ok = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif", ""];
+  if (!ok.includes(type)) return "Elige una fotografía JPG, PNG, WebP o HEIC.";
   if (size > 10 * 1024 * 1024) return "La fotografía debe ocupar menos de 10 MB.";
   return null;
 }

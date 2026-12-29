@@ -21,11 +21,7 @@ function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
  * codificarla en canvas, los píxeles quedan físicamente orientados y sin EXIF.
  * Si la normalización falla, no se devuelve silenciosamente el original.
  */
-async function normalizeWithImageElement(
-  file: File,
-  max: number,
-  quality: number,
-): Promise<File> {
+async function normalizeWithImageElement(file: File, max: number, quality: number): Promise<File> {
   const objectUrl = URL.createObjectURL(file);
   try {
     const image = new Image();
@@ -63,7 +59,12 @@ export async function compressImage(
 ): Promise<File> {
   if (file.type === "image/gif") return file;
   if (normalizeOrientation) {
-    return normalizeWithImageElement(file, max, quality);
+    try {
+      return await normalizeWithImageElement(file, max, quality);
+    } catch (e) {
+      // Si el navegador no decodifica la imagen así, se intenta la vía por bitmap.
+      if (typeof createImageBitmap === "undefined") throw e;
+    }
   }
   if (typeof createImageBitmap === "undefined" || typeof document === "undefined") return file;
 
