@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Camera, ImagePlus, Music2, Play, X, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { CameraCapture } from "./camera-capture";
 import { compressImage } from "@/lib/image-compress";
 import { useNetwork, Avatar } from "./shell";
 import "./fanfic-stories.css";
@@ -18,6 +19,7 @@ export function StoriesPage() {
   const [stories, setStories] = useState<Story[]>([]);
   const [urls, setUrls] = useState<Record<string, { image: string; audio: string | null }>>({});
   const [photo, setPhoto] = useState<File | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [audio, setAudio] = useState<File | null>(null);
   const [caption, setCaption] = useState("");
   const [busy, setBusy] = useState(false);
@@ -104,7 +106,9 @@ export function StoriesPage() {
   return <div className="creative-page stories-page">
     <header className="creative-hero stories-hero"><span>24 HORAS · SOLO FOTOGRAFÍA</span><h1>HISTO<span>RIAS.</span></h1><p>Momentos en imágenes. Añade una pista de audio si quieres. Desaparecen al cumplir 24 horas.</p></header>
     {canPost ? <form className="story-composer" onSubmit={(e) => void publish(e)}>
-      <label className="story-file"><ImagePlus size={20}/><span>{photo?.name ?? "ELIGE UNA FOTO"}</span><input type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} required/></label>
+      <button type="button" className="story-file" onClick={() => setCameraOpen(true)}><Camera size={20}/><span>TOMAR FOTO CON LA CÁMARA</span></button>
+      {cameraOpen && <CameraCapture onClose={() => setCameraOpen(false)} onCapture={(f) => { setPhoto(f); setCameraOpen(false); }} />}
+      <label className="story-file"><ImagePlus size={20}/><span>{photo?.name ?? "ELIGE UNA FOTO"}</span><input type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}/></label>
       <label className="story-file"><Music2 size={20}/><span>{audio?.name ?? "AÑADIR AUDIO (OPCIONAL)"}</span><input type="file" accept="audio/*" onChange={(e) => setAudio(e.target.files?.[0] ?? null)}/></label>
       <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={500} placeholder="Añade un texto…"/>
       <button className="creative-submit" disabled={busy}><Camera size={16}/>{busy ? "PUBLICANDO…" : "PUBLICAR HISTORIA"}</button>

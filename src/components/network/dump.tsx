@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { CameraCapture } from "./camera-capture";
 import {
   ArrowUpRight,
   Camera,
@@ -160,6 +161,7 @@ export function DumpPage() {
   const groupProgress = n.profiles.length
     ? Math.round((todayPhotos.length / n.profiles.length) * 100)
     : 0;
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [reminded, setReminded] = useState<Record<string, boolean>>({});
   const past = month < today.slice(0, 7);
   const wrongDaySelected = Boolean(selected && selected !== today);
@@ -379,6 +381,14 @@ export function DumpPage() {
             </div>
           )}
           <div className="dump-upload-actions">
+            <button
+              type="button"
+              className="primary-button dump-file"
+              disabled={uploadBlocked}
+              onClick={() => setCameraOpen(true)}
+            >
+              <Camera size={18} /> TOMAR FOTO
+            </button>
             <label className={`primary-button dump-file ${uploadBlocked ? "is-disabled" : ""}`}>
               <ImagePlus size={18} />
               {busy
@@ -397,6 +407,15 @@ export function DumpPage() {
               />
             </label>
           </div>
+          {cameraOpen && (
+            <CameraCapture
+              onClose={() => setCameraOpen(false)}
+              onCapture={(f) => {
+                setCameraOpen(false);
+                void upload(f);
+              }}
+            />
+          )}
           {wrongDaySelected && (
             <p role="status">
               Estás viendo el {selected}. Solo se pueden tomar fotos en el día actual ({today}).
