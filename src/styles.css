@@ -15940,3 +15940,39 @@ body.helvetica-immersive-viewer .network-app {
     min-width: 0;
   }
 }
+
+
+/* Mobile wall composer: keep the publish action inside its card. */
+@media (max-width: 767px) {
+  .network-app .wall-layout .composer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .network-app .wall-layout .composer-bottom > .composer-photo,
+  .network-app .wall-layout .composer-bottom > .anonymous-toggle {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .network-app .wall-layout .composer-bottom > .primary-button {
+    display: inline-flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 4px 0 0;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+}
