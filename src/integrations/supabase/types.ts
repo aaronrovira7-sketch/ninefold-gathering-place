@@ -635,6 +635,7 @@ export type Database = {
           id: string
           image_path: string | null
           video_path: string | null
+          special: string | null
         }
         ComputedFields: never
         Insert: {
@@ -648,6 +649,7 @@ export type Database = {
           id?: string
           image_path?: string | null
           video_path?: string | null
+          special?: string | null
         }
         Update: {
           anonymous?: boolean
@@ -660,6 +662,7 @@ export type Database = {
           id?: string
           image_path?: string | null
           video_path?: string | null
+          special?: string | null
         }
         Relationships: [
           {

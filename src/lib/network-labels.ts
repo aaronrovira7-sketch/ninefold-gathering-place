@@ -1,8 +1,11 @@
 const labels: Record<string, string> = {
   ALL: "TODO", GENERAL: "GENERAL", TEA: "CHISMES", BREAKING: "ÚLTIMA HORA",
   CONFESSIONS: "CONFESIONES", RANDOM: "ALEATORIO", "HOT TOPICS": "TEMAS CANDENTES", MEDIA: "GALERÍA",
-  direct: "DIRECTO", group: "GRUPO", room: "SALA",
+  PROPOSITOS: "PROPÓSITOS 2027", direct: "DIRECTO", group: "GRUPO", room: "SALA",
 };
+export const RESOLUTION_MARKER = " tiene su propósito de 2027, y es: ";
+export const isResolutionPost = (p: { special?: string | null; body: string }) =>
+  p.special === "resolution_2027" || p.body.includes(RESOLUTION_MARKER);
 export function networkLabel(value: string) { return labels[value] ?? value; }
 export function notificationText(body: string) {
   if (body === "New private message") return "Nuevo mensaje privado";

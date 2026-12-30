@@ -51,12 +51,13 @@ export function Resolution2027Intro() {
 
     try {
       const postBody = `${displayName} tiene su propósito de 2027, y es: ${purpose}`;
-      const { error: insertErr } = await supabase.from("posts").insert({
-        body: postBody,
-        category: "GENERAL",
-        anonymous: false,
-        image_path: null,
-      });
+      const base = { body: postBody, category: "GENERAL", anonymous: false, image_path: null };
+      let { error: insertErr } = await supabase
+        .from("posts")
+        .insert({ ...base, special: "resolution_2027" });
+      // Si la migración 0029 aún no está aplicada, publica igualmente (se reconoce por el texto)
+      if (insertErr && /special/i.test(insertErr.message))
+        ({ error: insertErr } = await supabase.from("posts").insert(base));
       if (insertErr) throw insertErr;
       try {
         window.localStorage.setItem(STORAGE_KEY, "1");

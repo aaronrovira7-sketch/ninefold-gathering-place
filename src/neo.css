@@ -1045,3 +1045,27 @@ span.hcam-side {
     display: none !important;
   }
 }
+
+/* Posts especiales: propósitos 2027 (caja dorada, no borrable) */
+.post-card.post-gold,
+.hv-post .post-card.post-gold {
+  background: linear-gradient(135deg, #ffe58a 0%, #ffc83d 55%, #f5a800 100%) !important;
+  border: 2px solid #111 !important;
+  box-shadow: 4px 4px 0 #111, 0 0 22px rgba(255, 200, 61, 0.55) !important;
+  color: #111 !important;
+  position: relative;
+  overflow: hidden;
+}
+.post-card.post-gold *:not(.h-mark) { color: #111 !important; }
+.post-card.post-gold::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+  transform: translateX(-120%); animation: gold-sheen 4.5s ease-in-out infinite;
+}
+@keyframes gold-sheen { 55%, 100% { transform: translateX(120%); } }
+.post-card .gold-tag {
+  margin-left: auto; font-size: 10px; font-weight: 900; letter-spacing: .06em;
+  background: #111; color: #ffd45e !important; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+}
+.post-card.post-gold .gold-tag { color: #ffd45e !important; }
+@media (prefers-reduced-motion: reduce) { .post-card.post-gold::after { animation: none; } }

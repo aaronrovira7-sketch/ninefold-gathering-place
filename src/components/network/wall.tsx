@@ -1,4 +1,4 @@
-import { networkLabel } from "@/lib/network-labels";
+import { isResolutionPost, networkLabel } from "@/lib/network-labels";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { compressVideo } from "@/lib/video-compress";
 import { useQueryClient, useMutation, useQuery } from "@tanstack/react-query";
@@ -427,7 +427,13 @@ export function Composer({
           hidden
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
-        <button type="button" className="composer-photo" aria-label="Añadir foto" title="Añadir foto" onClick={() => ref.current?.click()}>
+        <button
+          type="button"
+          className="composer-photo"
+          aria-label="Añadir foto"
+          title="Añadir foto"
+          onClick={() => ref.current?.click()}
+        >
           <ImagePlus size={16} /> FOTO
         </button>
         {!confession && (
@@ -622,7 +628,7 @@ export function PostCard({ post }: { post: Post }) {
   return (
     <article
       ref={cardRef}
-      className={`post-card panel feed-post-card ${tapped ? "is-tapped" : ""}`}
+      className={`post-card panel feed-post-card ${tapped ? "is-tapped" : ""} ${isResolutionPost(post) ? "post-gold" : ""}`}
       onDoubleClick={(e) => {
         if (Date.now() - lastTouchTimeRef.current < 700) return;
         if (isInteractiveTarget(e.target)) return;
@@ -675,7 +681,8 @@ export function PostCard({ post }: { post: Post }) {
             })}
           </span>
         </div>
-        {owned && (
+        {isResolutionPost(post) && <span className="gold-tag">✦ PROPÓSITO 2027</span>}
+        {owned && !isResolutionPost(post) && (
           <button
             className="icon-button"
             aria-label="Eliminar tu publicación"
@@ -902,7 +909,11 @@ export function Wall({ confession = false }: { confession?: boolean }) {
       (p) =>
         (confession ? p.category === "CONFESSIONS" : p.category !== "CONFESSIONS") &&
         (category === "ALL" ||
-          (category === "MEDIA" ? Boolean(p.image_path) : p.category === category)) &&
+          (category === "MEDIA"
+            ? Boolean(p.image_path)
+            : category === "PROPOSITOS"
+              ? isResolutionPost(p)
+              : p.category === category)) &&
         p.body.toLowerCase().includes(q.toLowerCase()) &&
         (!saved || n.saved.some((s) => s.post_id === p.id)),
     )
@@ -980,7 +991,7 @@ export function Wall({ confession = false }: { confession?: boolean }) {
             </select>
           </div>
           <div className="filter-tabs">
-            {(confession ? ["ALL", "CONFESSIONS"] : ["ALL", "MEDIA"]).map((c) => (
+            {(confession ? ["ALL", "CONFESSIONS"] : ["ALL", "MEDIA", "PROPOSITOS"]).map((c) => (
               <button
                 key={c}
                 className={c === category ? "active" : ""}
