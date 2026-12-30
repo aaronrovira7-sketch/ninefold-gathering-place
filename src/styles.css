@@ -16216,3 +16216,227 @@ body.helvetica-immersive-viewer .network-app {
   font-size: 10px;
   font-weight: 800;
 }
+
+/* One-time spooky mourning intro for Pito */
+@keyframes mourning-fog-drift {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.45; }
+  50% { transform: scale(1.12) translate3d(-2%, -3%, 0); opacity: 0.72; }
+}
+
+@keyframes mourning-flicker {
+  0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
+  20%, 63% { opacity: 0.25; }
+}
+
+@keyframes mourning-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px) rotate(-0.5deg); }
+  40% { transform: translateX(4px) rotate(0.5deg); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+@keyframes mourning-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mourning-egg-pulse {
+  0%, 100% { transform: scale(1) rotate(-3deg); box-shadow: 0 0 18px oklch(0.75 0.16 55 / 0.35); }
+  50% { transform: scale(1.06) rotate(3deg); box-shadow: 0 0 32px oklch(0.75 0.16 55 / 0.65); }
+}
+
+@keyframes mourning-bar-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.pito-mourning-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 40%, oklch(0.16 0.04 18) 0%, oklch(0.06 0.01 250) 70%, #000 100%);
+  color: oklch(0.95 0.01 0);
+  overflow: hidden;
+  user-select: none;
+}
+
+.pito-mourning-fog {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 30% 70%, oklch(0.42 0.18 18 / 0.28), transparent 45%),
+    radial-gradient(circle at 70% 30%, oklch(0.32 0.06 250 / 0.25), transparent 50%);
+  animation: mourning-fog-drift 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pito-mourning-card {
+  position: relative;
+  z-index: 2;
+  width: min(440px, 100%);
+  padding: 28px 22px;
+  border-radius: 26px;
+  border: 1px solid oklch(0.55 0.22 18 / 0.4);
+  background: oklch(0.09 0.02 250 / 0.88);
+  box-shadow: 0 30px 90px oklch(0 0 0 / 0.85), inset 0 1px oklch(1 0 0 / 0.08);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.pito-mourning-icon {
+  color: oklch(0.66 0.24 18);
+  animation: mourning-flicker 2.8s infinite;
+}
+
+.pito-mourning-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: oklch(0.7 0.16 18);
+}
+
+.pito-mourning-title {
+  margin: 0;
+  font-size: clamp(30px, 9vw, 44px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 24px oklch(0.58 0.24 18 / 0.6);
+  animation: mourning-shake 0.55s ease-out 0.2s both;
+}
+
+.pito-mourning-line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: oklch(0.84 0.015 0);
+  animation: mourning-rise 450ms ease both;
+}
+
+.pito-mourning-blame {
+  width: 100%;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid oklch(0.62 0.24 18 / 0.45);
+  background: oklch(0.18 0.06 18 / 0.4);
+  animation: mourning-rise 450ms ease both;
+}
+
+.pito-mourning-blame small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: oklch(0.78 0.14 18);
+  margin-bottom: 10px;
+}
+
+.pito-culprits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pito-culprits span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: oklch(0.55 0.24 18 / 0.28);
+  border: 1px solid oklch(0.68 0.22 18 / 0.6);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  animation: mourning-rise 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pito-mourning-verdict {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: oklch(0.72 0.24 18);
+}
+
+.pito-mourning-mystery {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px dashed oklch(0.75 0.16 55 / 0.55);
+  background: oklch(0.16 0.03 55 / 0.25);
+  text-align: left;
+  animation: mourning-rise 500ms ease both;
+}
+
+.pito-mourning-mystery p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: oklch(0.9 0.03 65);
+}
+
+.pito-egg-silhouette {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 44px;
+  border-radius: 50% 50% 48% 48% / 60% 60% 40% 40%;
+  background: linear-gradient(180deg, oklch(0.92 0.04 75), oklch(0.68 0.1 65));
+  animation: mourning-egg-pulse 1.6s ease-in-out infinite;
+}
+
+.pito-mourning-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: mourning-rise 450ms ease both;
+}
+
+.pito-mourning-actions .pet-rose-btn {
+  margin: 0;
+}
+
+.pito-mourning-enter {
+  min-height: 42px;
+  border-radius: 999px;
+  border: 1px solid oklch(1 0 0 / 0.2);
+  background: transparent;
+  color: oklch(0.82 0.01 0);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.pito-mourning-lock {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.pito-mourning-bar {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: oklch(0.65 0.24 18);
+  transform-origin: left center;
+  animation: mourning-bar-fill 9.6s linear both;
+}
+
+.pito-mourning-lock small {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: oklch(0.7 0.02 0);
+}
