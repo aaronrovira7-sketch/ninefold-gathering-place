@@ -4,19 +4,9 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNetwork } from "./shell";
 
-const STORAGE_KEY = "helvetica-res-2027-done-v1";
-
-function isBeforeCutoffMadrid() {
-  const now = new Date();
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Madrid",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).formatToParts(now);
-  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
-  return hour < 23;
-}
+/** Fecha límite: 31 de diciembre de 2026 a las 23:00 en Madrid (CET = UTC+1). */
+const CUTOFF_MS = Date.UTC(2026, 11, 31, 22, 0, 0);
+const isBeforeCutoff = () => Date.now() < CUTOFF_MS;
 
 export function Resolution2027Intro() {
   const n = useNetwork();
@@ -29,16 +19,24 @@ export function Resolution2027Intro() {
   const [stage, setStage] = useState<"write" | "casting" | "done">("write");
   const [error, setError] = useState("");
 
+  // Bloquea la app hasta que escribas tu propósito (se comprueba en la base de datos, no en el navegador)
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!isBeforeCutoffMadrid()) return;
-    try {
-      if (window.localStorage.getItem(STORAGE_KEY) === "1") return;
-    } catch {
-      return;
-    }
-    setVisible(true);
-  }, []);
+    if (!isBeforeCutoff()) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error: qErr } = await supabase
+        .from("posts")
+        .select("id")
+        .eq("author_id", n.user.id)
+        .like("body", "% tiene su propósito de 2027, y es: %")
+        .limit(1);
+      if (cancelled || qErr) return;
+      if (!data || data.length === 0) setVisible(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [n.user.id]);
 
   if (!visible) return null;
 
@@ -59,11 +57,6 @@ export function Resolution2027Intro() {
       if (insertErr && /special/i.test(insertErr.message))
         ({ error: insertErr } = await supabase.from("posts").insert(base));
       if (insertErr) throw insertErr;
-      try {
-        window.localStorage.setItem(STORAGE_KEY, "1");
-      } catch {
-        // Ignore storage errors
-      }
       await qc.invalidateQueries({ queryKey: ["network"] });
       window.setTimeout(() => {
         setStage("done");
@@ -103,7 +96,7 @@ export function Resolution2027Intro() {
         </div>
 
         <span className="wish-kicker">
-          <Sparkles size={13} aria-hidden="true" /> FUENTE DE DESEOS · HASTA LAS 23:00
+          <Sparkles size={13} aria-hidden="true" /> FUENTE DE DESEOS · HASTA EL 31 A LAS 23:00
         </span>
         <h1 className="wish-title">
           {stage === "write" && "TU PROPÓSITO DE 2027"}
