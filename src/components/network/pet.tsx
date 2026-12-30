@@ -2,18 +2,9 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
-  AlertTriangle,
   ChevronLeft,
-  Crown,
-  Drumstick,
-  Wine,
-  Flame,
-  Gamepad2,
+  Flower2,
   Heart,
-  HeartHandshake,
-  PawPrint,
-  Sparkles,
-  Store,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { haptic } from "@/lib/motion";
@@ -272,269 +263,216 @@ function useCare() {
   return { care: m, msg };
 }
 
-/** Pantalla completa e inmersiva de la mascota. */
-export function PetCard() {
-  const { n, q, pet, now, energy, mood, aliveHours, stage, name, drunk } = usePetView();
-  const { care, msg } = useCare();
-  const qcc = useQueryClient();
-  const [drinkMsg, setDrinkMsg] = useState("");
-  const drink = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.rpc("drink_pet");
-      if (error) throw new Error(error.message);
+type RoseRow = { id?: string; user_id: string; created_at: string };
+
+const LOCAL_ROSES_KEY = "helvetica-pito-roses";
+
+function readLocalRoses(): RoseRow[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(LOCAL_ROSES_KEY);
+    return raw ? (JSON.parse(raw) as RoseRow[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalRoses(rows: RoseRow[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(LOCAL_ROSES_KEY, JSON.stringify(rows.slice(0, 500)));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function rosePosition(index: number) {
+  const row = Math.floor(index / 7);
+  const col = index % 7;
+  const spread = 14 + col * 12 + ((index * 7) % 5) - 2;
+  const lift = Math.min(68, row * 12 + ((index * 11) % 7));
+  const rot = ((index * 29) % 44) - 22;
+  return { left: `${Math.min(88, Math.max(8, spread))}%`, bottom: `${6 + lift}px`, rot };
+}
+
+function usePetRoses() {
+  return useQuery({
+    queryKey: ["pet-roses"],
+    refetchInterval: 20_000,
+    staleTime: 10_000,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from("pet_roses")
+        .select("id,user_id,created_at")
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (error) {
+        return { rows: readLocalRoses(), synced: false };
+      }
+      return { rows: (data ?? []) as RoseRow[], synced: true };
     },
-    onSuccess: async () => {
-      haptic([10, 30, 10]);
-      setDrinkMsg("Hic… ¡la has emborrachado! 🍷");
-      await qcc.invalidateQueries({ queryKey: ["pet"] });
-    },
-    onError: (e: Error) => setDrinkMsg(e.message),
   });
-  const drinkWait = cooldownLeft(
-    q.data?.drinks.find((d) => d.user_id === n.user.id)?.created_at,
-    DRINK_WAIT_MS,
-    now,
+}
+
+function Tombstone({ roseCount }: { roseCount: number }) {
+  const visible = Math.min(roseCount, 42);
+  return (
+    <div className="pet-grave-scene" role="img" aria-label={`Tumba de Pito con ${roseCount} rosas`}>
+      <div className="pet-grave-moon" aria-hidden="true" />
+      <div className="pet-tombstone">
+        <span className="pet-tomb-cross" aria-hidden="true">✝</span>
+        <b>R.I.P.</b>
+        <strong>PITO</strong>
+        <small>HELVETICA</small>
+      </div>
+      <div className="pet-rose-mound" aria-hidden="true">
+        {Array.from({ length: visible }, (_, i) => {
+          const pos = rosePosition(i);
+          return (
+            <span
+              key={i}
+              className="pet-rose-item"
+              style={{
+                left: pos.left,
+                bottom: pos.bottom,
+                transform: `translateX(-50%) rotate(${pos.rot}deg)`,
+              }}
+            >
+              <Flower2 size={18} />
+            </span>
+          );
+        })}
+      </div>
+      <div className="pet-grave-ground" aria-hidden="true" />
+    </div>
   );
-  const data = q.data;
-  const streak = n.streaks[n.user.id] ?? 0;
-  const mine = (data?.care ?? []).filter((c) => c.user_id === n.user.id);
-  const lastOf = (k: string) => mine.find((c) => c.kind === k)?.created_at;
-  const left = {
-    feed: cooldownLeft(lastOf("feed"), FEED_WAIT_MS, now),
-    play: cooldownLeft(lastOf("play"), PLAY_WAIT_MS, now),
-    warm: cooldownLeft(lastOf("warm"), WARM_WAIT_MS, now),
-  };
-  const last = data?.care[0];
-  const lastBy = n.profiles.find((p) => p.id === last?.user_id);
-  const month = new Date(now).toISOString().slice(0, 7);
-  const tally = new Map<string, number>();
-  for (const c of data?.care ?? [])
-    if (c.created_at.slice(0, 7) === month) tally.set(c.user_id, (tally.get(c.user_id) ?? 0) + 1);
-  const top = [...tally.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
-  const hatch = hatchPercent(aliveHours);
+}
 
-  if (q.isSuccess && !pet)
-    return (
-      <section className="pet panel">
-        <p className="form-error" role="alert">
-          La mascota viva aún no está activada en la base de datos.
-        </p>
-      </section>
-    );
-  if (!pet) return null;
+/** Tarjeta de tumba en /mascota: solo permite acumular rosas sobre la tumba. */
+export function PetCard() {
+  const n = useNetwork();
+  const qcc = useQueryClient();
+  const rosesQuery = usePetRoses();
+  const [notice, setNotice] = useState("");
+  const [justDropped, setJustDropped] = useState(false);
 
-  const days = Math.floor(aliveHours / 24);
-  const btn = (kind: Kind, label: string, sub: string, Icon: typeof Drumstick, tone: string) => {
-    const wait = left[kind];
-    return (
-      <button
-        type="button"
-        className="pet-act"
-        data-tone={tone}
-        disabled={wait > 0 || care.isPending || (kind !== "feed" && mood === "fainted")}
-        onClick={() => care.mutate(kind)}
-      >
-        <span className="pet-act-icon">
-          <Icon size={22} />
-        </span>
-        <span className="pet-act-text">
-          <b>{label}</b>
-          <small>{wait > 0 ? `en ${fmtWait(wait)}` : sub}</small>
-        </span>
-      </button>
-    );
-  };
+  const roses = rosesQuery.data?.rows ?? [];
+  const synced = rosesQuery.data?.synced ?? false;
+  const latestRose = roses[0];
+  const latestBy = n.profiles.find((p) => p.id === latestRose?.user_id);
+
+  const placeRose = useMutation({
+    mutationFn: async () => {
+      const nowIso = new Date().toISOString();
+      const { error } = await (supabase as any)
+        .from("pet_roses")
+        .insert({ user_id: n.user.id });
+      if (error) {
+        const next: RoseRow[] = [
+          { id: crypto.randomUUID(), user_id: n.user.id, created_at: nowIso },
+          ...readLocalRoses(),
+        ];
+        writeLocalRoses(next);
+        return { local: true, next };
+      }
+      return { local: false };
+    },
+    onSuccess: async (res) => {
+      haptic([12, 24, 12]);
+      setJustDropped(true);
+      window.setTimeout(() => setJustDropped(false), 600);
+      setNotice("Has dejado una rosa en la tumba de Pito.");
+      if (res.local && res.next) {
+        qcc.setQueryData(["pet-roses"], { rows: res.next, synced: false });
+      } else {
+        await qcc.invalidateQueries({ queryKey: ["pet-roses"] });
+      }
+    },
+  });
 
   return (
-    <section className="pet-screen" data-mood={mood} data-stage={stage}>
+    <section className="pet-screen pet-memorial" data-mood="dead">
       <div className="pet-top-row">
         <Link to="/home" className="pet-back" aria-label="Volver al inicio">
           <ChevronLeft size={22} />
         </Link>
         <span className="pet-title">
-          <PawPrint size={16} aria-hidden="true" /> MASCOTA
+          <Flower2 size={16} aria-hidden="true" /> EN MEMORIA
         </span>
         <span className="pet-chip">
-          <Flame size={13} aria-hidden="true" /> Racha:{" "}
+          <Flower2 size={13} aria-hidden="true" />{" "}
           <b>
-            {streak} {streak === 1 ? "día" : "días"}
+            {roses.length} {roses.length === 1 ? "rosa" : "rosas"}
           </b>
         </span>
-        <span className="pet-chip gold">
-          {MOOD_TEXT[mood].replace(", ¡ayudadla!", "")} <Sparkles size={12} aria-hidden="true" />
-        </span>
       </div>
-      <div className="pet-info-row">
-        <div>
-          <span className="pet-chip soft">
-            {STAGE_TEXT[stage].toUpperCase()} · {days} {days === 1 ? "DÍA" : "DÍAS"} DE VIDA
-          </span>
-          <span className="pet-chip soft">{name}</span>
-        </div>
-        {stage === "egg" && (
-          <span className="pet-state">
-            <small>ESTADO</small>
-            <b>INCUBACIÓN</b>
-          </span>
-        )}
-      </div>
-      <div className="pet-console">
+
+      <div className={`pet-console pet-grave-console ${justDropped ? "is-rose-dropped" : ""}`}>
         <div className="pet-console-label">
-          <span>H. PET SYSTEM</span>
-          <span>NO. 001 · LIVE</span>
+          <span>HELVETICA MEMORIAL</span>
+          <span>R.I.P. · PITO</span>
         </div>
-        <div className="pet-stage" onClick={() => haptic(8)}>
-          <span className="pet-room-sign">
-            {stage === "egg" ? "INCUBADORA" : "MI PEQUEÑO MUNDO"}
-          </span>
-          {stage !== "egg" && <PetPosters />}
-          <Creature mood={mood} stage={stage} progress={hatch} drunk={drunk} />
-          {(mood === "hungry" || mood === "sick") && !drunk && (
-            <span className="pet-bubble">♡</span>
-          )}
-          {drunk > 0 && <span className="pet-hic">{drunk >= 3 ? "hic!! 🥴" : "hic! 🍷"}</span>}
-          <span className="pet-room-floor" aria-hidden="true" />
-        </div>
+        <Tombstone roseCount={roses.length} />
         <div className="pet-console-footer">
-          <span>ESTADO: {MOOD_TEXT[mood].toUpperCase()}</span>
-          <span>{daysLabel(aliveHours)}</span>
+          <span>DESCANSA EN PAZ</span>
+          <span>{roses.length} {roses.length === 1 ? "ROSA" : "ROSAS"}</span>
         </div>
       </div>
-      <div className="pet-status-grid">
-        <div className="pet-status-item">
-          <span>♡</span>
-          <small>VITALIDAD</small>
-          <b>{Math.round(energy)}%</b>
-          <div className="pet-status-track">
-            <i style={{ width: `${energy}%` }} />
-          </div>
-        </div>
-        <div className="pet-status-item">
-          <span>◷</span>
-          <small>EDAD</small>
-          <b>
-            {days} {days === 1 ? "DÍA" : "DÍAS"}
-          </b>
-          <div className="pet-status-track">
-            <i style={{ width: `${Math.min(100, (aliveHours / 480) * 100)}%` }} />
-          </div>
-        </div>
-      </div>
-      <p className="pet-hint">
-        {stage === "egg"
-          ? `${hatch >= 75 ? "Falta poco para eclosionar" : "Sigue incubando"} · ${hatch}% incubado`
-          : pet.best_hours > 0
-            ? `Récord de vida: ${Math.floor(Number(pet.best_hours) / 24)} días`
-            : "Que no baje de 0, es cosa de todos"}
-      </p>
-      <div className="pet-actions-heading">
-        <span>QUÉ HACEMOS HOY</span>
-        <small>ELIGE UNA ACCIÓN</small>
-      </div>
-      <div className="pet-grid">
-        {btn("feed", "COMER", "Nutrición +20", Drumstick, "green")}
-        {btn("play", "JUGAR", "Diversión +6", Gamepad2, "blue")}
-        {btn("warm", "CUIDAR", "Calor vital +10", HeartHandshake, "orange")}
-        {stage !== "egg" && (
-          <button
-            type="button"
-            className="pet-act"
-            data-tone="wine"
-            disabled={drinkWait > 0 || drink.isPending || mood === "fainted"}
-            onClick={() => drink.mutate()}
-          >
-            <span className="pet-act-icon">
-              <Wine size={22} />
-            </span>
-            <span className="pet-act-text">
-              <b>BEBER</b>
-              <small>{drinkWait > 0 ? `en ${fmtWait(drinkWait)}` : "Emborracharla"}</small>
-            </span>
-          </button>
-        )}
-        <Link to="/tienda" className="pet-act" data-tone="purple">
-          <span className="pet-act-icon">
-            <Store size={22} />
-          </span>
-          <span className="pet-act-text">
-            <b>TIENDA</b>
-            <small>Funciones por racha</small>
-          </span>
-        </Link>
-      </div>
-      {(drinkMsg || msg) && <p className="pet-msg">{drinkMsg || msg}</p>}
+
+      <button
+        type="button"
+        className="pet-rose-btn"
+        disabled={placeRose.isPending}
+        onClick={() => placeRose.mutate()}
+      >
+        <Flower2 size={20} />
+        <span>{placeRose.isPending ? "PONIENDO ROSA…" : "PONER UNA ROSA EN LA TUMBA"}</span>
+      </button>
+
+      {notice && (
+        <p className="pet-msg" role="status">
+          {notice}
+        </p>
+      )}
+
+      {!synced && rosesQuery.isSuccess && (
+        <p className="pet-hint">
+          Guardado en este dispositivo. Crea la tabla <code>pet_roses</code> en Supabase para compartirlas con todo el círculo.
+        </p>
+      )}
+
       <div className="pet-care-log">
-        <span className="pet-care-dot" />
+        <Heart size={16} aria-hidden="true" />
         <span>
-          <b>DIARIO DE CUIDADOS</b>
+          <b>ÚLTIMA ROSA</b>
           <small>
-            {last
-              ? `Última visita: ${lastBy?.display_name || lastBy?.username || "alguien"} · ${ago(last.created_at, now)}`
-              : "Todavía no ha recibido cuidados"}
+            {latestRose
+              ? `${latestBy?.display_name || latestBy?.username || "Un miembro"} · ${ago(latestRose.created_at)}`
+              : "Sé el primero en dejar una rosa."}
           </small>
         </span>
       </div>
-      <div className="pet-pair">
-        <div className="pet-mini">
-          <Heart size={16} aria-hidden="true" />
-          <span>
-            Último cuidado
-            <b>
-              {last
-                ? `${lastBy?.display_name || lastBy?.username || "alguien"} ${ago(last.created_at, now)}`
-                : "nadie todavía"}
-            </b>
-          </span>
-          {lastBy && <Avatar profile={lastBy} size="small" />}
-        </div>
-        <div className="pet-mini warn">
-          <AlertTriangle size={16} aria-hidden="true" />
-          <span>Si baja a 0% se desmaya y se pierde la racha. ¡Es cosa de todos!</span>
-        </div>
-      </div>
-      {top.length > 0 && (
-        <div className="pet-rank">
-          <h3>RANKING DE CUIDADOS</h3>
-          <ol>
-            {top.map(([id, c], i) => {
-              const p = n.profiles.find((x) => x.id === id);
-              return (
-                <li key={id} data-first={i === 0 || undefined}>
-                  {i === 0 && <Crown size={16} className="pet-crown" aria-hidden="true" />}
-                  <Avatar profile={p} size="medium" />
-                  <b>{p?.display_name || p?.username}</b>
-                  <small>{c} cuidados este mes</small>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      )}
     </section>
   );
 }
 
-/** El huevo en la pantalla de inicio. */
+/** Memorial compacto en la pantalla de inicio. */
 export function PetHero() {
-  const { pet, energy, mood, aliveHours, stage, name } = usePetView();
-  if (!pet) return null;
-  const hatch = hatchPercent(aliveHours);
+  const rosesQuery = usePetRoses();
+  const count = rosesQuery.data?.rows.length ?? 0;
   return (
-    <Link to="/mascota" className="pet-hero" data-mood={mood} data-stage={stage}>
+    <Link to="/mascota" className="pet-hero pet-hero-dead" data-mood="dead">
       <div className="pet-hero-art">
-        <Creature mood={mood} stage={stage} progress={hatch} />
+        <div className="pet-hero-tomb" aria-hidden="true">
+          <span>✝</span>
+          <b>R.I.P.</b>
+        </div>
       </div>
       <div className="pet-hero-info">
+        <small>EN MEMORIA · PITO</small>
+        <b>Descansa en paz</b>
         <small>
-          {STAGE_TEXT[stage].toUpperCase()} · {name}
-        </small>
-        <b>{MOOD_TEXT[mood]}</b>
-        <div className="pet-vital small" aria-label={`Vitalidad ${Math.round(energy)}%`}>
-          <i style={{ width: `${energy}%` }} />
-          <span>{Math.round(energy)}%</span>
-        </div>
-        <small>
-          {stage === "egg" ? `${hatch}% incubado · toca para cuidarlo` : "Toca para cuidarla"}
+          {count} {count === 1 ? "rosa" : "rosas"} · toca para dejar una
         </small>
       </div>
     </Link>

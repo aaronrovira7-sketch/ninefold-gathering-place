@@ -16072,3 +16072,147 @@ body.helvetica-immersive-viewer .network-app {
   }
   .network-app .mobile-tabs .mobile-dock-home { min-height: 54px; margin-top: -8px; }
 }
+
+/* Pito tombstone memorial & pileable roses */
+.pet-grave-scene {
+  position: relative;
+  height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(180deg, oklch(0.14 0.03 255) 0%, oklch(0.19 0.025 250) 75%, oklch(0.12 0.02 245) 100%);
+}
+
+.pet-grave-moon {
+  position: absolute;
+  top: 20px;
+  right: 26px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: oklch(0.94 0.02 230 / 0.88);
+  box-shadow: 0 0 28px oklch(0.85 0.06 230 / 0.45);
+}
+
+.pet-tombstone {
+  position: relative;
+  z-index: 2;
+  width: 132px;
+  height: 128px;
+  margin-bottom: 18px;
+  border-radius: 66px 66px 10px 10px;
+  border: 2px solid oklch(0.58 0.015 245);
+  background: linear-gradient(180deg, oklch(0.46 0.015 245), oklch(0.32 0.015 245));
+  color: oklch(0.92 0.01 245);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 10px 28px oklch(0.06 0.02 250 / 0.65);
+}
+
+.pet-tomb-cross {
+  font-size: 20px;
+  opacity: 0.78;
+}
+
+.pet-tombstone b {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+}
+
+.pet-tombstone strong {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.pet-tombstone small {
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  opacity: 0.7;
+}
+
+.pet-rose-mound {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+@keyframes rose-drop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -22px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pet-rose-item {
+  position: absolute;
+  display: inline-flex;
+  color: oklch(0.62 0.24 18);
+  filter: drop-shadow(0 3px 6px oklch(0.08 0.02 20 / 0.65));
+  animation: rose-drop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pet-grave-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  z-index: 3;
+  background: linear-gradient(180deg, oklch(0.22 0.03 155), oklch(0.14 0.025 155));
+  border-top: 2px solid oklch(0.32 0.04 155);
+}
+
+.pet-grave-console.is-rose-dropped {
+  transform: scale(0.99);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pet-rose-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  margin: 14px 0;
+  padding: 0 20px;
+  border: 1px solid oklch(0.62 0.24 18 / 0.55);
+  border-radius: 999px;
+  background: linear-gradient(135deg, oklch(0.56 0.24 18), oklch(0.46 0.22 12));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 26px oklch(0.45 0.22 18 / 0.32);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pet-rose-btn:active {
+  transform: scale(0.97);
+}
+
+.pet-hero-dead .pet-hero-tomb {
+  width: 56px;
+  height: 58px;
+  border-radius: 28px 28px 6px 6px;
+  border: 2px solid oklch(0.58 0.015 245);
+  background: linear-gradient(180deg, oklch(0.46 0.015 245), oklch(0.3 0.015 245));
+  color: oklch(0.92 0.01 245);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+}

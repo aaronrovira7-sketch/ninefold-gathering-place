@@ -1,14 +1,14 @@
-import { PawPrint, Sparkles } from "lucide-react";
+import { Flower2, Sparkles } from "lucide-react";
 
-/** Presentación fija de Pito: ya no hay elecciones, votos ni propuestas. */
+/** Memorial fijo de Pito tras su fallecimiento. */
 export function MascotaPage() {
   return (
-    <section className="mascota-identity" aria-label="Presentación de Pito">
-      <div className="mascota-identity-mark"><PawPrint size={22} /></div>
+    <section className="mascota-identity" aria-label="Memorial de Pito">
+      <div className="mascota-identity-mark"><Flower2 size={22} /></div>
       <div className="mascota-identity-copy">
-        <small>HELVETICA ORIGINAL</small>
+        <small>EN MEMORIA DE</small>
         <h2>PITO</h2>
-        <p>¡La mascota de Helvetica!</p>
+        <p>Descansa en paz. Deja una rosa en su tumba.</p>
       </div>
       <Sparkles className="mascota-identity-spark" size={20} aria-hidden="true" />
     </section>
