@@ -1,0 +1,149 @@
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useNetwork } from "./shell";
+
+const STORAGE_KEY = "helvetica-res-2027-done-v1";
+
+function isBeforeCutoffMadrid() {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Madrid",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(now);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
+  return hour < 23;
+}
+
+export function Resolution2027Intro() {
+  const n = useNetwork();
+  const qc = useQueryClient();
+  const me = n.profiles.find((p) => p.id === n.user.id);
+  const displayName = me?.display_name || me?.username || "Un miembro";
+
+  const [visible, setVisible] = useState(false);
+  const [text, setText] = useState("");
+  const [stage, setStage] = useState<"write" | "casting" | "done">("write");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!isBeforeCutoffMadrid()) return;
+    try {
+      if (window.localStorage.getItem(STORAGE_KEY) === "1") return;
+    } catch {
+      return;
+    }
+    setVisible(true);
+  }, []);
+
+  if (!visible) return null;
+
+  async function castWish(e: React.FormEvent) {
+    e.preventDefault();
+    const purpose = text.trim();
+    if (!purpose) return;
+    setError("");
+    setStage("casting");
+
+    try {
+      const postBody = `${displayName} tiene su propósito de 2027, y es: ${purpose}`;
+      const { error: insertErr } = await supabase.from("posts").insert({
+        body: postBody,
+        category: "GENERAL",
+        anonymous: false,
+        image_path: null,
+      });
+      if (insertErr) throw insertErr;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
+      await qc.invalidateQueries({ queryKey: ["network"] });
+      window.setTimeout(() => {
+        setStage("done");
+        window.setTimeout(() => setVisible(false), 1800);
+      }, 2400);
+    } catch (err) {
+      setStage("write");
+      setError(err instanceof Error ? err.message : "No se pudo lanzar tu deseo.");
+    }
+  }
+
+  return (
+    <div
+      className={`wish-overlay stage-${stage}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Propósito de 2027"
+    >
+      <div className="wish-cosmos" aria-hidden="true">
+        <i className="wish-orbit o1" />
+        <i className="wish-orbit o2" />
+        <i className="wish-orbit o3" />
+      </div>
+
+      <div className="wish-stage">
+        <div className="wish-well-scene" aria-hidden="true">
+          <div className="wish-coin">
+            <span />
+          </div>
+          <div className="wish-ripples">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="wish-well-rim" />
+          <div className="wish-well-water" />
+        </div>
+
+        <span className="wish-kicker">
+          <Sparkles size={13} aria-hidden="true" /> FUENTE DE DESEOS · HASTA LAS 23:00
+        </span>
+        <h1 className="wish-title">
+          {stage === "write" && "TU PROPÓSITO DE 2027"}
+          {stage === "casting" && "EL UNIVERSO ESCUCHA"}
+          {stage === "done" && "DESEO MANIFESTADO"}
+        </h1>
+
+        {stage === "write" && (
+          <form className="wish-form" onSubmit={castWish}>
+            <p className="wish-subtitle">
+              Sin límite de caracteres. Se publicará en el muro como un mensaje especial de{" "}
+              <b>{displayName}</b>.
+            </p>
+            <textarea
+              aria-label="Tu propósito de 2027"
+              placeholder="Escribe todo lo que quieres manifestar para 2027…"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={5}
+              required
+              autoFocus
+            />
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="wish-submit" disabled={!text.trim()}>
+              <span>LANZAR LA MONEDA</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </form>
+        )}
+
+        {stage === "casting" && (
+          <p className="wish-status">Tu moneda cae al fondo. Publicando en el muro…</p>
+        )}
+        {stage === "done" && (
+          <p className="wish-status">Ya forma parte de la historia de 2027 en Helvetica.</p>
+        )}
+      </div>
+    </div>
+  );
+}

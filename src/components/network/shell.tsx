@@ -30,7 +30,7 @@ import { streakTier } from "@/lib/streak";
 import { PLAYLIST_URL } from "@/lib/playlist";
 import { useMobileGestures } from "@/lib/motion";
 import { supabase } from "@/integrations/supabase/client";
-import { PitoMourningIntro } from "./pito-mourning-intro";
+import { Resolution2027Intro } from "./resolution-2027-intro";
 import { networkQuery, type NetworkData } from "@/lib/network-data";
 import type { Profile } from "@/lib/network";
 export const navItems = [
@@ -361,7 +361,7 @@ export function Shell({ children, title }: { children: ReactNode; title: string 
     <div
       className={`network-app aurora-motion halftone-theme ${prefRecord["theme"] === "light" ? "halftone-light" : "halftone-dark"}`}
     >
-      <PitoMourningIntro />
+      <Resolution2027Intro />
       <nav className="mdock" aria-label="Secciones" ref={dockRef}>
         {navItems.map((item) => {
           const Icon = item.icon;
